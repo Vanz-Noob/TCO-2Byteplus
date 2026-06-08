@@ -1,0 +1,7752 @@
+[
+  {
+    "instanceType": "ecs.c3a.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 96,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.5278,
+        "monthly": 745.56,
+        "yearly": 8946.69,
+        "twoYear": 17893.38,
+        "threeYear": 26840.08
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.7893,
+        "monthly": 894.67,
+        "yearly": 10736.03,
+        "twoYear": 21472.06,
+        "threeYear": 32208.09
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.9502,
+        "monthly": 856.19,
+        "yearly": 10274.27,
+        "twoYear": 20548.53,
+        "threeYear": 30822.8
+      },
+      "China (Beijing)": {
+        "postpaid": 0.985657,
+        "monthly": 481.0,
+        "yearly": 5772.06,
+        "twoYear": 11544.12,
+        "threeYear": 17316.18
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.985664,
+        "monthly": 481.0,
+        "yearly": 5772.06,
+        "twoYear": 11544.12,
+        "threeYear": 17316.18
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.985664,
+        "monthly": 481.0,
+        "yearly": 5772.06,
+        "twoYear": 11544.12,
+        "threeYear": 17316.18
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3a.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 128,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.037,
+        "monthly": 994.08,
+        "yearly": 11928.92,
+        "twoYear": 23857.85,
+        "threeYear": 35786.77
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.3858,
+        "monthly": 1192.89,
+        "yearly": 14314.71,
+        "twoYear": 28629.42,
+        "threeYear": 42944.13
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.6003,
+        "monthly": 1141.59,
+        "yearly": 13699.02,
+        "twoYear": 27398.04,
+        "threeYear": 41097.07
+      },
+      "China (Beijing)": {
+        "postpaid": 1.314214,
+        "monthly": 641.34,
+        "yearly": 7696.08,
+        "twoYear": 15392.16,
+        "threeYear": 23088.24
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.314218,
+        "monthly": 641.34,
+        "yearly": 7696.08,
+        "twoYear": 15392.16,
+        "threeYear": 23088.24
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.314218,
+        "monthly": 641.34,
+        "yearly": 7696.08,
+        "twoYear": 15392.16,
+        "threeYear": 23088.24
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3a.24xlarge",
+    "vcpu": 96,
+    "memoryGB": 192,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.0556,
+        "monthly": 1491.12,
+        "yearly": 17893.38,
+        "twoYear": 35786.77,
+        "threeYear": 53680.15
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 3.5787,
+        "monthly": 1789.34,
+        "yearly": 21472.06,
+        "twoYear": 42944.12,
+        "threeYear": 64416.19
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.9004,
+        "monthly": 1712.38,
+        "yearly": 20548.53,
+        "twoYear": 41097.06,
+        "threeYear": 61645.6
+      },
+      "China (Beijing)": {
+        "postpaid": 1.971329,
+        "monthly": 962.01,
+        "yearly": 11544.12,
+        "twoYear": 23088.24,
+        "threeYear": 34632.36
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.971327,
+        "monthly": 962.01,
+        "yearly": 11544.12,
+        "twoYear": 23088.24,
+        "threeYear": 34632.36
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.971327,
+        "monthly": 962.01,
+        "yearly": 11544.12,
+        "twoYear": 23088.24,
+        "threeYear": 34632.36
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3a.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 16,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.2546,
+        "monthly": 124.26,
+        "yearly": 1491.12,
+        "twoYear": 2982.23,
+        "threeYear": 4473.35
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2982,
+        "monthly": 149.11,
+        "yearly": 1789.34,
+        "twoYear": 3578.68,
+        "threeYear": 5368.01
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.325,
+        "monthly": 142.7,
+        "yearly": 1712.38,
+        "twoYear": 3424.75,
+        "threeYear": 5137.13
+      },
+      "China (Beijing)": {
+        "postpaid": 0.164286,
+        "monthly": 80.17,
+        "yearly": 962.01,
+        "twoYear": 1924.02,
+        "threeYear": 2886.03
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.164285,
+        "monthly": 80.17,
+        "yearly": 962.01,
+        "twoYear": 1924.02,
+        "threeYear": 2886.03
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.164285,
+        "monthly": 80.17,
+        "yearly": 962.01,
+        "twoYear": 1924.02,
+        "threeYear": 2886.03
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3a.32xlarge",
+    "vcpu": 128,
+    "memoryGB": 256,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 4.0741,
+        "monthly": 1988.15,
+        "yearly": 23857.85,
+        "twoYear": 47715.69,
+        "threeYear": 71573.54
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.7716,
+        "monthly": 2385.78,
+        "yearly": 28629.42,
+        "twoYear": 57258.83,
+        "threeYear": 85888.25
+      },
+      "China (Hong Kong)": {
+        "postpaid": 5.2006,
+        "monthly": 2283.17,
+        "yearly": 27398.04,
+        "twoYear": 54796.09,
+        "threeYear": 82194.13
+      },
+      "China (Beijing)": {
+        "postpaid": 2.628443,
+        "monthly": 1282.68,
+        "yearly": 15392.16,
+        "twoYear": 30784.32,
+        "threeYear": 46176.48
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.628437,
+        "monthly": 1282.68,
+        "yearly": 15392.16,
+        "twoYear": 30784.32,
+        "threeYear": 46176.48
+      },
+      "China (Shanghai)": {
+        "postpaid": 2.628437,
+        "monthly": 1282.68,
+        "yearly": 15392.16,
+        "twoYear": 30784.32,
+        "threeYear": 46176.48
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3a.48xlarge",
+    "vcpu": 192,
+    "memoryGB": 384,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 6.1111,
+        "monthly": 2982.23,
+        "yearly": 35786.77,
+        "twoYear": 71573.54,
+        "threeYear": 107360.31
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 7.1574,
+        "monthly": 3578.68,
+        "yearly": 42944.13,
+        "twoYear": 85888.25,
+        "threeYear": 128832.38
+      },
+      "China (Hong Kong)": {
+        "postpaid": 7.8008,
+        "monthly": 3424.76,
+        "yearly": 41097.07,
+        "twoYear": 82194.13,
+        "threeYear": 123291.2
+      },
+      "China (Beijing)": {
+        "postpaid": 3.942657,
+        "monthly": 1924.02,
+        "yearly": 23088.24,
+        "twoYear": 46176.48,
+        "threeYear": 69264.72
+      },
+      "China (Guangzhou)": {
+        "postpaid": 3.942655,
+        "monthly": 1924.02,
+        "yearly": 23088.24,
+        "twoYear": 46176.48,
+        "threeYear": 69264.72
+      },
+      "China (Shanghai)": {
+        "postpaid": 3.942655,
+        "monthly": 1924.02,
+        "yearly": 23088.24,
+        "twoYear": 46176.48,
+        "threeYear": 69264.72
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3a.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 32,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.5093,
+        "monthly": 248.52,
+        "yearly": 2982.23,
+        "twoYear": 5964.46,
+        "threeYear": 8946.69
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.5964,
+        "monthly": 298.22,
+        "yearly": 3578.68,
+        "twoYear": 7157.35,
+        "threeYear": 10736.03
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.6501,
+        "monthly": 285.4,
+        "yearly": 3424.76,
+        "twoYear": 6849.51,
+        "threeYear": 10274.27
+      },
+      "China (Beijing)": {
+        "postpaid": 0.328557,
+        "monthly": 160.34,
+        "yearly": 1924.02,
+        "twoYear": 3848.04,
+        "threeYear": 5772.06
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.328555,
+        "monthly": 160.33,
+        "yearly": 1924.02,
+        "twoYear": 3848.04,
+        "threeYear": 5772.06
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.328555,
+        "monthly": 160.33,
+        "yearly": 1924.02,
+        "twoYear": 3848.04,
+        "threeYear": 5772.06
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3a.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 64,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.0185,
+        "monthly": 497.04,
+        "yearly": 5964.46,
+        "twoYear": 11928.92,
+        "threeYear": 17893.39
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.1929,
+        "monthly": 596.45,
+        "yearly": 7157.35,
+        "twoYear": 14314.71,
+        "threeYear": 21472.06
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.3001,
+        "monthly": 570.79,
+        "yearly": 6849.51,
+        "twoYear": 13699.02,
+        "threeYear": 20548.53
+      },
+      "China (Beijing)": {
+        "postpaid": 0.657114,
+        "monthly": 320.67,
+        "yearly": 3848.04,
+        "twoYear": 7696.08,
+        "threeYear": 11544.12
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.657109,
+        "monthly": 320.67,
+        "yearly": 3848.04,
+        "twoYear": 7696.08,
+        "threeYear": 11544.12
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.657109,
+        "monthly": 320.67,
+        "yearly": 3848.04,
+        "twoYear": 7696.08,
+        "threeYear": 11544.12
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3a.large",
+    "vcpu": 2,
+    "memoryGB": 4,
+    "processor": "AMD EPYC(Genon) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.0637,
+        "monthly": 31.06,
+        "yearly": 372.78,
+        "twoYear": 745.56,
+        "threeYear": 1118.34
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.0746,
+        "monthly": 37.28,
+        "yearly": 447.33,
+        "twoYear": 894.67,
+        "threeYear": 1342.0
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.0813,
+        "monthly": 35.67,
+        "yearly": 428.09,
+        "twoYear": 856.19,
+        "threeYear": 1284.28
+      },
+      "China (Beijing)": {
+        "postpaid": 0.041071,
+        "monthly": 20.04,
+        "yearly": 240.5,
+        "twoYear": 481.0,
+        "threeYear": 721.51
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.041067,
+        "monthly": 20.04,
+        "yearly": 240.5,
+        "twoYear": 481.0,
+        "threeYear": 721.51
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.041067,
+        "monthly": 20.04,
+        "yearly": 240.5,
+        "twoYear": 481.0,
+        "threeYear": 721.51
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3a.xlarge",
+    "vcpu": 4,
+    "memoryGB": 8,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1273,
+        "monthly": 62.13,
+        "yearly": 745.56,
+        "twoYear": 1491.12,
+        "threeYear": 2236.67
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1491,
+        "monthly": 74.56,
+        "yearly": 894.67,
+        "twoYear": 1789.34,
+        "threeYear": 2684.01
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1625,
+        "monthly": 71.35,
+        "yearly": 856.19,
+        "twoYear": 1712.38,
+        "threeYear": 2568.57
+      },
+      "China (Beijing)": {
+        "postpaid": 0.082129,
+        "monthly": 40.08,
+        "yearly": 481.0,
+        "twoYear": 962.01,
+        "threeYear": 1443.01
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.082135,
+        "monthly": 40.08,
+        "yearly": 481.0,
+        "twoYear": 962.01,
+        "threeYear": 1443.01
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.082135,
+        "monthly": 40.08,
+        "yearly": 481.0,
+        "twoYear": 962.01,
+        "threeYear": 1443.01
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3al.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 96,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.985657,
+        "monthly": 481.0,
+        "yearly": 5772.06,
+        "twoYear": 11544.12,
+        "threeYear": 17316.18
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.985657,
+        "monthly": 481.0,
+        "yearly": 5772.06,
+        "twoYear": 11544.12,
+        "threeYear": 17316.18
+      },
+      "China (Beijing)": {
+        "postpaid": 0.985657,
+        "monthly": 481.0,
+        "yearly": 5772.06,
+        "twoYear": 11544.12,
+        "threeYear": 17316.18
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.5277,
+        "monthly": 745.56,
+        "yearly": 8946.69,
+        "twoYear": 17893.38,
+        "threeYear": 26840.08
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.7904,
+        "monthly": 894.67,
+        "yearly": 10736.04,
+        "twoYear": 21472.07,
+        "threeYear": 32208.11
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.9502,
+        "monthly": 856.19,
+        "yearly": 10274.27,
+        "twoYear": 20548.53,
+        "threeYear": 30822.8
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3al.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 128,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 1.314214,
+        "monthly": 641.34,
+        "yearly": 7696.08,
+        "twoYear": 15392.16,
+        "threeYear": 23088.24
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.314214,
+        "monthly": 641.34,
+        "yearly": 7696.08,
+        "twoYear": 15392.16,
+        "threeYear": 23088.24
+      },
+      "China (Beijing)": {
+        "postpaid": 1.314214,
+        "monthly": 641.34,
+        "yearly": 7696.08,
+        "twoYear": 15392.16,
+        "threeYear": 23088.24
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.0369,
+        "monthly": 994.08,
+        "yearly": 11928.92,
+        "twoYear": 23857.85,
+        "threeYear": 35786.77
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.3872,
+        "monthly": 1192.89,
+        "yearly": 14314.71,
+        "twoYear": 28629.43,
+        "threeYear": 42944.14
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.6003,
+        "monthly": 1141.59,
+        "yearly": 13699.02,
+        "twoYear": 27398.04,
+        "threeYear": 41097.07
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3al.23xlarge",
+    "vcpu": 92,
+    "memoryGB": 184,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 1.889186,
+        "monthly": 921.93,
+        "yearly": 11063.11,
+        "twoYear": 22126.23,
+        "threeYear": 33189.34
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.889186,
+        "monthly": 921.93,
+        "yearly": 11063.11,
+        "twoYear": 22126.23,
+        "threeYear": 33189.34
+      },
+      "China (Beijing)": {
+        "postpaid": 1.889186,
+        "monthly": 921.93,
+        "yearly": 11063.11,
+        "twoYear": 22126.23,
+        "threeYear": 33189.34
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.9281,
+        "monthly": 1428.99,
+        "yearly": 17147.83,
+        "twoYear": 34295.65,
+        "threeYear": 51443.48
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 3.4316,
+        "monthly": 1714.78,
+        "yearly": 20577.4,
+        "twoYear": 41154.8,
+        "threeYear": 61732.2
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.7379,
+        "monthly": 1641.03,
+        "yearly": 19692.34,
+        "twoYear": 39384.69,
+        "threeYear": 59077.03
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3al.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 16,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.164286,
+        "monthly": 80.17,
+        "yearly": 962.01,
+        "twoYear": 1924.02,
+        "threeYear": 2886.03
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.164286,
+        "monthly": 80.17,
+        "yearly": 962.01,
+        "twoYear": 1924.02,
+        "threeYear": 2886.03
+      },
+      "China (Beijing)": {
+        "postpaid": 0.164286,
+        "monthly": 80.17,
+        "yearly": 962.01,
+        "twoYear": 1924.02,
+        "threeYear": 2886.03
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.2546,
+        "monthly": 124.26,
+        "yearly": 1491.12,
+        "twoYear": 2982.23,
+        "threeYear": 4473.35
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2984,
+        "monthly": 149.11,
+        "yearly": 1789.34,
+        "twoYear": 3578.68,
+        "threeYear": 5368.02
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.325,
+        "monthly": 142.7,
+        "yearly": 1712.38,
+        "twoYear": 3424.75,
+        "threeYear": 5137.13
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3al.32xlarge",
+    "vcpu": 128,
+    "memoryGB": 512,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 2.628443,
+        "monthly": 1282.68,
+        "yearly": 15392.16,
+        "twoYear": 30784.32,
+        "threeYear": 46176.48
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.628443,
+        "monthly": 1282.68,
+        "yearly": 15392.16,
+        "twoYear": 30784.32,
+        "threeYear": 46176.48
+      },
+      "China (Beijing)": {
+        "postpaid": 2.628443,
+        "monthly": 1282.68,
+        "yearly": 15392.16,
+        "twoYear": 30784.32,
+        "threeYear": 46176.48
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 4.0739,
+        "monthly": 1988.15,
+        "yearly": 23857.85,
+        "twoYear": 47715.69,
+        "threeYear": 71573.54
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.7744,
+        "monthly": 2385.79,
+        "yearly": 28629.43,
+        "twoYear": 57258.85,
+        "threeYear": 85888.28
+      },
+      "China (Hong Kong)": {
+        "postpaid": 5.2006,
+        "monthly": 2283.17,
+        "yearly": 27398.04,
+        "twoYear": 54796.09,
+        "threeYear": 82194.13
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3al.46xlarge",
+    "vcpu": 184,
+    "memoryGB": 368,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 3.700914,
+        "monthly": 1806.06,
+        "yearly": 21672.66,
+        "twoYear": 43345.32,
+        "threeYear": 65017.98
+      },
+      "China (Guangzhou)": {
+        "postpaid": 3.700914,
+        "monthly": 1806.06,
+        "yearly": 21672.66,
+        "twoYear": 43345.32,
+        "threeYear": 65017.98
+      },
+      "China (Beijing)": {
+        "postpaid": 3.700914,
+        "monthly": 1806.06,
+        "yearly": 21672.66,
+        "twoYear": 43345.32,
+        "threeYear": 65017.98
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 5.7364,
+        "monthly": 2799.39,
+        "yearly": 33592.62,
+        "twoYear": 67185.25,
+        "threeYear": 100777.87
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 6.7185,
+        "monthly": 3359.26,
+        "yearly": 40311.15,
+        "twoYear": 80622.3,
+        "threeYear": 120933.45
+      },
+      "China (Hong Kong)": {
+        "postpaid": 7.3225,
+        "monthly": 3214.78,
+        "yearly": 38577.34,
+        "twoYear": 77154.67,
+        "threeYear": 115732.01
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3al.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 32,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.328557,
+        "monthly": 160.34,
+        "yearly": 1924.02,
+        "twoYear": 3848.04,
+        "threeYear": 5772.06
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.328557,
+        "monthly": 160.34,
+        "yearly": 1924.02,
+        "twoYear": 3848.04,
+        "threeYear": 5772.06
+      },
+      "China (Beijing)": {
+        "postpaid": 0.328557,
+        "monthly": 160.34,
+        "yearly": 1924.02,
+        "twoYear": 3848.04,
+        "threeYear": 5772.06
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.5092,
+        "monthly": 248.52,
+        "yearly": 2982.23,
+        "twoYear": 5964.46,
+        "threeYear": 8946.69
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.5968,
+        "monthly": 298.22,
+        "yearly": 3578.68,
+        "twoYear": 7157.36,
+        "threeYear": 10736.04
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.6501,
+        "monthly": 285.4,
+        "yearly": 3424.76,
+        "twoYear": 6849.51,
+        "threeYear": 10274.27
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3al.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 64,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.657114,
+        "monthly": 320.67,
+        "yearly": 3848.04,
+        "twoYear": 7696.08,
+        "threeYear": 11544.12
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.657114,
+        "monthly": 320.67,
+        "yearly": 3848.04,
+        "twoYear": 7696.08,
+        "threeYear": 11544.12
+      },
+      "China (Beijing)": {
+        "postpaid": 0.657114,
+        "monthly": 320.67,
+        "yearly": 3848.04,
+        "twoYear": 7696.08,
+        "threeYear": 11544.12
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.0185,
+        "monthly": 497.04,
+        "yearly": 5964.46,
+        "twoYear": 11928.92,
+        "threeYear": 17893.39
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.1936,
+        "monthly": 596.45,
+        "yearly": 7157.36,
+        "twoYear": 14314.71,
+        "threeYear": 21472.07
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.3001,
+        "monthly": 570.79,
+        "yearly": 6849.51,
+        "twoYear": 13699.02,
+        "threeYear": 20548.53
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3al.large",
+    "vcpu": 2,
+    "memoryGB": 4,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.041071,
+        "monthly": 20.04,
+        "yearly": 240.5,
+        "twoYear": 481.0,
+        "threeYear": 721.51
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.041071,
+        "monthly": 20.04,
+        "yearly": 240.5,
+        "twoYear": 481.0,
+        "threeYear": 721.51
+      },
+      "China (Beijing)": {
+        "postpaid": 0.041071,
+        "monthly": 20.04,
+        "yearly": 240.5,
+        "twoYear": 481.0,
+        "threeYear": 721.51
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.0637,
+        "monthly": 31.06,
+        "yearly": 372.78,
+        "twoYear": 745.56,
+        "threeYear": 1118.34
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.0746,
+        "monthly": 37.28,
+        "yearly": 447.33,
+        "twoYear": 894.67,
+        "threeYear": 1342.0
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.0813,
+        "monthly": 35.67,
+        "yearly": 428.09,
+        "twoYear": 856.19,
+        "threeYear": 1284.28
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3al.xlarge",
+    "vcpu": 4,
+    "memoryGB": 8,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.082129,
+        "monthly": 40.08,
+        "yearly": 481.0,
+        "twoYear": 962.01,
+        "threeYear": 1443.01
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.082129,
+        "monthly": 40.08,
+        "yearly": 481.0,
+        "twoYear": 962.01,
+        "threeYear": 1443.01
+      },
+      "China (Beijing)": {
+        "postpaid": 0.082129,
+        "monthly": 40.08,
+        "yearly": 481.0,
+        "twoYear": 962.01,
+        "threeYear": 1443.01
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1273,
+        "monthly": 62.13,
+        "yearly": 745.56,
+        "twoYear": 1491.12,
+        "threeYear": 2236.67
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1492,
+        "monthly": 74.56,
+        "yearly": 894.67,
+        "twoYear": 1789.34,
+        "threeYear": 2684.01
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1625,
+        "monthly": 71.35,
+        "yearly": 856.19,
+        "twoYear": 1712.38,
+        "threeYear": 2568.57
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3i.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 96,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 1.374943,
+        "monthly": 670.97,
+        "yearly": 8051.66,
+        "twoYear": 16103.31,
+        "threeYear": 24154.97
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.374943,
+        "monthly": 670.97,
+        "yearly": 8051.66,
+        "twoYear": 16103.31,
+        "threeYear": 24154.97
+      },
+      "China (Beijing)": {
+        "postpaid": 1.374943,
+        "monthly": 670.97,
+        "yearly": 8051.66,
+        "twoYear": 16103.31,
+        "threeYear": 24154.97
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.1064,
+        "monthly": 1119.06,
+        "yearly": 13428.72,
+        "twoYear": 26857.44,
+        "threeYear": 40286.16
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.2076,
+        "monthly": 1118.5,
+        "yearly": 13422.03,
+        "twoYear": 26844.07,
+        "threeYear": 40266.1
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.3214,
+        "monthly": 1237.78,
+        "yearly": 14853.35,
+        "twoYear": 29706.7,
+        "threeYear": 44560.04
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3i.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 128,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 1.833257,
+        "monthly": 894.63,
+        "yearly": 10735.54,
+        "twoYear": 21471.09,
+        "threeYear": 32206.63
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.833257,
+        "monthly": 894.63,
+        "yearly": 10735.54,
+        "twoYear": 21471.09,
+        "threeYear": 32206.63
+      },
+      "China (Beijing)": {
+        "postpaid": 1.833257,
+        "monthly": 894.63,
+        "yearly": 10735.54,
+        "twoYear": 21471.09,
+        "threeYear": 32206.63
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.8086,
+        "monthly": 1492.07,
+        "yearly": 17904.84,
+        "twoYear": 35809.68,
+        "threeYear": 53714.52
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.9434,
+        "monthly": 1491.34,
+        "yearly": 17896.05,
+        "twoYear": 35792.09,
+        "threeYear": 53688.14
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.0952,
+        "monthly": 1650.37,
+        "yearly": 19804.48,
+        "twoYear": 39608.95,
+        "threeYear": 59413.43
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3i.24xlarge",
+    "vcpu": 96,
+    "memoryGB": 192,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 2.749886,
+        "monthly": 1341.94,
+        "yearly": 16103.31,
+        "twoYear": 32206.63,
+        "threeYear": 48309.94
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.749886,
+        "monthly": 1341.94,
+        "yearly": 16103.31,
+        "twoYear": 32206.63,
+        "threeYear": 48309.94
+      },
+      "China (Beijing)": {
+        "postpaid": 2.749886,
+        "monthly": 1341.94,
+        "yearly": 16103.31,
+        "twoYear": 32206.63,
+        "threeYear": 48309.94
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 4.2129,
+        "monthly": 2238.11,
+        "yearly": 26857.32,
+        "twoYear": 53714.64,
+        "threeYear": 80571.96
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.4151,
+        "monthly": 2237.01,
+        "yearly": 26844.07,
+        "twoYear": 53688.14,
+        "threeYear": 80532.21
+      },
+      "China (Hong Kong)": {
+        "postpaid": 4.6427,
+        "monthly": 2475.56,
+        "yearly": 29706.71,
+        "twoYear": 59413.42,
+        "threeYear": 89120.12
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3i.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 16,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.229157,
+        "monthly": 111.83,
+        "yearly": 1341.94,
+        "twoYear": 2683.89,
+        "threeYear": 4025.83
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.229157,
+        "monthly": 111.83,
+        "yearly": 1341.94,
+        "twoYear": 2683.89,
+        "threeYear": 4025.83
+      },
+      "China (Beijing)": {
+        "postpaid": 0.229157,
+        "monthly": 111.83,
+        "yearly": 1341.94,
+        "twoYear": 2683.89,
+        "threeYear": 4025.83
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.3511,
+        "monthly": 186.51,
+        "yearly": 2238.12,
+        "twoYear": 4476.24,
+        "threeYear": 6714.36
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.3679,
+        "monthly": 186.42,
+        "yearly": 2237.01,
+        "twoYear": 4474.01,
+        "threeYear": 6711.02
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.3869,
+        "monthly": 206.3,
+        "yearly": 2475.56,
+        "twoYear": 4951.13,
+        "threeYear": 7426.69
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3i.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 32,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.458314,
+        "monthly": 223.66,
+        "yearly": 2683.89,
+        "twoYear": 5367.77,
+        "threeYear": 8051.66
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.458314,
+        "monthly": 223.66,
+        "yearly": 2683.89,
+        "twoYear": 5367.77,
+        "threeYear": 8051.66
+      },
+      "China (Beijing)": {
+        "postpaid": 0.458314,
+        "monthly": 223.66,
+        "yearly": 2683.89,
+        "twoYear": 5367.77,
+        "threeYear": 8051.66
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.7021,
+        "monthly": 373.02,
+        "yearly": 4476.24,
+        "twoYear": 8952.48,
+        "threeYear": 13428.72
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.7359,
+        "monthly": 372.83,
+        "yearly": 4474.01,
+        "twoYear": 8948.02,
+        "threeYear": 13422.03
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.7738,
+        "monthly": 412.59,
+        "yearly": 4951.12,
+        "twoYear": 9902.23,
+        "threeYear": 14853.35
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3i.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 64,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.916629,
+        "monthly": 447.31,
+        "yearly": 5367.77,
+        "twoYear": 10735.54,
+        "threeYear": 16103.31
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.916629,
+        "monthly": 447.31,
+        "yearly": 5367.77,
+        "twoYear": 10735.54,
+        "threeYear": 16103.31
+      },
+      "China (Beijing)": {
+        "postpaid": 0.916629,
+        "monthly": 447.31,
+        "yearly": 5367.77,
+        "twoYear": 10735.54,
+        "threeYear": 16103.31
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.4043,
+        "monthly": 746.04,
+        "yearly": 8952.48,
+        "twoYear": 17904.96,
+        "threeYear": 26857.44
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.4717,
+        "monthly": 745.67,
+        "yearly": 8948.02,
+        "twoYear": 17896.05,
+        "threeYear": 26844.07
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.5476,
+        "monthly": 825.19,
+        "yearly": 9902.23,
+        "twoYear": 19804.46,
+        "threeYear": 29706.7
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3i.large",
+    "vcpu": 2,
+    "memoryGB": 4,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.057286,
+        "monthly": 27.96,
+        "yearly": 335.49,
+        "twoYear": 670.97,
+        "threeYear": 1006.46
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.057286,
+        "monthly": 27.96,
+        "yearly": 335.49,
+        "twoYear": 670.97,
+        "threeYear": 1006.46
+      },
+      "China (Beijing)": {
+        "postpaid": 0.057286,
+        "monthly": 27.96,
+        "yearly": 335.49,
+        "twoYear": 670.97,
+        "threeYear": 1006.46
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.0878,
+        "monthly": 46.63,
+        "yearly": 559.56,
+        "twoYear": 1119.12,
+        "threeYear": 1678.68
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.092,
+        "monthly": 46.6,
+        "yearly": 559.25,
+        "twoYear": 1118.5,
+        "threeYear": 1677.75
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.0967,
+        "monthly": 51.57,
+        "yearly": 618.89,
+        "twoYear": 1237.78,
+        "threeYear": 1856.66
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3i.xlarge",
+    "vcpu": 4,
+    "memoryGB": 8,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.114571,
+        "monthly": 55.91,
+        "yearly": 670.97,
+        "twoYear": 1341.94,
+        "threeYear": 2012.91
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.114571,
+        "monthly": 55.91,
+        "yearly": 670.97,
+        "twoYear": 1341.94,
+        "threeYear": 2012.91
+      },
+      "China (Beijing)": {
+        "postpaid": 0.114571,
+        "monthly": 55.91,
+        "yearly": 670.97,
+        "twoYear": 1341.94,
+        "threeYear": 2012.91
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1755,
+        "monthly": 93.25,
+        "yearly": 1119.0,
+        "twoYear": 2238.0,
+        "threeYear": 3357.0
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.184,
+        "monthly": 93.21,
+        "yearly": 1118.5,
+        "twoYear": 2237.01,
+        "threeYear": 3355.51
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1934,
+        "monthly": 103.15,
+        "yearly": 1237.78,
+        "twoYear": 2475.55,
+        "threeYear": 3713.33
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3il.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 96,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.1064,
+        "monthly": 1119.06,
+        "yearly": 13428.72,
+        "twoYear": 26857.44,
+        "threeYear": 40286.16
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.3214,
+        "monthly": 1237.78,
+        "yearly": 14853.35,
+        "twoYear": 29706.7,
+        "threeYear": 44560.04
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.2076,
+        "monthly": 1118.5,
+        "yearly": 13422.03,
+        "twoYear": 26844.07,
+        "threeYear": 40266.1
+      },
+      "China (Beijing)": {
+        "postpaid": 1.374943,
+        "monthly": 670.97,
+        "yearly": 8051.66,
+        "twoYear": 16103.31,
+        "threeYear": 24154.97
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.374943,
+        "monthly": 670.97,
+        "yearly": 8051.66,
+        "twoYear": 16103.31,
+        "threeYear": 24154.97
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.374943,
+        "monthly": 670.97,
+        "yearly": 8051.66,
+        "twoYear": 16103.31,
+        "threeYear": 24154.97
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3il.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 128,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.8086,
+        "monthly": 1492.07,
+        "yearly": 17904.84,
+        "twoYear": 35809.68,
+        "threeYear": 53714.52
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.0952,
+        "monthly": 1650.37,
+        "yearly": 19804.48,
+        "twoYear": 39608.95,
+        "threeYear": 59413.43
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.9434,
+        "monthly": 1491.34,
+        "yearly": 17896.05,
+        "twoYear": 35792.09,
+        "threeYear": 53688.14
+      },
+      "China (Beijing)": {
+        "postpaid": 1.833257,
+        "monthly": 894.63,
+        "yearly": 10735.54,
+        "twoYear": 21471.09,
+        "threeYear": 32206.63
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.833257,
+        "monthly": 894.63,
+        "yearly": 10735.54,
+        "twoYear": 21471.09,
+        "threeYear": 32206.63
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.833257,
+        "monthly": 894.63,
+        "yearly": 10735.54,
+        "twoYear": 21471.09,
+        "threeYear": 32206.63
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3il.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 16,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.3511,
+        "monthly": 186.51,
+        "yearly": 2238.12,
+        "twoYear": 4476.24,
+        "threeYear": 6714.36
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.3869,
+        "monthly": 206.3,
+        "yearly": 2475.56,
+        "twoYear": 4951.13,
+        "threeYear": 7426.69
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.3679,
+        "monthly": 186.42,
+        "yearly": 2237.01,
+        "twoYear": 4474.01,
+        "threeYear": 6711.02
+      },
+      "China (Beijing)": {
+        "postpaid": 0.229157,
+        "monthly": 111.83,
+        "yearly": 1341.94,
+        "twoYear": 2683.89,
+        "threeYear": 4025.83
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.229157,
+        "monthly": 111.83,
+        "yearly": 1341.94,
+        "twoYear": 2683.89,
+        "threeYear": 4025.83
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.229157,
+        "monthly": 111.83,
+        "yearly": 1341.94,
+        "twoYear": 2683.89,
+        "threeYear": 4025.83
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3il.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 32,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.7021,
+        "monthly": 373.02,
+        "yearly": 4476.24,
+        "twoYear": 8952.48,
+        "threeYear": 13428.72
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.7738,
+        "monthly": 412.59,
+        "yearly": 4951.12,
+        "twoYear": 9902.23,
+        "threeYear": 14853.35
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.7359,
+        "monthly": 372.83,
+        "yearly": 4474.01,
+        "twoYear": 8948.02,
+        "threeYear": 13422.03
+      },
+      "China (Beijing)": {
+        "postpaid": 0.458314,
+        "monthly": 223.66,
+        "yearly": 2683.89,
+        "twoYear": 5367.77,
+        "threeYear": 8051.66
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.458314,
+        "monthly": 223.66,
+        "yearly": 2683.89,
+        "twoYear": 5367.77,
+        "threeYear": 8051.66
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.458314,
+        "monthly": 223.66,
+        "yearly": 2683.89,
+        "twoYear": 5367.77,
+        "threeYear": 8051.66
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3il.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 64,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.4043,
+        "monthly": 746.04,
+        "yearly": 8952.48,
+        "twoYear": 17904.96,
+        "threeYear": 26857.44
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.5476,
+        "monthly": 825.19,
+        "yearly": 9902.23,
+        "twoYear": 19804.46,
+        "threeYear": 29706.7
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.4717,
+        "monthly": 745.67,
+        "yearly": 8948.02,
+        "twoYear": 17896.05,
+        "threeYear": 26844.07
+      },
+      "China (Beijing)": {
+        "postpaid": 0.916629,
+        "monthly": 447.31,
+        "yearly": 5367.77,
+        "twoYear": 10735.54,
+        "threeYear": 16103.31
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.916629,
+        "monthly": 447.31,
+        "yearly": 5367.77,
+        "twoYear": 10735.54,
+        "threeYear": 16103.31
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.916629,
+        "monthly": 447.31,
+        "yearly": 5367.77,
+        "twoYear": 10735.54,
+        "threeYear": 16103.31
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3il.large",
+    "vcpu": 2,
+    "memoryGB": 4,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.0878,
+        "monthly": 46.63,
+        "yearly": 559.56,
+        "twoYear": 1119.12,
+        "threeYear": 1678.68
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.0967,
+        "monthly": 51.57,
+        "yearly": 618.89,
+        "twoYear": 1237.78,
+        "threeYear": 1856.66
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.092,
+        "monthly": 46.6,
+        "yearly": 559.25,
+        "twoYear": 1118.5,
+        "threeYear": 1677.75
+      },
+      "China (Beijing)": {
+        "postpaid": 0.057286,
+        "monthly": 27.96,
+        "yearly": 335.49,
+        "twoYear": 670.97,
+        "threeYear": 1006.46
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.057286,
+        "monthly": 27.96,
+        "yearly": 335.49,
+        "twoYear": 670.97,
+        "threeYear": 1006.46
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.057286,
+        "monthly": 27.96,
+        "yearly": 335.49,
+        "twoYear": 670.97,
+        "threeYear": 1006.46
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c3il.xlarge",
+    "vcpu": 4,
+    "memoryGB": 8,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1755,
+        "monthly": 93.25,
+        "yearly": 1119.0,
+        "twoYear": 2238.0,
+        "threeYear": 3357.0
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1934,
+        "monthly": 103.15,
+        "yearly": 1237.78,
+        "twoYear": 2475.55,
+        "threeYear": 3713.33
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.184,
+        "monthly": 93.21,
+        "yearly": 1118.5,
+        "twoYear": 2237.01,
+        "threeYear": 3355.51
+      },
+      "China (Beijing)": {
+        "postpaid": 0.114571,
+        "monthly": 55.91,
+        "yearly": 670.97,
+        "twoYear": 1341.94,
+        "threeYear": 2012.91
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.114571,
+        "monthly": 55.91,
+        "yearly": 670.97,
+        "twoYear": 1341.94,
+        "threeYear": 2012.91
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.114571,
+        "monthly": 55.91,
+        "yearly": 670.97,
+        "twoYear": 1341.94,
+        "threeYear": 2012.91
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c4i.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 16,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2381,
+        "monthly": 132.57,
+        "yearly": 1590.84,
+        "twoYear": 3181.68,
+        "threeYear": 4772.52
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.3152,
+        "monthly": 176.0,
+        "yearly": 2112.0,
+        "twoYear": 4224.0,
+        "threeYear": 6336.0
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.3474,
+        "monthly": 194.86,
+        "yearly": 2338.32,
+        "twoYear": 4676.64,
+        "threeYear": 7014.96
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c4i.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 32,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.4763,
+        "monthly": 265.14,
+        "yearly": 3181.68,
+        "twoYear": 6363.36,
+        "threeYear": 9545.04
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.6304,
+        "monthly": 352.0,
+        "yearly": 4224.0,
+        "twoYear": 8448.0,
+        "threeYear": 12672.0
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.6947,
+        "monthly": 389.71,
+        "yearly": 4676.52,
+        "twoYear": 9353.04,
+        "threeYear": 14029.56
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c4i.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 64,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.9526,
+        "monthly": 530.29,
+        "yearly": 6363.48,
+        "twoYear": 12726.96,
+        "threeYear": 19090.44
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.2608,
+        "monthly": 704.0,
+        "yearly": 8448.0,
+        "twoYear": 16896.0,
+        "threeYear": 25344.0
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.3895,
+        "monthly": 779.43,
+        "yearly": 9353.16,
+        "twoYear": 18706.32,
+        "threeYear": 28059.48
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c4i.large",
+    "vcpu": 2,
+    "memoryGB": 4,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.0595,
+        "monthly": 33.14,
+        "yearly": 397.68,
+        "twoYear": 795.36,
+        "threeYear": 1193.04
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.0788,
+        "monthly": 44.0,
+        "yearly": 528.0,
+        "twoYear": 1056.0,
+        "threeYear": 1584.0
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.0868,
+        "monthly": 48.71,
+        "yearly": 584.52,
+        "twoYear": 1169.04,
+        "threeYear": 1753.56
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c4i.xlarge",
+    "vcpu": 4,
+    "memoryGB": 8,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.119,
+        "monthly": 66.29,
+        "yearly": 795.48,
+        "twoYear": 1590.96,
+        "threeYear": 2386.44
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1576,
+        "monthly": 88.0,
+        "yearly": 1056.0,
+        "twoYear": 2112.0,
+        "threeYear": 3168.0
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1737,
+        "monthly": 97.43,
+        "yearly": 1169.16,
+        "twoYear": 2338.32,
+        "threeYear": 3507.48
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c4ie.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 16,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2506,
+        "monthly": 139.43,
+        "yearly": 1673.16,
+        "twoYear": 3346.32,
+        "threeYear": 5019.48
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.3318,
+        "monthly": 185.14,
+        "yearly": 2221.68,
+        "twoYear": 4443.36,
+        "threeYear": 6665.04
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.3657,
+        "monthly": 205.14,
+        "yearly": 2461.68,
+        "twoYear": 4923.36,
+        "threeYear": 7385.04
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c4ie.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 32,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.5013,
+        "monthly": 278.86,
+        "yearly": 3346.32,
+        "twoYear": 6692.64,
+        "threeYear": 10038.96
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.6635,
+        "monthly": 370.29,
+        "yearly": 4443.48,
+        "twoYear": 8886.96,
+        "threeYear": 13330.44
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.7313,
+        "monthly": 410.29,
+        "yearly": 4923.48,
+        "twoYear": 9846.96,
+        "threeYear": 14770.44
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c4ie.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 64,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.0027,
+        "monthly": 557.71,
+        "yearly": 6692.52,
+        "twoYear": 13385.04,
+        "threeYear": 20077.56
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.3271,
+        "monthly": 740.57,
+        "yearly": 8886.84,
+        "twoYear": 17773.68,
+        "threeYear": 26660.52
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.4626,
+        "monthly": 820.57,
+        "yearly": 9846.84,
+        "twoYear": 19693.68,
+        "threeYear": 29540.52
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c4ie.large",
+    "vcpu": 2,
+    "memoryGB": 4,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.0626,
+        "monthly": 34.86,
+        "yearly": 418.32,
+        "twoYear": 836.64,
+        "threeYear": 1254.96
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.0829,
+        "monthly": 46.29,
+        "yearly": 555.48,
+        "twoYear": 1110.96,
+        "threeYear": 1666.44
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.0914,
+        "monthly": 51.29,
+        "yearly": 615.48,
+        "twoYear": 1230.96,
+        "threeYear": 1846.44
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.c4ie.xlarge",
+    "vcpu": 4,
+    "memoryGB": 8,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Compute Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1253,
+        "monthly": 69.71,
+        "yearly": 836.52,
+        "twoYear": 1673.04,
+        "threeYear": 2509.56
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1659,
+        "monthly": 92.57,
+        "yearly": 1110.84,
+        "twoYear": 2221.68,
+        "threeYear": 3332.52
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1828,
+        "monthly": 102.57,
+        "yearly": 1230.84,
+        "twoYear": 2461.68,
+        "threeYear": 3692.52
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.d2c.14xlarge",
+    "vcpu": 56,
+    "memoryGB": 224,
+    "processor": "Intel Xeon(Ice Lake) Platinum 8336C",
+    "category": "Dense Storage",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 2.747271,
+        "monthly": 1318.69,
+        "yearly": 15824.28,
+        "twoYear": 31648.56,
+        "threeYear": 47472.84
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.747271,
+        "monthly": 1318.69,
+        "yearly": 15824.28,
+        "twoYear": 31648.56,
+        "threeYear": 47472.84
+      },
+      "China (Beijing)": {
+        "postpaid": 2.747271,
+        "monthly": 1318.69,
+        "yearly": 15824.28,
+        "twoYear": 31648.56,
+        "threeYear": 47472.84
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 4.238156,
+        "monthly": 2034.31,
+        "yearly": 24411.78,
+        "twoYear": 48823.56,
+        "threeYear": 73235.33
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.61295873,
+        "monthly": 2075.83,
+        "yearly": 24909.98,
+        "twoYear": 49819.95,
+        "threeYear": 74729.93
+      },
+      "China (Hong Kong)": {
+        "postpaid": 4.9359,
+        "monthly": 2221.14,
+        "yearly": 26653.71,
+        "twoYear": 53307.42,
+        "threeYear": 79961.14
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.d2c.4xlarge",
+    "vcpu": 14,
+    "memoryGB": 56,
+    "processor": "Intel Xeon(Ice Lake) Platinum 8336C",
+    "category": "Dense Storage",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.059539,
+        "monthly": 508.58,
+        "yearly": 6102.94,
+        "twoYear": 12205.89,
+        "threeYear": 18308.83
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.686814,
+        "monthly": 329.67,
+        "yearly": 3956.07,
+        "twoYear": 7912.14,
+        "threeYear": 11868.21
+      },
+      "China (Beijing)": {
+        "postpaid": 0.686814,
+        "monthly": 329.67,
+        "yearly": 3956.07,
+        "twoYear": 7912.14,
+        "threeYear": 11868.21
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.686814,
+        "monthly": 329.67,
+        "yearly": 3956.07,
+        "twoYear": 7912.14,
+        "threeYear": 11868.21
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.153239683,
+        "monthly": 518.96,
+        "yearly": 6227.49,
+        "twoYear": 12454.99,
+        "threeYear": 18682.48
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.234,
+        "monthly": 555.29,
+        "yearly": 6663.43,
+        "twoYear": 13326.86,
+        "threeYear": 19990.29
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.d2c.7xlarge",
+    "vcpu": 28,
+    "memoryGB": 112,
+    "processor": "Intel Xeon(Ice Lake) Platinum 8336C",
+    "category": "Dense Storage",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 1.373629,
+        "monthly": 659.35,
+        "yearly": 7912.14,
+        "twoYear": 15824.28,
+        "threeYear": 23736.42
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.373629,
+        "monthly": 659.35,
+        "yearly": 7912.14,
+        "twoYear": 15824.28,
+        "threeYear": 23736.42
+      },
+      "China (Beijing)": {
+        "postpaid": 1.373629,
+        "monthly": 659.35,
+        "yearly": 7912.14,
+        "twoYear": 15824.28,
+        "threeYear": 23736.42
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.119078,
+        "monthly": 1017.16,
+        "yearly": 12205.89,
+        "twoYear": 24411.78,
+        "threeYear": 36617.67
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.306479365,
+        "monthly": 1037.92,
+        "yearly": 12454.99,
+        "twoYear": 24909.98,
+        "threeYear": 37364.97
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.4679,
+        "monthly": 1110.57,
+        "yearly": 13326.86,
+        "twoYear": 26653.71,
+        "threeYear": 39980.57
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.e-c1m1.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 8,
+    "processor": "Intel Xeon Platinum",
+    "category": "Economy",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.15654286,
+        "monthly": 75.14,
+        "yearly": 901.71,
+        "twoYear": 1803.43,
+        "threeYear": 2705.14
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.15654286,
+        "monthly": 75.14,
+        "yearly": 901.71,
+        "twoYear": 1803.43,
+        "threeYear": 2705.14
+      },
+      "China (Beijing)": {
+        "postpaid": 0.1,
+        "monthly": 48.0,
+        "yearly": 576.0,
+        "twoYear": 1152.0,
+        "threeYear": 1728.0
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.1,
+        "monthly": 48.0,
+        "yearly": 576.0,
+        "twoYear": 1152.0,
+        "threeYear": 1728.0
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.1,
+        "monthly": 48.0,
+        "yearly": 576.0,
+        "twoYear": 1152.0,
+        "threeYear": 1728.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.e-c1m1.large",
+    "vcpu": 2,
+    "memoryGB": 2,
+    "processor": "Intel Xeon Platinum",
+    "category": "Economy",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.01565714,
+        "monthly": 7.51,
+        "yearly": 90.17,
+        "twoYear": 180.34,
+        "threeYear": 270.51
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.01565714,
+        "monthly": 7.51,
+        "yearly": 90.17,
+        "twoYear": 180.34,
+        "threeYear": 270.51
+      },
+      "China (Beijing)": {
+        "postpaid": 0.0125,
+        "monthly": 6.0,
+        "yearly": 72.0,
+        "twoYear": 144.0,
+        "threeYear": 216.0
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.0125,
+        "monthly": 6.0,
+        "yearly": 72.0,
+        "twoYear": 144.0,
+        "threeYear": 216.0
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.0125,
+        "monthly": 6.0,
+        "yearly": 72.0,
+        "twoYear": 144.0,
+        "threeYear": 216.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.e-c1m1.small",
+    "vcpu": 1,
+    "memoryGB": 1,
+    "processor": "Intel Xeon Platinum",
+    "category": "Economy",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.006257,
+        "monthly": 3.0,
+        "yearly": 36.0,
+        "twoYear": 72.0,
+        "threeYear": 108.0
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.006257,
+        "monthly": 3.0,
+        "yearly": 36.0,
+        "twoYear": 72.0,
+        "threeYear": 108.0
+      },
+      "China (Beijing)": {
+        "postpaid": 0.006257,
+        "monthly": 3.0,
+        "yearly": 36.0,
+        "twoYear": 72.0,
+        "threeYear": 108.0
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.00782857,
+        "monthly": 3.76,
+        "yearly": 45.09,
+        "twoYear": 90.17,
+        "threeYear": 135.26
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.e-c1m1.xlarge",
+    "vcpu": 4,
+    "memoryGB": 4,
+    "processor": "Intel Xeon Platinum",
+    "category": "Economy",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.07827143,
+        "monthly": 37.57,
+        "yearly": 450.86,
+        "twoYear": 901.71,
+        "threeYear": 1352.57
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.07827143,
+        "monthly": 37.57,
+        "yearly": 450.86,
+        "twoYear": 901.71,
+        "threeYear": 1352.57
+      },
+      "China (Beijing)": {
+        "postpaid": 0.05,
+        "monthly": 24.0,
+        "yearly": 288.0,
+        "twoYear": 576.0,
+        "threeYear": 864.0
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.05,
+        "monthly": 24.0,
+        "yearly": 288.0,
+        "twoYear": 576.0,
+        "threeYear": 864.0
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.05,
+        "monthly": 24.0,
+        "yearly": 288.0,
+        "twoYear": 576.0,
+        "threeYear": 864.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.e-c1m2.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 16,
+    "processor": "Intel Xeon Platinum",
+    "category": "Economy",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.18232857,
+        "monthly": 87.51,
+        "yearly": 1050.17,
+        "twoYear": 2100.34,
+        "threeYear": 3150.51
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.18232857,
+        "monthly": 87.51,
+        "yearly": 1050.17,
+        "twoYear": 2100.34,
+        "threeYear": 3150.51
+      },
+      "China (Beijing)": {
+        "postpaid": 0.116671,
+        "monthly": 56.0,
+        "yearly": 672.0,
+        "twoYear": 1344.0,
+        "threeYear": 2016.0
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.116671,
+        "monthly": 56.0,
+        "yearly": 672.0,
+        "twoYear": 1344.0,
+        "threeYear": 2016.0
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.116671,
+        "monthly": 56.0,
+        "yearly": 672.0,
+        "twoYear": 1344.0,
+        "threeYear": 2016.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.e-c1m2.large",
+    "vcpu": 2,
+    "memoryGB": 4,
+    "processor": "Intel Xeon Platinum",
+    "category": "Economy",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.03038571,
+        "monthly": 14.59,
+        "yearly": 175.03,
+        "twoYear": 350.06,
+        "threeYear": 525.09
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.03038571,
+        "monthly": 14.59,
+        "yearly": 175.03,
+        "twoYear": 350.06,
+        "threeYear": 525.09
+      },
+      "China (Beijing)": {
+        "postpaid": 0.029171,
+        "monthly": 14.0,
+        "yearly": 168.0,
+        "twoYear": 336.0,
+        "threeYear": 504.0
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.029171,
+        "monthly": 14.0,
+        "yearly": 168.0,
+        "twoYear": 336.0,
+        "threeYear": 504.0
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.029171,
+        "monthly": 14.0,
+        "yearly": 168.0,
+        "twoYear": 336.0,
+        "threeYear": 504.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.e-c1m2.small",
+    "vcpu": 1,
+    "memoryGB": 2,
+    "processor": "Intel Xeon Platinum",
+    "category": "Economy",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.01368571,
+        "monthly": 6.57,
+        "yearly": 78.86,
+        "twoYear": 157.71,
+        "threeYear": 236.57
+      },
+      "China (Beijing)": {
+        "postpaid": 0.0119,
+        "monthly": 5.71,
+        "yearly": 68.57,
+        "twoYear": 137.14,
+        "threeYear": 205.71
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.0119,
+        "monthly": 5.71,
+        "yearly": 68.57,
+        "twoYear": 137.14,
+        "threeYear": 205.71
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.0119,
+        "monthly": 5.71,
+        "yearly": 68.57,
+        "twoYear": 137.14,
+        "threeYear": 205.71
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.e-c1m2.xlarge",
+    "vcpu": 4,
+    "memoryGB": 8,
+    "processor": "Intel Xeon Platinum",
+    "category": "Economy",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.09115714,
+        "monthly": 43.76,
+        "yearly": 525.09,
+        "twoYear": 1050.17,
+        "threeYear": 1575.26
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.09115714,
+        "monthly": 43.76,
+        "yearly": 525.09,
+        "twoYear": 1050.17,
+        "threeYear": 1575.26
+      },
+      "China (Beijing)": {
+        "postpaid": 0.058329,
+        "monthly": 28.0,
+        "yearly": 336.0,
+        "twoYear": 672.0,
+        "threeYear": 1008.0
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.058329,
+        "monthly": 28.0,
+        "yearly": 336.0,
+        "twoYear": 672.0,
+        "threeYear": 1008.0
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.058329,
+        "monthly": 28.0,
+        "yearly": 336.0,
+        "twoYear": 672.0,
+        "threeYear": 1008.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.e-c1m4.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 32,
+    "processor": "Intel Xeon Platinum",
+    "category": "Economy",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.27047143,
+        "monthly": 129.83,
+        "yearly": 1557.94,
+        "twoYear": 3115.89,
+        "threeYear": 4673.83
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.27047143,
+        "monthly": 129.83,
+        "yearly": 1557.94,
+        "twoYear": 3115.89,
+        "threeYear": 4673.83
+      },
+      "China (Beijing)": {
+        "postpaid": 0.173814,
+        "monthly": 83.43,
+        "yearly": 1001.14,
+        "twoYear": 2002.29,
+        "threeYear": 3003.43
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.173814,
+        "monthly": 83.43,
+        "yearly": 1001.14,
+        "twoYear": 2002.29,
+        "threeYear": 3003.43
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.173814,
+        "monthly": 83.43,
+        "yearly": 1001.14,
+        "twoYear": 2002.29,
+        "threeYear": 3003.43
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.e-c1m4.large",
+    "vcpu": 2,
+    "memoryGB": 8,
+    "processor": "Intel Xeon Platinum",
+    "category": "Economy",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.06761429,
+        "monthly": 32.46,
+        "yearly": 389.49,
+        "twoYear": 778.97,
+        "threeYear": 1168.46
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.06761429,
+        "monthly": 32.46,
+        "yearly": 389.49,
+        "twoYear": 778.97,
+        "threeYear": 1168.46
+      },
+      "China (Beijing)": {
+        "postpaid": 0.043457,
+        "monthly": 20.86,
+        "yearly": 250.29,
+        "twoYear": 500.57,
+        "threeYear": 750.86
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.043457,
+        "monthly": 20.86,
+        "yearly": 250.29,
+        "twoYear": 500.57,
+        "threeYear": 750.86
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.043457,
+        "monthly": 20.86,
+        "yearly": 250.29,
+        "twoYear": 500.57,
+        "threeYear": 750.86
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.e-c1m4.xlarge",
+    "vcpu": 4,
+    "memoryGB": 16,
+    "processor": "Intel Xeon Platinum",
+    "category": "Economy",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.13524286,
+        "monthly": 64.91,
+        "yearly": 778.97,
+        "twoYear": 1557.94,
+        "threeYear": 2336.91
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.13524286,
+        "monthly": 64.91,
+        "yearly": 778.97,
+        "twoYear": 1557.94,
+        "threeYear": 2336.91
+      },
+      "China (Beijing)": {
+        "postpaid": 0.0869,
+        "monthly": 41.71,
+        "yearly": 500.57,
+        "twoYear": 1001.14,
+        "threeYear": 1501.71
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.0869,
+        "monthly": 41.71,
+        "yearly": 500.57,
+        "twoYear": 1001.14,
+        "threeYear": 1501.71
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.0869,
+        "monthly": 41.71,
+        "yearly": 500.57,
+        "twoYear": 1001.14,
+        "threeYear": 1501.71
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3a.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 192,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.922,
+        "monthly": 937.96,
+        "yearly": 11255.52,
+        "twoYear": 22511.03,
+        "threeYear": 33766.55
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.4697,
+        "monthly": 1118.34,
+        "yearly": 13420.04,
+        "twoYear": 26840.08,
+        "threeYear": 40260.12
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.3609,
+        "monthly": 1118.34,
+        "yearly": 13420.04,
+        "twoYear": 26840.08,
+        "threeYear": 40260.12
+      },
+      "China (Beijing)": {
+        "postpaid": 1.4785,
+        "monthly": 721.51,
+        "yearly": 8658.09,
+        "twoYear": 17316.18,
+        "threeYear": 25974.27
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.478499,
+        "monthly": 721.51,
+        "yearly": 8658.09,
+        "twoYear": 17316.18,
+        "threeYear": 25974.27
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.478499,
+        "monthly": 721.51,
+        "yearly": 8658.09,
+        "twoYear": 17316.18,
+        "threeYear": 25974.27
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3a.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 256,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.5627,
+        "monthly": 1250.61,
+        "yearly": 15007.36,
+        "twoYear": 30014.71,
+        "threeYear": 45022.07
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 3.2929,
+        "monthly": 1491.12,
+        "yearly": 17893.38,
+        "twoYear": 35786.77,
+        "threeYear": 53680.15
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.1479,
+        "monthly": 1491.12,
+        "yearly": 17893.38,
+        "twoYear": 35786.77,
+        "threeYear": 53680.15
+      },
+      "China (Beijing)": {
+        "postpaid": 1.971329,
+        "monthly": 962.01,
+        "yearly": 11544.12,
+        "twoYear": 23088.24,
+        "threeYear": 34632.36
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.971332,
+        "monthly": 962.01,
+        "yearly": 11544.12,
+        "twoYear": 23088.24,
+        "threeYear": 34632.36
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.971332,
+        "monthly": 962.01,
+        "yearly": 11544.12,
+        "twoYear": 23088.24,
+        "threeYear": 34632.36
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3a.24xlarge",
+    "vcpu": 96,
+    "memoryGB": 384,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.8441,
+        "monthly": 1875.92,
+        "yearly": 22511.03,
+        "twoYear": 45022.07,
+        "threeYear": 67533.1
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.9393,
+        "monthly": 2236.67,
+        "yearly": 26840.08,
+        "twoYear": 53680.16,
+        "threeYear": 80520.24
+      },
+      "China (Hong Kong)": {
+        "postpaid": 4.7219,
+        "monthly": 2236.67,
+        "yearly": 26840.08,
+        "twoYear": 53680.16,
+        "threeYear": 80520.24
+      },
+      "China (Beijing)": {
+        "postpaid": 2.957,
+        "monthly": 1443.01,
+        "yearly": 17316.18,
+        "twoYear": 34632.36,
+        "threeYear": 51948.54
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.956998,
+        "monthly": 1443.01,
+        "yearly": 17316.18,
+        "twoYear": 34632.36,
+        "threeYear": 51948.54
+      },
+      "China (Shanghai)": {
+        "postpaid": 2.956998,
+        "monthly": 1443.01,
+        "yearly": 17316.18,
+        "twoYear": 34632.36,
+        "threeYear": 51948.54
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3a.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 32,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.3203,
+        "monthly": 156.33,
+        "yearly": 1875.92,
+        "twoYear": 3751.84,
+        "threeYear": 5627.76
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.4116,
+        "monthly": 186.39,
+        "yearly": 2236.67,
+        "twoYear": 4473.35,
+        "threeYear": 6710.02
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.3935,
+        "monthly": 186.39,
+        "yearly": 2236.67,
+        "twoYear": 4473.35,
+        "threeYear": 6710.02
+      },
+      "China (Beijing)": {
+        "postpaid": 0.246414,
+        "monthly": 120.25,
+        "yearly": 1443.01,
+        "twoYear": 2886.03,
+        "threeYear": 4329.04
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.246416,
+        "monthly": 120.25,
+        "yearly": 1443.01,
+        "twoYear": 2886.03,
+        "threeYear": 4329.04
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.246416,
+        "monthly": 120.25,
+        "yearly": 1443.01,
+        "twoYear": 2886.03,
+        "threeYear": 4329.04
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3a.32xlarge",
+    "vcpu": 128,
+    "memoryGB": 512,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 5.1255,
+        "monthly": 2501.23,
+        "yearly": 30014.71,
+        "twoYear": 60029.42,
+        "threeYear": 90044.13
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 6.5858,
+        "monthly": 2982.23,
+        "yearly": 35786.77,
+        "twoYear": 71573.54,
+        "threeYear": 107360.31
+      },
+      "China (Hong Kong)": {
+        "postpaid": 6.2958,
+        "monthly": 2982.23,
+        "yearly": 35786.77,
+        "twoYear": 71573.54,
+        "threeYear": 107360.31
+      },
+      "China (Beijing)": {
+        "postpaid": 3.942657,
+        "monthly": 1924.02,
+        "yearly": 23088.24,
+        "twoYear": 46176.48,
+        "threeYear": 69264.72
+      },
+      "China (Guangzhou)": {
+        "postpaid": 3.942664,
+        "monthly": 1924.02,
+        "yearly": 23088.24,
+        "twoYear": 46176.48,
+        "threeYear": 69264.72
+      },
+      "China (Shanghai)": {
+        "postpaid": 3.942664,
+        "monthly": 1924.02,
+        "yearly": 23088.24,
+        "twoYear": 46176.48,
+        "threeYear": 69264.72
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3a.48xlarge",
+    "vcpu": 192,
+    "memoryGB": 768,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 7.6882,
+        "monthly": 3751.84,
+        "yearly": 45022.07,
+        "twoYear": 90044.13,
+        "threeYear": 135066.2
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 9.8786,
+        "monthly": 4473.35,
+        "yearly": 53680.16,
+        "twoYear": 107360.31,
+        "threeYear": 161040.47
+      },
+      "China (Hong Kong)": {
+        "postpaid": 9.4437,
+        "monthly": 4473.35,
+        "yearly": 53680.16,
+        "twoYear": 107360.31,
+        "threeYear": 161040.47
+      },
+      "China (Beijing)": {
+        "postpaid": 5.914,
+        "monthly": 2886.03,
+        "yearly": 34632.36,
+        "twoYear": 69264.72,
+        "threeYear": 103897.08
+      },
+      "China (Guangzhou)": {
+        "postpaid": 5.913996,
+        "monthly": 2886.03,
+        "yearly": 34632.36,
+        "twoYear": 69264.72,
+        "threeYear": 103897.08
+      },
+      "China (Shanghai)": {
+        "postpaid": 5.913996,
+        "monthly": 2886.03,
+        "yearly": 34632.36,
+        "twoYear": 69264.72,
+        "threeYear": 103897.08
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3a.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 64,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.6407,
+        "monthly": 312.65,
+        "yearly": 3751.84,
+        "twoYear": 7503.68,
+        "threeYear": 11255.52
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.8232,
+        "monthly": 372.78,
+        "yearly": 4473.35,
+        "twoYear": 8946.69,
+        "threeYear": 13420.04
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.787,
+        "monthly": 372.78,
+        "yearly": 4473.35,
+        "twoYear": 8946.69,
+        "threeYear": 13420.04
+      },
+      "China (Beijing)": {
+        "postpaid": 0.492829,
+        "monthly": 240.5,
+        "yearly": 2886.03,
+        "twoYear": 5772.06,
+        "threeYear": 8658.09
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.492833,
+        "monthly": 240.5,
+        "yearly": 2886.03,
+        "twoYear": 5772.06,
+        "threeYear": 8658.09
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.492833,
+        "monthly": 240.5,
+        "yearly": 2886.03,
+        "twoYear": 5772.06,
+        "threeYear": 8658.09
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3a.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 128,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.2814,
+        "monthly": 625.31,
+        "yearly": 7503.68,
+        "twoYear": 15007.36,
+        "threeYear": 22511.03
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.6464,
+        "monthly": 745.56,
+        "yearly": 8946.69,
+        "twoYear": 17893.38,
+        "threeYear": 26840.08
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.574,
+        "monthly": 745.56,
+        "yearly": 8946.69,
+        "twoYear": 17893.38,
+        "threeYear": 26840.08
+      },
+      "China (Beijing)": {
+        "postpaid": 0.985671,
+        "monthly": 481.0,
+        "yearly": 5772.06,
+        "twoYear": 11544.12,
+        "threeYear": 17316.18
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.985666,
+        "monthly": 481.0,
+        "yearly": 5772.06,
+        "twoYear": 11544.12,
+        "threeYear": 17316.18
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.985666,
+        "monthly": 481.0,
+        "yearly": 5772.06,
+        "twoYear": 11544.12,
+        "threeYear": 17316.18
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3a.large",
+    "vcpu": 2,
+    "memoryGB": 8,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.0801,
+        "monthly": 39.08,
+        "yearly": 468.98,
+        "twoYear": 937.96,
+        "threeYear": 1406.94
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1029,
+        "monthly": 46.6,
+        "yearly": 559.17,
+        "twoYear": 1118.34,
+        "threeYear": 1677.51
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.0984,
+        "monthly": 46.6,
+        "yearly": 559.17,
+        "twoYear": 1118.34,
+        "threeYear": 1677.51
+      },
+      "China (Beijing)": {
+        "postpaid": 0.0616,
+        "monthly": 30.06,
+        "yearly": 360.75,
+        "twoYear": 721.51,
+        "threeYear": 1082.26
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.061604,
+        "monthly": 30.06,
+        "yearly": 360.75,
+        "twoYear": 721.51,
+        "threeYear": 1082.26
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.061604,
+        "monthly": 30.06,
+        "yearly": 360.75,
+        "twoYear": 721.51,
+        "threeYear": 1082.26
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3a.xlarge",
+    "vcpu": 4,
+    "memoryGB": 16,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1602,
+        "monthly": 78.16,
+        "yearly": 937.96,
+        "twoYear": 1875.92,
+        "threeYear": 2813.88
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2058,
+        "monthly": 93.19,
+        "yearly": 1118.34,
+        "twoYear": 2236.67,
+        "threeYear": 3355.01
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1967,
+        "monthly": 93.19,
+        "yearly": 1118.34,
+        "twoYear": 2236.67,
+        "threeYear": 3355.01
+      },
+      "China (Beijing)": {
+        "postpaid": 0.123214,
+        "monthly": 60.13,
+        "yearly": 721.51,
+        "twoYear": 1443.02,
+        "threeYear": 2164.52
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.123208,
+        "monthly": 60.13,
+        "yearly": 721.51,
+        "twoYear": 1443.01,
+        "threeYear": 2164.52
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.123208,
+        "monthly": 60.13,
+        "yearly": 721.51,
+        "twoYear": 1443.01,
+        "threeYear": 2164.52
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3al.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 192,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.922,
+        "monthly": 937.96,
+        "yearly": 11255.52,
+        "twoYear": 22511.03,
+        "threeYear": 33766.55
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.4696,
+        "monthly": 1118.34,
+        "yearly": 13420.05,
+        "twoYear": 26840.1,
+        "threeYear": 40260.15
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.3609,
+        "monthly": 1118.34,
+        "yearly": 13420.04,
+        "twoYear": 26840.08,
+        "threeYear": 40260.12
+      },
+      "China (Beijing)": {
+        "postpaid": 1.4785,
+        "monthly": 721.51,
+        "yearly": 8658.09,
+        "twoYear": 17316.18,
+        "threeYear": 25974.27
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.4785,
+        "monthly": 721.51,
+        "yearly": 8658.09,
+        "twoYear": 17316.18,
+        "threeYear": 25974.27
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.4785,
+        "monthly": 721.51,
+        "yearly": 8658.09,
+        "twoYear": 17316.18,
+        "threeYear": 25974.27
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3al.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 256,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.5627,
+        "monthly": 1250.61,
+        "yearly": 15007.36,
+        "twoYear": 30014.71,
+        "threeYear": 45022.07
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 3.2928,
+        "monthly": 1491.12,
+        "yearly": 17893.4,
+        "twoYear": 35786.8,
+        "threeYear": 53680.2
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.1479,
+        "monthly": 1491.12,
+        "yearly": 17893.38,
+        "twoYear": 35786.77,
+        "threeYear": 53680.15
+      },
+      "China (Beijing)": {
+        "postpaid": 1.971329,
+        "monthly": 962.01,
+        "yearly": 11544.12,
+        "twoYear": 23088.24,
+        "threeYear": 34632.36
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.971329,
+        "monthly": 962.01,
+        "yearly": 11544.12,
+        "twoYear": 23088.24,
+        "threeYear": 34632.36
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.971329,
+        "monthly": 962.01,
+        "yearly": 11544.12,
+        "twoYear": 23088.24,
+        "threeYear": 34632.36
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3al.23xlarge",
+    "vcpu": 92,
+    "memoryGB": 368,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.6839,
+        "monthly": 1797.76,
+        "yearly": 21573.07,
+        "twoYear": 43146.15,
+        "threeYear": 64719.22
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.7334,
+        "monthly": 2143.48,
+        "yearly": 25721.76,
+        "twoYear": 51443.53,
+        "threeYear": 77165.29
+      },
+      "China (Hong Kong)": {
+        "postpaid": 4.5251,
+        "monthly": 2143.48,
+        "yearly": 25721.74,
+        "twoYear": 51443.48,
+        "threeYear": 77165.23
+      },
+      "China (Beijing)": {
+        "postpaid": 2.833786,
+        "monthly": 1382.89,
+        "yearly": 16594.67,
+        "twoYear": 33189.34,
+        "threeYear": 49784.02
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.833786,
+        "monthly": 1382.89,
+        "yearly": 16594.67,
+        "twoYear": 33189.34,
+        "threeYear": 49784.02
+      },
+      "China (Shanghai)": {
+        "postpaid": 2.833786,
+        "monthly": 1382.89,
+        "yearly": 16594.67,
+        "twoYear": 33189.34,
+        "threeYear": 49784.02
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3al.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 32,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.3203,
+        "monthly": 156.33,
+        "yearly": 1875.92,
+        "twoYear": 3751.84,
+        "threeYear": 5627.76
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.4116,
+        "monthly": 186.39,
+        "yearly": 2236.68,
+        "twoYear": 4473.35,
+        "threeYear": 6710.03
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.3935,
+        "monthly": 186.39,
+        "yearly": 2236.67,
+        "twoYear": 4473.35,
+        "threeYear": 6710.02
+      },
+      "China (Beijing)": {
+        "postpaid": 0.246414,
+        "monthly": 120.25,
+        "yearly": 1443.01,
+        "twoYear": 2886.03,
+        "threeYear": 4329.04
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.246414,
+        "monthly": 120.25,
+        "yearly": 1443.01,
+        "twoYear": 2886.03,
+        "threeYear": 4329.04
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.246414,
+        "monthly": 120.25,
+        "yearly": 1443.01,
+        "twoYear": 2886.03,
+        "threeYear": 4329.04
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3al.32xlarge",
+    "vcpu": 128,
+    "memoryGB": 512,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 5.1255,
+        "monthly": 2501.23,
+        "yearly": 30014.71,
+        "twoYear": 60029.42,
+        "threeYear": 90044.13
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 6.5856,
+        "monthly": 2982.23,
+        "yearly": 35786.8,
+        "twoYear": 71573.61,
+        "threeYear": 107360.41
+      },
+      "China (Hong Kong)": {
+        "postpaid": 6.2958,
+        "monthly": 2982.23,
+        "yearly": 35786.77,
+        "twoYear": 71573.54,
+        "threeYear": 107360.31
+      },
+      "China (Beijing)": {
+        "postpaid": 3.942657,
+        "monthly": 1924.02,
+        "yearly": 23088.24,
+        "twoYear": 46176.48,
+        "threeYear": 69264.72
+      },
+      "China (Guangzhou)": {
+        "postpaid": 3.942657,
+        "monthly": 1924.02,
+        "yearly": 23088.24,
+        "twoYear": 46176.48,
+        "threeYear": 69264.72
+      },
+      "China (Shanghai)": {
+        "postpaid": 3.942657,
+        "monthly": 1924.02,
+        "yearly": 23088.24,
+        "twoYear": 46176.48,
+        "threeYear": 69264.72
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3al.46xlarge",
+    "vcpu": 184,
+    "memoryGB": 736,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 7.3679,
+        "monthly": 3595.51,
+        "yearly": 43146.15,
+        "twoYear": 86292.29,
+        "threeYear": 129438.44
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 9.87864,
+        "monthly": 4473.35,
+        "yearly": 53680.16,
+        "twoYear": 107360.31,
+        "threeYear": 161040.47
+      },
+      "China (Hong Kong)": {
+        "postpaid": 9.0502,
+        "monthly": 4286.96,
+        "yearly": 51443.48,
+        "twoYear": 102886.97,
+        "threeYear": 154330.45
+      },
+      "China (Beijing)": {
+        "postpaid": 5.667586,
+        "monthly": 2765.78,
+        "yearly": 33189.34,
+        "twoYear": 66378.69,
+        "threeYear": 99568.03
+      },
+      "China (Guangzhou)": {
+        "postpaid": 5.667586,
+        "monthly": 2765.78,
+        "yearly": 33189.34,
+        "twoYear": 66378.69,
+        "threeYear": 99568.03
+      },
+      "China (Shanghai)": {
+        "postpaid": 5.667586,
+        "monthly": 2765.78,
+        "yearly": 33189.34,
+        "twoYear": 66378.69,
+        "threeYear": 99568.03
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3al.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 64,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.6407,
+        "monthly": 312.65,
+        "yearly": 3751.84,
+        "twoYear": 7503.68,
+        "threeYear": 11255.52
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.8232,
+        "monthly": 372.78,
+        "yearly": 4473.35,
+        "twoYear": 8946.7,
+        "threeYear": 13420.05
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.787,
+        "monthly": 372.78,
+        "yearly": 4473.35,
+        "twoYear": 8946.69,
+        "threeYear": 13420.04
+      },
+      "China (Beijing)": {
+        "postpaid": 0.492829,
+        "monthly": 240.5,
+        "yearly": 2886.03,
+        "twoYear": 5772.06,
+        "threeYear": 8658.09
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.492829,
+        "monthly": 240.5,
+        "yearly": 2886.03,
+        "twoYear": 5772.06,
+        "threeYear": 8658.09
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.492829,
+        "monthly": 240.5,
+        "yearly": 2886.03,
+        "twoYear": 5772.06,
+        "threeYear": 8658.09
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3al.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 128,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.2814,
+        "monthly": 625.31,
+        "yearly": 7503.68,
+        "twoYear": 15007.36,
+        "threeYear": 22511.03
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.6464,
+        "monthly": 745.56,
+        "yearly": 8946.7,
+        "twoYear": 17893.4,
+        "threeYear": 26840.1
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.574,
+        "monthly": 745.56,
+        "yearly": 8946.69,
+        "twoYear": 17893.38,
+        "threeYear": 26840.08
+      },
+      "China (Beijing)": {
+        "postpaid": 0.985671,
+        "monthly": 481.0,
+        "yearly": 5772.06,
+        "twoYear": 11544.12,
+        "threeYear": 17316.18
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.985671,
+        "monthly": 481.0,
+        "yearly": 5772.06,
+        "twoYear": 11544.12,
+        "threeYear": 17316.18
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.985671,
+        "monthly": 481.0,
+        "yearly": 5772.06,
+        "twoYear": 11544.12,
+        "threeYear": 17316.18
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3al.large",
+    "vcpu": 2,
+    "memoryGB": 8,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.0801,
+        "monthly": 39.08,
+        "yearly": 468.98,
+        "twoYear": 937.96,
+        "threeYear": 1406.94
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1029,
+        "monthly": 46.6,
+        "yearly": 559.17,
+        "twoYear": 1118.34,
+        "threeYear": 1677.51
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.0984,
+        "monthly": 46.6,
+        "yearly": 559.17,
+        "twoYear": 1118.34,
+        "threeYear": 1677.51
+      },
+      "China (Beijing)": {
+        "postpaid": 0.0616,
+        "monthly": 30.06,
+        "yearly": 360.75,
+        "twoYear": 721.51,
+        "threeYear": 1082.26
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.0616,
+        "monthly": 30.06,
+        "yearly": 360.75,
+        "twoYear": 721.51,
+        "threeYear": 1082.26
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.0616,
+        "monthly": 30.06,
+        "yearly": 360.75,
+        "twoYear": 721.51,
+        "threeYear": 1082.26
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3al.xlarge",
+    "vcpu": 4,
+    "memoryGB": 16,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1602,
+        "monthly": 78.16,
+        "yearly": 937.96,
+        "twoYear": 1875.92,
+        "threeYear": 2813.88
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2058,
+        "monthly": 93.19,
+        "yearly": 1118.34,
+        "twoYear": 2236.68,
+        "threeYear": 3355.01
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1967,
+        "monthly": 93.19,
+        "yearly": 1118.34,
+        "twoYear": 2236.67,
+        "threeYear": 3355.01
+      },
+      "China (Beijing)": {
+        "postpaid": 0.123214,
+        "monthly": 60.13,
+        "yearly": 721.51,
+        "twoYear": 1443.02,
+        "threeYear": 2164.52
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.123214,
+        "monthly": 60.13,
+        "yearly": 721.51,
+        "twoYear": 1443.02,
+        "threeYear": 2164.52
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.123214,
+        "monthly": 60.13,
+        "yearly": 721.51,
+        "twoYear": 1443.02,
+        "threeYear": 2164.52
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3i.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 192,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 1.7802,
+        "monthly": 868.73,
+        "yearly": 10424.78,
+        "twoYear": 20849.55,
+        "threeYear": 31274.33
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.7802,
+        "monthly": 868.73,
+        "yearly": 10424.78,
+        "twoYear": 20849.55,
+        "threeYear": 31274.33
+      },
+      "China (Beijing)": {
+        "postpaid": 1.7802,
+        "monthly": 868.73,
+        "yearly": 10424.78,
+        "twoYear": 20849.55,
+        "threeYear": 31274.33
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.5793,
+        "monthly": 1440.76,
+        "yearly": 17289.12,
+        "twoYear": 34578.24,
+        "threeYear": 51867.36
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.7047,
+        "monthly": 1434.12,
+        "yearly": 17209.44,
+        "twoYear": 34418.88,
+        "threeYear": 51628.32
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.8372,
+        "monthly": 1570.2,
+        "yearly": 18842.44,
+        "twoYear": 37684.87,
+        "threeYear": 56527.31
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3i.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 256,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 2.373586,
+        "monthly": 1158.31,
+        "yearly": 13899.7,
+        "twoYear": 27799.41,
+        "threeYear": 41699.11
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.373586,
+        "monthly": 1158.31,
+        "yearly": 13899.7,
+        "twoYear": 27799.41,
+        "threeYear": 41699.11
+      },
+      "China (Beijing)": {
+        "postpaid": 2.373586,
+        "monthly": 1158.31,
+        "yearly": 13899.7,
+        "twoYear": 27799.41,
+        "threeYear": 41699.11
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.4391,
+        "monthly": 1921.02,
+        "yearly": 23052.24,
+        "twoYear": 46104.48,
+        "threeYear": 69156.72
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 3.6063,
+        "monthly": 1912.16,
+        "yearly": 22945.92,
+        "twoYear": 45891.84,
+        "threeYear": 68837.76
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.783,
+        "monthly": 2093.6,
+        "yearly": 25123.26,
+        "twoYear": 50246.52,
+        "threeYear": 75369.78
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3i.24xlarge",
+    "vcpu": 96,
+    "memoryGB": 384,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 3.560386,
+        "monthly": 1737.46,
+        "yearly": 20849.55,
+        "twoYear": 41699.11,
+        "threeYear": 62548.66
+      },
+      "China (Guangzhou)": {
+        "postpaid": 3.560386,
+        "monthly": 1737.46,
+        "yearly": 20849.55,
+        "twoYear": 41699.11,
+        "threeYear": 62548.66
+      },
+      "China (Beijing)": {
+        "postpaid": 3.560386,
+        "monthly": 1737.46,
+        "yearly": 20849.55,
+        "twoYear": 41699.11,
+        "threeYear": 62548.66
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 5.1586,
+        "monthly": 2881.53,
+        "yearly": 34578.36,
+        "twoYear": 69156.72,
+        "threeYear": 103735.08
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 5.4094,
+        "monthly": 2868.24,
+        "yearly": 34418.88,
+        "twoYear": 68837.76,
+        "threeYear": 103256.64
+      },
+      "China (Hong Kong)": {
+        "postpaid": 5.6745,
+        "monthly": 3140.41,
+        "yearly": 37684.88,
+        "twoYear": 75369.77,
+        "threeYear": 113054.65
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3i.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 32,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.2967,
+        "monthly": 144.79,
+        "yearly": 1737.46,
+        "twoYear": 3474.93,
+        "threeYear": 5212.39
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.2967,
+        "monthly": 144.79,
+        "yearly": 1737.46,
+        "twoYear": 3474.93,
+        "threeYear": 5212.39
+      },
+      "China (Beijing)": {
+        "postpaid": 0.2967,
+        "monthly": 144.79,
+        "yearly": 1737.46,
+        "twoYear": 3474.93,
+        "threeYear": 5212.39
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.4299,
+        "monthly": 240.13,
+        "yearly": 2881.56,
+        "twoYear": 5763.12,
+        "threeYear": 8644.68
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.4508,
+        "monthly": 239.02,
+        "yearly": 2868.24,
+        "twoYear": 5736.48,
+        "threeYear": 8604.72
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.4729,
+        "monthly": 261.7,
+        "yearly": 3140.41,
+        "twoYear": 6280.82,
+        "threeYear": 9421.24
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3i.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 64,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.5934,
+        "monthly": 289.58,
+        "yearly": 3474.93,
+        "twoYear": 6949.85,
+        "threeYear": 10424.78
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.5934,
+        "monthly": 289.58,
+        "yearly": 3474.93,
+        "twoYear": 6949.85,
+        "threeYear": 10424.78
+      },
+      "China (Beijing)": {
+        "postpaid": 0.5934,
+        "monthly": 289.58,
+        "yearly": 3474.93,
+        "twoYear": 6949.85,
+        "threeYear": 10424.78
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.8598,
+        "monthly": 480.25,
+        "yearly": 5763.0,
+        "twoYear": 11526.0,
+        "threeYear": 17289.0
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.9016,
+        "monthly": 478.04,
+        "yearly": 5736.48,
+        "twoYear": 11472.96,
+        "threeYear": 17209.44
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.9457,
+        "monthly": 523.4,
+        "yearly": 6280.81,
+        "twoYear": 12561.62,
+        "threeYear": 18842.44
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3i.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 128,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 1.1868,
+        "monthly": 579.15,
+        "yearly": 6949.85,
+        "twoYear": 13899.7,
+        "threeYear": 20849.55
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.1868,
+        "monthly": 579.15,
+        "yearly": 6949.85,
+        "twoYear": 13899.7,
+        "threeYear": 20849.55
+      },
+      "China (Beijing)": {
+        "postpaid": 1.1868,
+        "monthly": 579.15,
+        "yearly": 6949.85,
+        "twoYear": 13899.7,
+        "threeYear": 20849.55
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.7195,
+        "monthly": 960.51,
+        "yearly": 11526.12,
+        "twoYear": 23052.24,
+        "threeYear": 34578.36
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.8031,
+        "monthly": 956.08,
+        "yearly": 11472.96,
+        "twoYear": 22945.92,
+        "threeYear": 34418.88
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.8915,
+        "monthly": 1046.8,
+        "yearly": 12561.62,
+        "twoYear": 25123.25,
+        "threeYear": 37684.87
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3i.large",
+    "vcpu": 2,
+    "memoryGB": 8,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.074171,
+        "monthly": 36.2,
+        "yearly": 434.37,
+        "twoYear": 868.73,
+        "threeYear": 1303.1
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.074171,
+        "monthly": 36.2,
+        "yearly": 434.37,
+        "twoYear": 868.73,
+        "threeYear": 1303.1
+      },
+      "China (Beijing)": {
+        "postpaid": 0.074171,
+        "monthly": 36.2,
+        "yearly": 434.37,
+        "twoYear": 868.73,
+        "threeYear": 1303.1
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1075,
+        "monthly": 60.03,
+        "yearly": 720.36,
+        "twoYear": 1440.72,
+        "threeYear": 2161.08
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1127,
+        "monthly": 59.76,
+        "yearly": 717.06,
+        "twoYear": 1434.12,
+        "threeYear": 2151.18
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1182,
+        "monthly": 65.42,
+        "yearly": 785.1,
+        "twoYear": 1570.2,
+        "threeYear": 2355.3
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3i.xlarge",
+    "vcpu": 4,
+    "memoryGB": 16,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.148343,
+        "monthly": 72.39,
+        "yearly": 868.73,
+        "twoYear": 1737.46,
+        "threeYear": 2606.19
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.148343,
+        "monthly": 72.39,
+        "yearly": 868.73,
+        "twoYear": 1737.46,
+        "threeYear": 2606.19
+      },
+      "China (Beijing)": {
+        "postpaid": 0.148343,
+        "monthly": 72.39,
+        "yearly": 868.73,
+        "twoYear": 1737.46,
+        "threeYear": 2606.19
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.2149,
+        "monthly": 120.06,
+        "yearly": 1440.72,
+        "twoYear": 2881.44,
+        "threeYear": 4322.16
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2254,
+        "monthly": 119.51,
+        "yearly": 1434.12,
+        "twoYear": 2868.24,
+        "threeYear": 4302.36
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.2364,
+        "monthly": 130.85,
+        "yearly": 1570.2,
+        "twoYear": 3140.4,
+        "threeYear": 4710.6
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3il.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 192,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.5793,
+        "monthly": 1440.76,
+        "yearly": 17289.12,
+        "twoYear": 34578.24,
+        "threeYear": 51867.36
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.7047,
+        "monthly": 1434.12,
+        "yearly": 17209.44,
+        "twoYear": 34418.88,
+        "threeYear": 51628.32
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.8372,
+        "monthly": 1570.2,
+        "yearly": 18842.44,
+        "twoYear": 37684.87,
+        "threeYear": 56527.31
+      },
+      "China (Beijing)": {
+        "postpaid": 1.7802,
+        "monthly": 868.73,
+        "yearly": 10424.78,
+        "twoYear": 20849.55,
+        "threeYear": 31274.33
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.7802,
+        "monthly": 868.73,
+        "yearly": 10424.78,
+        "twoYear": 20849.55,
+        "threeYear": 31274.33
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.7802,
+        "monthly": 868.73,
+        "yearly": 10424.78,
+        "twoYear": 20849.55,
+        "threeYear": 31274.33
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3il.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 256,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.4391,
+        "monthly": 1921.02,
+        "yearly": 23052.24,
+        "twoYear": 46104.48,
+        "threeYear": 69156.72
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 3.6063,
+        "monthly": 1912.16,
+        "yearly": 22945.92,
+        "twoYear": 45891.84,
+        "threeYear": 68837.76
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.783,
+        "monthly": 2093.6,
+        "yearly": 25123.26,
+        "twoYear": 50246.52,
+        "threeYear": 75369.78
+      },
+      "China (Beijing)": {
+        "postpaid": 2.373586,
+        "monthly": 1158.31,
+        "yearly": 13899.7,
+        "twoYear": 27799.41,
+        "threeYear": 41699.11
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.373586,
+        "monthly": 1158.31,
+        "yearly": 13899.7,
+        "twoYear": 27799.41,
+        "threeYear": 41699.11
+      },
+      "China (Shanghai)": {
+        "postpaid": 2.373586,
+        "monthly": 1158.31,
+        "yearly": 13899.7,
+        "twoYear": 27799.41,
+        "threeYear": 41699.11
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3il.23xlarge",
+    "vcpu": 90,
+    "memoryGB": 472,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 5.6977,
+        "monthly": 3182.76,
+        "yearly": 38193.12,
+        "twoYear": 76386.24,
+        "threeYear": 114579.36
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 5.974929,
+        "monthly": 3168.1,
+        "yearly": 38017.22,
+        "twoYear": 76034.43,
+        "threeYear": 114051.65
+      },
+      "China (Hong Kong)": {
+        "postpaid": 6.2654,
+        "monthly": 3467.53,
+        "yearly": 41610.4,
+        "twoYear": 83220.79,
+        "threeYear": 124831.19
+      },
+      "China (Guangzhou)": {
+        "postpaid": 3.9326,
+        "monthly": 1919.11,
+        "yearly": 23029.29,
+        "twoYear": 46058.57,
+        "threeYear": 69087.86
+      },
+      "China (Shanghai)": {
+        "postpaid": 3.9326,
+        "monthly": 1919.11,
+        "yearly": 23029.29,
+        "twoYear": 46058.57,
+        "threeYear": 69087.86
+      },
+      "China (Beijing)": {
+        "postpaid": 3.9326,
+        "monthly": 1919.11,
+        "yearly": 23029.29,
+        "twoYear": 46058.57,
+        "threeYear": 69087.86
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3il.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 32,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.4299,
+        "monthly": 240.13,
+        "yearly": 2881.56,
+        "twoYear": 5763.12,
+        "threeYear": 8644.68
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.4508,
+        "monthly": 239.02,
+        "yearly": 2868.24,
+        "twoYear": 5736.48,
+        "threeYear": 8604.72
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.4729,
+        "monthly": 261.7,
+        "yearly": 3140.41,
+        "twoYear": 6280.82,
+        "threeYear": 9421.24
+      },
+      "China (Beijing)": {
+        "postpaid": 0.2967,
+        "monthly": 144.79,
+        "yearly": 1737.46,
+        "twoYear": 3474.93,
+        "threeYear": 5212.39
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.2967,
+        "monthly": 144.79,
+        "yearly": 1737.46,
+        "twoYear": 3474.93,
+        "threeYear": 5212.39
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.2967,
+        "monthly": 144.79,
+        "yearly": 1737.46,
+        "twoYear": 3474.93,
+        "threeYear": 5212.39
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3il.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 64,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.8598,
+        "monthly": 480.25,
+        "yearly": 5763.0,
+        "twoYear": 11526.0,
+        "threeYear": 17289.0
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.9016,
+        "monthly": 478.04,
+        "yearly": 5736.48,
+        "twoYear": 11472.96,
+        "threeYear": 17209.44
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.9457,
+        "monthly": 523.4,
+        "yearly": 6280.81,
+        "twoYear": 12561.62,
+        "threeYear": 18842.44
+      },
+      "China (Beijing)": {
+        "postpaid": 0.5934,
+        "monthly": 289.58,
+        "yearly": 3474.93,
+        "twoYear": 6949.85,
+        "threeYear": 10424.78
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.5934,
+        "monthly": 289.58,
+        "yearly": 3474.93,
+        "twoYear": 6949.85,
+        "threeYear": 10424.78
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.5934,
+        "monthly": 289.58,
+        "yearly": 3474.93,
+        "twoYear": 6949.85,
+        "threeYear": 10424.78
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3il.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 128,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.7195,
+        "monthly": 960.51,
+        "yearly": 11526.12,
+        "twoYear": 23052.24,
+        "threeYear": 34578.36
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.8031,
+        "monthly": 956.08,
+        "yearly": 11472.96,
+        "twoYear": 22945.92,
+        "threeYear": 34418.88
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.8915,
+        "monthly": 1046.8,
+        "yearly": 12561.62,
+        "twoYear": 25123.25,
+        "threeYear": 37684.87
+      },
+      "China (Beijing)": {
+        "postpaid": 1.1868,
+        "monthly": 579.15,
+        "yearly": 6949.85,
+        "twoYear": 13899.7,
+        "threeYear": 20849.55
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.1868,
+        "monthly": 579.15,
+        "yearly": 6949.85,
+        "twoYear": 13899.7,
+        "threeYear": 20849.55
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.1868,
+        "monthly": 579.15,
+        "yearly": 6949.85,
+        "twoYear": 13899.7,
+        "threeYear": 20849.55
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3il.large",
+    "vcpu": 2,
+    "memoryGB": 8,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1075,
+        "monthly": 60.03,
+        "yearly": 720.36,
+        "twoYear": 1440.72,
+        "threeYear": 2161.08
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1127,
+        "monthly": 59.76,
+        "yearly": 717.06,
+        "twoYear": 1434.12,
+        "threeYear": 2151.18
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1182,
+        "monthly": 65.42,
+        "yearly": 785.1,
+        "twoYear": 1570.2,
+        "threeYear": 2355.3
+      },
+      "China (Beijing)": {
+        "postpaid": 0.074171,
+        "monthly": 36.2,
+        "yearly": 434.37,
+        "twoYear": 868.73,
+        "threeYear": 1303.1
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.074171,
+        "monthly": 36.2,
+        "yearly": 434.37,
+        "twoYear": 868.73,
+        "threeYear": 1303.1
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.074171,
+        "monthly": 36.2,
+        "yearly": 434.37,
+        "twoYear": 868.73,
+        "threeYear": 1303.1
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g3il.xlarge",
+    "vcpu": 4,
+    "memoryGB": 16,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.2149,
+        "monthly": 120.06,
+        "yearly": 1440.72,
+        "twoYear": 2881.44,
+        "threeYear": 4322.16
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2254,
+        "monthly": 119.51,
+        "yearly": 1434.12,
+        "twoYear": 2868.24,
+        "threeYear": 4302.36
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.2364,
+        "monthly": 130.85,
+        "yearly": 1570.2,
+        "twoYear": 3140.4,
+        "threeYear": 4710.6
+      },
+      "China (Beijing)": {
+        "postpaid": 0.148343,
+        "monthly": 72.39,
+        "yearly": 868.73,
+        "twoYear": 1737.46,
+        "threeYear": 2606.19
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.148343,
+        "monthly": 72.39,
+        "yearly": 868.73,
+        "twoYear": 1737.46,
+        "threeYear": 2606.19
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.148343,
+        "monthly": 72.39,
+        "yearly": 868.73,
+        "twoYear": 1737.46,
+        "threeYear": 2606.19
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4i.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 192,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.7561,
+        "monthly": 1028.57,
+        "yearly": 12342.84,
+        "twoYear": 24685.68,
+        "threeYear": 37028.52
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.3157,
+        "monthly": 1361.14,
+        "yearly": 16333.68,
+        "twoYear": 32667.36,
+        "threeYear": 49001.04
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.5474,
+        "monthly": 1481.14,
+        "yearly": 17773.68,
+        "twoYear": 35547.36,
+        "threeYear": 53321.04
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4i.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 256,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.3414,
+        "monthly": 1371.43,
+        "yearly": 16457.16,
+        "twoYear": 32914.32,
+        "threeYear": 49371.48
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.0875,
+        "monthly": 1814.86,
+        "yearly": 21778.32,
+        "twoYear": 43556.64,
+        "threeYear": 65334.96
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.3966,
+        "monthly": 1974.86,
+        "yearly": 23698.32,
+        "twoYear": 47396.64,
+        "threeYear": 71094.96
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4i.20xlarge",
+    "vcpu": 80,
+    "memoryGB": 384,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 3.2234,
+        "monthly": 1888.0,
+        "yearly": 22656.0,
+        "twoYear": 45312.0,
+        "threeYear": 67968.0
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 4.2505,
+        "monthly": 2498.43,
+        "yearly": 29981.16,
+        "twoYear": 59962.32,
+        "threeYear": 89943.48
+      },
+      "China (Hong Kong)": {
+        "postpaid": 4.6759,
+        "monthly": 2718.71,
+        "yearly": 32624.52,
+        "twoYear": 65249.04,
+        "threeYear": 97873.56
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4i.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 32,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2926,
+        "monthly": 171.43,
+        "yearly": 2057.16,
+        "twoYear": 4114.32,
+        "threeYear": 6171.48
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.3859,
+        "monthly": 226.86,
+        "yearly": 2722.32,
+        "twoYear": 5444.64,
+        "threeYear": 8166.96
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.4246,
+        "monthly": 246.86,
+        "yearly": 2962.32,
+        "twoYear": 5924.64,
+        "threeYear": 8886.96
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4i.40xlarge",
+    "vcpu": 160,
+    "memoryGB": 768,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 6.4468,
+        "monthly": 3776.0,
+        "yearly": 45312.0,
+        "twoYear": 90624.0,
+        "threeYear": 135936.0
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 8.5009,
+        "monthly": 4996.86,
+        "yearly": 59962.32,
+        "twoYear": 119924.64,
+        "threeYear": 179886.96
+      },
+      "China (Hong Kong)": {
+        "postpaid": 9.3519,
+        "monthly": 5437.43,
+        "yearly": 65249.16,
+        "twoYear": 130498.32,
+        "threeYear": 195747.48
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4i.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 64,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.5853,
+        "monthly": 342.86,
+        "yearly": 4114.32,
+        "twoYear": 8228.64,
+        "threeYear": 12342.96
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.7719,
+        "monthly": 453.71,
+        "yearly": 5444.52,
+        "twoYear": 10889.04,
+        "threeYear": 16333.56
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.8491,
+        "monthly": 493.71,
+        "yearly": 5924.52,
+        "twoYear": 11849.04,
+        "threeYear": 17773.56
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4i.60xlarge",
+    "vcpu": 240,
+    "memoryGB": 1152,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 9.6702,
+        "monthly": 5664.0,
+        "yearly": 67968.0,
+        "twoYear": 135936.0,
+        "threeYear": 203904.0
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 12.7514,
+        "monthly": 7495.29,
+        "yearly": 89943.48,
+        "twoYear": 179886.96,
+        "threeYear": 269830.44
+      },
+      "China (Hong Kong)": {
+        "postpaid": 14.0278,
+        "monthly": 8156.14,
+        "yearly": 97873.68,
+        "twoYear": 195747.36,
+        "threeYear": 293621.04
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4i.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 128,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.1707,
+        "monthly": 685.71,
+        "yearly": 8228.52,
+        "twoYear": 16457.04,
+        "threeYear": 24685.56
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.5438,
+        "monthly": 907.43,
+        "yearly": 10889.16,
+        "twoYear": 21778.32,
+        "threeYear": 32667.48
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.6983,
+        "monthly": 987.43,
+        "yearly": 11849.16,
+        "twoYear": 23698.32,
+        "threeYear": 35547.48
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4i.large",
+    "vcpu": 2,
+    "memoryGB": 8,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.0731,
+        "monthly": 42.86,
+        "yearly": 514.32,
+        "twoYear": 1028.64,
+        "threeYear": 1542.96
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.0965,
+        "monthly": 56.71,
+        "yearly": 680.52,
+        "twoYear": 1361.04,
+        "threeYear": 2041.56
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1061,
+        "monthly": 61.71,
+        "yearly": 740.52,
+        "twoYear": 1481.04,
+        "threeYear": 2221.56
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4i.xlarge",
+    "vcpu": 4,
+    "memoryGB": 16,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1463,
+        "monthly": 85.71,
+        "yearly": 1028.52,
+        "twoYear": 2057.04,
+        "threeYear": 3085.56
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.193,
+        "monthly": 113.43,
+        "yearly": 1361.16,
+        "twoYear": 2722.32,
+        "threeYear": 4083.48
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.2123,
+        "monthly": 123.43,
+        "yearly": 1481.16,
+        "twoYear": 2962.32,
+        "threeYear": 4443.48
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4ie.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 192,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.8486,
+        "monthly": 1083.43,
+        "yearly": 13001.16,
+        "twoYear": 26002.32,
+        "threeYear": 39003.48
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.4377,
+        "monthly": 1433.14,
+        "yearly": 17197.68,
+        "twoYear": 34395.36,
+        "threeYear": 51593.04
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.6815,
+        "monthly": 1560.0,
+        "yearly": 18720.0,
+        "twoYear": 37440.0,
+        "threeYear": 56160.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4ie.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 256,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.4649,
+        "monthly": 1444.57,
+        "yearly": 17334.84,
+        "twoYear": 34669.68,
+        "threeYear": 52004.52
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.2503,
+        "monthly": 1910.86,
+        "yearly": 22930.32,
+        "twoYear": 45860.64,
+        "threeYear": 68790.96
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.5753,
+        "monthly": 2080.0,
+        "yearly": 24960.0,
+        "twoYear": 49920.0,
+        "threeYear": 74880.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4ie.24xlarge",
+    "vcpu": 96,
+    "memoryGB": 384,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 3.6973,
+        "monthly": 2166.86,
+        "yearly": 26002.32,
+        "twoYear": 52004.64,
+        "threeYear": 78006.96
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 4.8754,
+        "monthly": 2866.29,
+        "yearly": 34395.48,
+        "twoYear": 68790.96,
+        "threeYear": 103186.44
+      },
+      "China (Hong Kong)": {
+        "postpaid": 5.363,
+        "monthly": 3120.0,
+        "yearly": 37440.0,
+        "twoYear": 74880.0,
+        "threeYear": 112320.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4ie.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 32,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.3081,
+        "monthly": 180.57,
+        "yearly": 2166.84,
+        "twoYear": 4333.68,
+        "threeYear": 6500.52
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.4063,
+        "monthly": 238.86,
+        "yearly": 2866.32,
+        "twoYear": 5732.64,
+        "threeYear": 8598.96
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.4469,
+        "monthly": 260.0,
+        "yearly": 3120.0,
+        "twoYear": 6240.0,
+        "threeYear": 9360.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4ie.32xlarge",
+    "vcpu": 128,
+    "memoryGB": 512,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.9298,
+        "monthly": 2889.14,
+        "yearly": 34669.68,
+        "twoYear": 69339.36,
+        "threeYear": 104009.04
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 6.5006,
+        "monthly": 3821.71,
+        "yearly": 45860.52,
+        "twoYear": 91721.04,
+        "threeYear": 137581.56
+      },
+      "China (Hong Kong)": {
+        "postpaid": 7.1506,
+        "monthly": 4160.0,
+        "yearly": 49920.0,
+        "twoYear": 99840.0,
+        "threeYear": 149760.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4ie.48xlarge",
+    "vcpu": 192,
+    "memoryGB": 1152,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 9.0621,
+        "monthly": 5310.86,
+        "yearly": 63730.32,
+        "twoYear": 127460.64,
+        "threeYear": 191190.96
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 11.9495,
+        "monthly": 7025.14,
+        "yearly": 84301.68,
+        "twoYear": 168603.36,
+        "threeYear": 252905.04
+      },
+      "China (Hong Kong)": {
+        "postpaid": 13.1444,
+        "monthly": 7647.0,
+        "yearly": 91764.0,
+        "twoYear": 183528.0,
+        "threeYear": 275292.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4ie.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 64,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.6162,
+        "monthly": 361.14,
+        "yearly": 4333.68,
+        "twoYear": 8667.36,
+        "threeYear": 13001.04
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.8126,
+        "monthly": 477.71,
+        "yearly": 5732.52,
+        "twoYear": 11465.04,
+        "threeYear": 17197.56
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.8938,
+        "monthly": 520.0,
+        "yearly": 6240.0,
+        "twoYear": 12480.0,
+        "threeYear": 18720.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4ie.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 128,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.2324,
+        "monthly": 722.29,
+        "yearly": 8667.48,
+        "twoYear": 17334.96,
+        "threeYear": 26002.44
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.6251,
+        "monthly": 955.43,
+        "yearly": 11465.16,
+        "twoYear": 22930.32,
+        "threeYear": 34395.48
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.7877,
+        "monthly": 1040.0,
+        "yearly": 12480.0,
+        "twoYear": 24960.0,
+        "threeYear": 37440.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4ie.large",
+    "vcpu": 2,
+    "memoryGB": 8,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.077,
+        "monthly": 45.14,
+        "yearly": 541.68,
+        "twoYear": 1083.36,
+        "threeYear": 1625.04
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1016,
+        "monthly": 59.71,
+        "yearly": 716.52,
+        "twoYear": 1433.04,
+        "threeYear": 2149.56
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1117,
+        "monthly": 65.0,
+        "yearly": 780.0,
+        "twoYear": 1560.0,
+        "threeYear": 2340.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.g4ie.xlarge",
+    "vcpu": 4,
+    "memoryGB": 16,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "General Purpose",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.154,
+        "monthly": 90.29,
+        "yearly": 1083.48,
+        "twoYear": 2166.96,
+        "threeYear": 3250.44
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.2031,
+        "monthly": 119.43,
+        "yearly": 1433.16,
+        "twoYear": 2866.32,
+        "threeYear": 4299.48
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.2235,
+        "monthly": 130.0,
+        "yearly": 1560.0,
+        "twoYear": 3120.0,
+        "threeYear": 4680.0
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.i3s.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 384,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Storage Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.932812,
+        "monthly": 1887.75,
+        "yearly": 22653.0,
+        "twoYear": 45306.0,
+        "threeYear": 67958.99
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.013073571,
+        "monthly": 1926.28,
+        "yearly": 23115.3,
+        "twoYear": 46230.61,
+        "threeYear": 69345.91
+      },
+      "China (Hong Kong)": {
+        "postpaid": 4.2137,
+        "monthly": 2022.59,
+        "yearly": 24271.07,
+        "twoYear": 48542.14,
+        "threeYear": 72813.21
+      },
+      "China (Beijing)": {
+        "postpaid": 3.066914,
+        "monthly": 1496.66,
+        "yearly": 17959.89,
+        "twoYear": 35919.77,
+        "threeYear": 53879.66
+      },
+      "China (Guangzhou)": {
+        "postpaid": 3.066914,
+        "monthly": 1496.66,
+        "yearly": 17959.89,
+        "twoYear": 35919.77,
+        "threeYear": 53879.66
+      },
+      "China (Shanghai)": {
+        "postpaid": 3.066914,
+        "monthly": 1496.66,
+        "yearly": 17959.89,
+        "twoYear": 35919.77,
+        "threeYear": 53879.66
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.i3s.24xlarge",
+    "vcpu": 96,
+    "memoryGB": 768,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Storage Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 7.865624,
+        "monthly": 3775.5,
+        "yearly": 45306.0,
+        "twoYear": 90611.99,
+        "threeYear": 135917.99
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 8.026147143,
+        "monthly": 3852.55,
+        "yearly": 46230.61,
+        "twoYear": 92461.22,
+        "threeYear": 138691.82
+      },
+      "China (Hong Kong)": {
+        "postpaid": 8.4275,
+        "monthly": 4045.18,
+        "yearly": 48542.14,
+        "twoYear": 97084.28,
+        "threeYear": 145626.42
+      },
+      "China (Beijing)": {
+        "postpaid": 6.133843,
+        "monthly": 2993.31,
+        "yearly": 35919.77,
+        "twoYear": 71839.54,
+        "threeYear": 107759.31
+      },
+      "China (Guangzhou)": {
+        "postpaid": 6.133843,
+        "monthly": 2993.31,
+        "yearly": 35919.77,
+        "twoYear": 71839.54,
+        "threeYear": 107759.31
+      },
+      "China (Shanghai)": {
+        "postpaid": 6.133843,
+        "monthly": 2993.31,
+        "yearly": 35919.77,
+        "twoYear": 71839.54,
+        "threeYear": 107759.31
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.i3s.3xlarge",
+    "vcpu": 12,
+    "memoryGB": 96,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Storage Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.983203,
+        "monthly": 471.94,
+        "yearly": 5663.25,
+        "twoYear": 11326.5,
+        "threeYear": 16989.75
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.003268393,
+        "monthly": 481.57,
+        "yearly": 5778.83,
+        "twoYear": 11557.65,
+        "threeYear": 17336.48
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.0534,
+        "monthly": 505.65,
+        "yearly": 6067.77,
+        "twoYear": 12135.54,
+        "threeYear": 18203.3
+      },
+      "China (Beijing)": {
+        "postpaid": 0.766729,
+        "monthly": 374.16,
+        "yearly": 4489.97,
+        "twoYear": 8979.94,
+        "threeYear": 13469.91
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.766729,
+        "monthly": 374.16,
+        "yearly": 4489.97,
+        "twoYear": 8979.94,
+        "threeYear": 13469.91
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.766729,
+        "monthly": 374.16,
+        "yearly": 4489.97,
+        "twoYear": 8979.94,
+        "threeYear": 13469.91
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.i3s.6xlarge",
+    "vcpu": 24,
+    "memoryGB": 192,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Storage Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.966406,
+        "monthly": 943.87,
+        "yearly": 11326.5,
+        "twoYear": 22653.0,
+        "threeYear": 33979.5
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.006536786,
+        "monthly": 963.14,
+        "yearly": 11557.65,
+        "twoYear": 23115.3,
+        "threeYear": 34672.96
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.1069,
+        "monthly": 1011.29,
+        "yearly": 12135.53,
+        "twoYear": 24271.07,
+        "threeYear": 36406.6
+      },
+      "China (Beijing)": {
+        "postpaid": 1.533457,
+        "monthly": 748.33,
+        "yearly": 8979.94,
+        "twoYear": 17959.89,
+        "threeYear": 26939.83
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.533457,
+        "monthly": 748.33,
+        "yearly": 8979.94,
+        "twoYear": 17959.89,
+        "threeYear": 26939.83
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.533457,
+        "monthly": 748.33,
+        "yearly": 8979.94,
+        "twoYear": 17959.89,
+        "threeYear": 26939.83
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.i4ag.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 192,
+    "processor": "AMD EPYC Genoa 9Y24",
+    "category": "Storage Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 2.0178,
+        "monthly": 968.57,
+        "yearly": 11622.8,
+        "twoYear": 23245.6,
+        "threeYear": 34868.39
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.9723,
+        "monthly": 1646.2,
+        "yearly": 19754.34,
+        "twoYear": 39508.68,
+        "threeYear": 59263.02
+      },
+      "China (Beijing)": {
+        "postpaid": 2.0178,
+        "monthly": 968.57,
+        "yearly": 11622.8,
+        "twoYear": 23245.6,
+        "threeYear": 34868.39
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.7271,
+        "monthly": 1510.38,
+        "yearly": 18124.56,
+        "twoYear": 36249.11,
+        "threeYear": 54373.67
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.0623,
+        "monthly": 1142.18,
+        "yearly": 13706.16,
+        "twoYear": 27412.33,
+        "threeYear": 41118.49
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.i4ag.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 2556,
+    "processor": "AMD EPYC Genoa 9Y24",
+    "category": "Storage Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.7497,
+        "monthly": 1522.91,
+        "yearly": 18274.89,
+        "twoYear": 36549.77,
+        "threeYear": 54824.66
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.6361,
+        "monthly": 2013.84,
+        "yearly": 24166.07,
+        "twoYear": 48332.15,
+        "threeYear": 72498.22
+      },
+      "China (Beijing)": {
+        "postpaid": 2.6905,
+        "monthly": 1291.42,
+        "yearly": 15497.06,
+        "twoYear": 30994.13,
+        "threeYear": 46491.19
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.9631,
+        "monthly": 2194.93,
+        "yearly": 26339.12,
+        "twoYear": 52678.24,
+        "threeYear": 79017.36
+      },
+      "China (Shanghai)": {
+        "postpaid": 2.6905,
+        "monthly": 1291.42,
+        "yearly": 15497.06,
+        "twoYear": 30994.13,
+        "threeYear": 46491.19
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.i4ag.24xlarge",
+    "vcpu": 96,
+    "memoryGB": 384,
+    "processor": "AMD EPYC Genoa 9Y24",
+    "category": "Storage Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.1245,
+        "monthly": 2284.36,
+        "yearly": 27412.33,
+        "twoYear": 54824.66,
+        "threeYear": 82236.99
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 5.4541,
+        "monthly": 3020.76,
+        "yearly": 36249.11,
+        "twoYear": 72498.22,
+        "threeYear": 108747.33
+      },
+      "China (Beijing)": {
+        "postpaid": 4.0357,
+        "monthly": 1937.13,
+        "yearly": 23245.6,
+        "twoYear": 46491.19,
+        "threeYear": 69736.79
+      },
+      "China (Hong Kong)": {
+        "postpaid": 5.9446,
+        "monthly": 3292.39,
+        "yearly": 39508.68,
+        "twoYear": 79017.36,
+        "threeYear": 118526.04
+      },
+      "China (Shanghai)": {
+        "postpaid": 4.0357,
+        "monthly": 1937.13,
+        "yearly": 23245.6,
+        "twoYear": 46491.19,
+        "threeYear": 69736.79
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.i4ag.32xlarge",
+    "vcpu": 128,
+    "memoryGB": 512,
+    "processor": "AMD EPYC Genoa 9Y24",
+    "category": "Storage Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 5.3809,
+        "monthly": 2582.84,
+        "yearly": 30994.13,
+        "twoYear": 61988.26,
+        "threeYear": 92982.39
+      },
+      "China (Hong Kong)": {
+        "postpaid": 7.9261,
+        "monthly": 4389.85,
+        "yearly": 52678.24,
+        "twoYear": 105356.48,
+        "threeYear": 158034.73
+      },
+      "China (Beijing)": {
+        "postpaid": 5.3809,
+        "monthly": 2582.84,
+        "yearly": 30994.13,
+        "twoYear": 61988.26,
+        "threeYear": 92982.39
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 7.2722,
+        "monthly": 4027.68,
+        "yearly": 48332.15,
+        "twoYear": 96664.29,
+        "threeYear": 144996.44
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 5.4994,
+        "monthly": 3045.81,
+        "yearly": 36549.77,
+        "twoYear": 73099.55,
+        "threeYear": 109649.32
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.i4ag.48xlarge",
+    "vcpu": 192,
+    "memoryGB": 768,
+    "processor": "AMD EPYC Genoa 9Y24",
+    "category": "Storage Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 8.2491,
+        "monthly": 4568.72,
+        "yearly": 54824.66,
+        "twoYear": 109649.32,
+        "threeYear": 164473.98
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 10.9083,
+        "monthly": 6041.52,
+        "yearly": 72498.22,
+        "twoYear": 144996.44,
+        "threeYear": 217494.66
+      },
+      "China (Beijing)": {
+        "postpaid": 8.0714,
+        "monthly": 3874.27,
+        "yearly": 46491.19,
+        "twoYear": 92982.39,
+        "threeYear": 139473.58
+      },
+      "China (Hong Kong)": {
+        "postpaid": 11.8892,
+        "monthly": 6584.78,
+        "yearly": 79017.36,
+        "twoYear": 158034.72,
+        "threeYear": 237052.09
+      },
+      "China (Shanghai)": {
+        "postpaid": 8.0714,
+        "monthly": 3874.27,
+        "yearly": 46491.19,
+        "twoYear": 92982.39,
+        "threeYear": 139473.58
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3a.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 384,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 2.003534,
+        "monthly": 977.72,
+        "yearly": 11732.7,
+        "twoYear": 23465.39,
+        "threeYear": 35198.09
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.003534,
+        "monthly": 977.72,
+        "yearly": 11732.7,
+        "twoYear": 23465.39,
+        "threeYear": 35198.09
+      },
+      "China (Beijing)": {
+        "postpaid": 2.003529,
+        "monthly": 977.72,
+        "yearly": 11732.7,
+        "twoYear": 23465.39,
+        "threeYear": 35198.09
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.6046,
+        "monthly": 1271.04,
+        "yearly": 15252.51,
+        "twoYear": 30505.01,
+        "threeYear": 45757.52
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 3.1539,
+        "monthly": 1446.38,
+        "yearly": 17356.53,
+        "twoYear": 34713.06,
+        "threeYear": 52069.59
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.0081,
+        "monthly": 1388.37,
+        "yearly": 16660.43,
+        "twoYear": 33320.86,
+        "threeYear": 49981.29
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3a.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 512,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 2.671379,
+        "monthly": 1303.63,
+        "yearly": 15643.59,
+        "twoYear": 31287.19,
+        "threeYear": 46930.78
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.671379,
+        "monthly": 1303.63,
+        "yearly": 15643.59,
+        "twoYear": 31287.19,
+        "threeYear": 46930.78
+      },
+      "China (Beijing)": {
+        "postpaid": 2.671386,
+        "monthly": 1303.63,
+        "yearly": 15643.59,
+        "twoYear": 31287.19,
+        "threeYear": 46930.78
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.4728,
+        "monthly": 1694.72,
+        "yearly": 20336.67,
+        "twoYear": 40673.35,
+        "threeYear": 61010.02
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.2052,
+        "monthly": 1928.5,
+        "yearly": 23142.04,
+        "twoYear": 46284.08,
+        "threeYear": 69426.12
+      },
+      "China (Hong Kong)": {
+        "postpaid": 4.0108,
+        "monthly": 1851.16,
+        "yearly": 22213.9,
+        "twoYear": 44427.81,
+        "threeYear": 66641.71
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3a.24xlarge",
+    "vcpu": 96,
+    "memoryGB": 768,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 4.007068,
+        "monthly": 1955.45,
+        "yearly": 23465.39,
+        "twoYear": 46930.78,
+        "threeYear": 70396.17
+      },
+      "China (Guangzhou)": {
+        "postpaid": 4.007068,
+        "monthly": 1955.45,
+        "yearly": 23465.39,
+        "twoYear": 46930.78,
+        "threeYear": 70396.17
+      },
+      "China (Beijing)": {
+        "postpaid": 4.007071,
+        "monthly": 1955.45,
+        "yearly": 23465.39,
+        "twoYear": 46930.78,
+        "threeYear": 70396.17
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 5.2092,
+        "monthly": 2542.08,
+        "yearly": 30505.01,
+        "twoYear": 61010.02,
+        "threeYear": 91515.03
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 6.3078,
+        "monthly": 2892.76,
+        "yearly": 34713.06,
+        "twoYear": 69426.12,
+        "threeYear": 104139.18
+      },
+      "China (Hong Kong)": {
+        "postpaid": 6.0163,
+        "monthly": 2776.74,
+        "yearly": 33320.86,
+        "twoYear": 66641.71,
+        "threeYear": 99962.57
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3a.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 64,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.333922,
+        "monthly": 162.95,
+        "yearly": 1955.45,
+        "twoYear": 3910.9,
+        "threeYear": 5866.35
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.333922,
+        "monthly": 162.95,
+        "yearly": 1955.45,
+        "twoYear": 3910.9,
+        "threeYear": 5866.35
+      },
+      "China (Beijing)": {
+        "postpaid": 0.333929,
+        "monthly": 162.95,
+        "yearly": 1955.45,
+        "twoYear": 3910.9,
+        "threeYear": 5866.35
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.4341,
+        "monthly": 211.84,
+        "yearly": 2542.08,
+        "twoYear": 5084.17,
+        "threeYear": 7626.25
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.5257,
+        "monthly": 241.06,
+        "yearly": 2892.75,
+        "twoYear": 5785.51,
+        "threeYear": 8678.26
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.5014,
+        "monthly": 231.39,
+        "yearly": 2776.74,
+        "twoYear": 5553.48,
+        "threeYear": 8330.21
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3a.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 128,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.667845,
+        "monthly": 325.91,
+        "yearly": 3910.9,
+        "twoYear": 7821.8,
+        "threeYear": 11732.7
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.667845,
+        "monthly": 325.91,
+        "yearly": 3910.9,
+        "twoYear": 7821.8,
+        "threeYear": 11732.7
+      },
+      "China (Beijing)": {
+        "postpaid": 0.667843,
+        "monthly": 325.91,
+        "yearly": 3910.9,
+        "twoYear": 7821.8,
+        "threeYear": 11732.7
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.8682,
+        "monthly": 423.68,
+        "yearly": 5084.17,
+        "twoYear": 10168.34,
+        "threeYear": 15252.51
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.0513,
+        "monthly": 482.13,
+        "yearly": 5785.51,
+        "twoYear": 11571.02,
+        "threeYear": 17356.53
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.0027,
+        "monthly": 462.79,
+        "yearly": 5553.48,
+        "twoYear": 11106.95,
+        "threeYear": 16660.43
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3a.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 256,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 1.335689,
+        "monthly": 651.82,
+        "yearly": 7821.8,
+        "twoYear": 15643.59,
+        "threeYear": 23465.39
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.335689,
+        "monthly": 651.82,
+        "yearly": 7821.8,
+        "twoYear": 15643.59,
+        "threeYear": 23465.39
+      },
+      "China (Beijing)": {
+        "postpaid": 1.335686,
+        "monthly": 651.82,
+        "yearly": 7821.8,
+        "twoYear": 15643.59,
+        "threeYear": 23465.39
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.7364,
+        "monthly": 847.36,
+        "yearly": 10168.34,
+        "twoYear": 20336.67,
+        "threeYear": 30505.01
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.1026,
+        "monthly": 964.25,
+        "yearly": 11571.02,
+        "twoYear": 23142.04,
+        "threeYear": 34713.06
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.0054,
+        "monthly": 925.58,
+        "yearly": 11106.95,
+        "twoYear": 22213.91,
+        "threeYear": 33320.86
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3a.large",
+    "vcpu": 2,
+    "memoryGB": 16,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.083481,
+        "monthly": 40.74,
+        "yearly": 488.86,
+        "twoYear": 977.72,
+        "threeYear": 1466.59
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.083481,
+        "monthly": 40.74,
+        "yearly": 488.86,
+        "twoYear": 977.72,
+        "threeYear": 1466.59
+      },
+      "China (Beijing)": {
+        "postpaid": 0.083486,
+        "monthly": 40.74,
+        "yearly": 488.86,
+        "twoYear": 977.72,
+        "threeYear": 1466.59
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1085,
+        "monthly": 52.96,
+        "yearly": 635.52,
+        "twoYear": 1271.04,
+        "threeYear": 1906.56
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1314,
+        "monthly": 60.27,
+        "yearly": 723.19,
+        "twoYear": 1446.38,
+        "threeYear": 2169.57
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1253,
+        "monthly": 57.85,
+        "yearly": 694.18,
+        "twoYear": 1388.37,
+        "threeYear": 2082.55
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3a.xlarge",
+    "vcpu": 4,
+    "memoryGB": 32,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.166961,
+        "monthly": 81.48,
+        "yearly": 977.72,
+        "twoYear": 1955.45,
+        "threeYear": 2933.17
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.166961,
+        "monthly": 81.48,
+        "yearly": 977.72,
+        "twoYear": 1955.45,
+        "threeYear": 2933.17
+      },
+      "China (Beijing)": {
+        "postpaid": 0.166957,
+        "monthly": 81.48,
+        "yearly": 977.72,
+        "twoYear": 1955.45,
+        "threeYear": 2933.17
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.217,
+        "monthly": 105.92,
+        "yearly": 1271.04,
+        "twoYear": 2542.08,
+        "threeYear": 3813.13
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2628,
+        "monthly": 120.53,
+        "yearly": 1446.38,
+        "twoYear": 2892.76,
+        "threeYear": 4339.13
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.2507,
+        "monthly": 115.7,
+        "yearly": 1388.37,
+        "twoYear": 2776.74,
+        "threeYear": 4165.11
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3al.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 384,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 2.003529,
+        "monthly": 977.72,
+        "yearly": 11732.7,
+        "twoYear": 23465.39,
+        "threeYear": 35198.09
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.003529,
+        "monthly": 977.72,
+        "yearly": 11732.7,
+        "twoYear": 23465.39,
+        "threeYear": 35198.09
+      },
+      "China (Beijing)": {
+        "postpaid": 2.003529,
+        "monthly": 977.72,
+        "yearly": 11732.7,
+        "twoYear": 23465.39,
+        "threeYear": 35198.09
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.6046,
+        "monthly": 1271.04,
+        "yearly": 15252.51,
+        "twoYear": 30505.01,
+        "threeYear": 45757.52
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 3.1536,
+        "monthly": 1446.38,
+        "yearly": 17356.52,
+        "twoYear": 34713.04,
+        "threeYear": 52069.56
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.0081,
+        "monthly": 1388.37,
+        "yearly": 16660.43,
+        "twoYear": 33320.86,
+        "threeYear": 49981.29
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3al.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 512,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 2.671386,
+        "monthly": 1303.63,
+        "yearly": 15643.59,
+        "twoYear": 31287.19,
+        "threeYear": 46930.78
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.671386,
+        "monthly": 1303.63,
+        "yearly": 15643.59,
+        "twoYear": 31287.19,
+        "threeYear": 46930.78
+      },
+      "China (Beijing)": {
+        "postpaid": 2.671386,
+        "monthly": 1303.63,
+        "yearly": 15643.59,
+        "twoYear": 31287.19,
+        "threeYear": 46930.78
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.4728,
+        "monthly": 1694.72,
+        "yearly": 20336.67,
+        "twoYear": 40673.35,
+        "threeYear": 61010.02
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.2048,
+        "monthly": 1928.5,
+        "yearly": 23142.03,
+        "twoYear": 46284.06,
+        "threeYear": 69426.09
+      },
+      "China (Hong Kong)": {
+        "postpaid": 4.0108,
+        "monthly": 1851.16,
+        "yearly": 22213.9,
+        "twoYear": 44427.81,
+        "threeYear": 66641.71
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3al.23xlarge",
+    "vcpu": 92,
+    "memoryGB": 736,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 3.8401,
+        "monthly": 1873.97,
+        "yearly": 22487.67,
+        "twoYear": 44975.33,
+        "threeYear": 67463.0
+      },
+      "China (Guangzhou)": {
+        "postpaid": 3.8401,
+        "monthly": 1873.97,
+        "yearly": 22487.67,
+        "twoYear": 44975.33,
+        "threeYear": 67463.0
+      },
+      "China (Beijing)": {
+        "postpaid": 3.8401,
+        "monthly": 1873.97,
+        "yearly": 22487.67,
+        "twoYear": 44975.33,
+        "threeYear": 67463.0
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 4.9921,
+        "monthly": 2436.16,
+        "yearly": 29233.97,
+        "twoYear": 58467.94,
+        "threeYear": 87701.9
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 6.0444,
+        "monthly": 2772.22,
+        "yearly": 33266.67,
+        "twoYear": 66533.33,
+        "threeYear": 99800.0
+      },
+      "China (Hong Kong)": {
+        "postpaid": 5.7656,
+        "monthly": 2661.04,
+        "yearly": 31932.49,
+        "twoYear": 63864.98,
+        "threeYear": 95797.47
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3al.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 64,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.333929,
+        "monthly": 162.95,
+        "yearly": 1955.45,
+        "twoYear": 3910.9,
+        "threeYear": 5866.35
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.333929,
+        "monthly": 162.95,
+        "yearly": 1955.45,
+        "twoYear": 3910.9,
+        "threeYear": 5866.35
+      },
+      "China (Beijing)": {
+        "postpaid": 0.333929,
+        "monthly": 162.95,
+        "yearly": 1955.45,
+        "twoYear": 3910.9,
+        "threeYear": 5866.35
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.4341,
+        "monthly": 211.84,
+        "yearly": 2542.08,
+        "twoYear": 5084.17,
+        "threeYear": 7626.25
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.5256,
+        "monthly": 241.06,
+        "yearly": 2892.75,
+        "twoYear": 5785.51,
+        "threeYear": 8678.26
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.5014,
+        "monthly": 231.39,
+        "yearly": 2776.74,
+        "twoYear": 5553.48,
+        "threeYear": 8330.21
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3al.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 128,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.667843,
+        "monthly": 325.91,
+        "yearly": 3910.9,
+        "twoYear": 7821.8,
+        "threeYear": 11732.7
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.667843,
+        "monthly": 325.91,
+        "yearly": 3910.9,
+        "twoYear": 7821.8,
+        "threeYear": 11732.7
+      },
+      "China (Beijing)": {
+        "postpaid": 0.667843,
+        "monthly": 325.91,
+        "yearly": 3910.9,
+        "twoYear": 7821.8,
+        "threeYear": 11732.7
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.8682,
+        "monthly": 423.68,
+        "yearly": 5084.17,
+        "twoYear": 10168.34,
+        "threeYear": 15252.51
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.0512,
+        "monthly": 482.13,
+        "yearly": 5785.51,
+        "twoYear": 11571.01,
+        "threeYear": 17356.52
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.0027,
+        "monthly": 462.79,
+        "yearly": 5553.48,
+        "twoYear": 11106.95,
+        "threeYear": 16660.43
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3al.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 256,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 1.335686,
+        "monthly": 651.82,
+        "yearly": 7821.8,
+        "twoYear": 15643.59,
+        "threeYear": 23465.39
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.335686,
+        "monthly": 651.82,
+        "yearly": 7821.8,
+        "twoYear": 15643.59,
+        "threeYear": 23465.39
+      },
+      "China (Beijing)": {
+        "postpaid": 1.335686,
+        "monthly": 651.82,
+        "yearly": 7821.8,
+        "twoYear": 15643.59,
+        "threeYear": 23465.39
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.7364,
+        "monthly": 847.36,
+        "yearly": 10168.34,
+        "twoYear": 20336.67,
+        "threeYear": 30505.01
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.1024,
+        "monthly": 964.25,
+        "yearly": 11571.01,
+        "twoYear": 23142.03,
+        "threeYear": 34713.04
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.0054,
+        "monthly": 925.58,
+        "yearly": 11106.95,
+        "twoYear": 22213.91,
+        "threeYear": 33320.86
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3al.large",
+    "vcpu": 2,
+    "memoryGB": 16,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.083486,
+        "monthly": 40.74,
+        "yearly": 488.86,
+        "twoYear": 977.72,
+        "threeYear": 1466.59
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.083486,
+        "monthly": 40.74,
+        "yearly": 488.86,
+        "twoYear": 977.72,
+        "threeYear": 1466.59
+      },
+      "China (Beijing)": {
+        "postpaid": 0.083486,
+        "monthly": 40.74,
+        "yearly": 488.86,
+        "twoYear": 977.72,
+        "threeYear": 1466.59
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1085,
+        "monthly": 52.96,
+        "yearly": 635.52,
+        "twoYear": 1271.04,
+        "threeYear": 1906.56
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1314,
+        "monthly": 60.27,
+        "yearly": 723.19,
+        "twoYear": 1446.38,
+        "threeYear": 2169.57
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1253,
+        "monthly": 57.85,
+        "yearly": 694.18,
+        "twoYear": 1388.37,
+        "threeYear": 2082.55
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3al.xlarge",
+    "vcpu": 4,
+    "memoryGB": 32,
+    "processor": "AMD EPYC(Genoa) 9Y24",
+    "category": "Memory Optimized",
+    "regions": {
+      "China (Shanghai)": {
+        "postpaid": 0.166957,
+        "monthly": 81.48,
+        "yearly": 977.72,
+        "twoYear": 1955.45,
+        "threeYear": 2933.17
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.166957,
+        "monthly": 81.48,
+        "yearly": 977.72,
+        "twoYear": 1955.45,
+        "threeYear": 2933.17
+      },
+      "China (Beijing)": {
+        "postpaid": 0.166957,
+        "monthly": 81.48,
+        "yearly": 977.72,
+        "twoYear": 1955.45,
+        "threeYear": 2933.17
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.217,
+        "monthly": 105.92,
+        "yearly": 1271.04,
+        "twoYear": 2542.08,
+        "threeYear": 3813.13
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2628,
+        "monthly": 120.53,
+        "yearly": 1446.38,
+        "twoYear": 2892.75,
+        "threeYear": 4339.13
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.2507,
+        "monthly": 115.7,
+        "yearly": 1388.37,
+        "twoYear": 2776.74,
+        "threeYear": 4165.11
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3i.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 384,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.2671,
+        "monthly": 1773.45,
+        "yearly": 21281.4,
+        "twoYear": 42562.8,
+        "threeYear": 63844.2
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 3.4119,
+        "monthly": 1767.98,
+        "yearly": 21215.73,
+        "twoYear": 42431.45,
+        "threeYear": 63647.18
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.5895,
+        "monthly": 1939.66,
+        "yearly": 23275.93,
+        "twoYear": 46551.86,
+        "threeYear": 69827.8
+      },
+      "China (Beijing)": {
+        "postpaid": 2.349843,
+        "monthly": 1146.73,
+        "yearly": 13760.71,
+        "twoYear": 27521.41,
+        "threeYear": 41282.12
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.349843,
+        "monthly": 1146.73,
+        "yearly": 13760.71,
+        "twoYear": 27521.41,
+        "threeYear": 41282.12
+      },
+      "China (Shanghai)": {
+        "postpaid": 2.349843,
+        "monthly": 1146.73,
+        "yearly": 13760.71,
+        "twoYear": 27521.41,
+        "threeYear": 41282.12
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3i.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 512,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 4.3562,
+        "monthly": 2364.6,
+        "yearly": 28375.2,
+        "twoYear": 56750.4,
+        "threeYear": 85125.6
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.5492,
+        "monthly": 2357.3,
+        "yearly": 28287.63,
+        "twoYear": 56575.27,
+        "threeYear": 84862.9
+      },
+      "China (Hong Kong)": {
+        "postpaid": 4.786,
+        "monthly": 2586.22,
+        "yearly": 31034.58,
+        "twoYear": 62069.16,
+        "threeYear": 93103.74
+      },
+      "China (Beijing)": {
+        "postpaid": 3.133129,
+        "monthly": 1528.97,
+        "yearly": 18347.61,
+        "twoYear": 36695.22,
+        "threeYear": 55042.82
+      },
+      "China (Guangzhou)": {
+        "postpaid": 3.133129,
+        "monthly": 1528.97,
+        "yearly": 18347.61,
+        "twoYear": 36695.21,
+        "threeYear": 55042.82
+      },
+      "China (Shanghai)": {
+        "postpaid": 3.133129,
+        "monthly": 1528.97,
+        "yearly": 18347.61,
+        "twoYear": 36695.22,
+        "threeYear": 55042.82
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3i.24xlarge",
+    "vcpu": 96,
+    "memoryGB": 768,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 6.5342,
+        "monthly": 3546.9,
+        "yearly": 42562.8,
+        "twoYear": 85125.6,
+        "threeYear": 127688.4
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 6.8238,
+        "monthly": 3535.95,
+        "yearly": 42431.45,
+        "twoYear": 84862.9,
+        "threeYear": 127294.35
+      },
+      "China (Hong Kong)": {
+        "postpaid": 7.1791,
+        "monthly": 3879.32,
+        "yearly": 46551.86,
+        "twoYear": 93103.73,
+        "threeYear": 139655.59
+      },
+      "China (Beijing)": {
+        "postpaid": 4.6997,
+        "monthly": 2293.45,
+        "yearly": 27521.41,
+        "twoYear": 55042.82,
+        "threeYear": 82564.23
+      },
+      "China (Guangzhou)": {
+        "postpaid": 4.6997,
+        "monthly": 2293.45,
+        "yearly": 27521.42,
+        "twoYear": 55042.83,
+        "threeYear": 82564.25
+      },
+      "China (Shanghai)": {
+        "postpaid": 4.6997,
+        "monthly": 2293.45,
+        "yearly": 27521.41,
+        "twoYear": 55042.82,
+        "threeYear": 82564.23
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3i.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 64,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.5445,
+        "monthly": 295.57,
+        "yearly": 3546.84,
+        "twoYear": 7093.68,
+        "threeYear": 10640.52
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.5686,
+        "monthly": 294.66,
+        "yearly": 3535.95,
+        "twoYear": 7071.91,
+        "threeYear": 10607.86
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.5983,
+        "monthly": 323.28,
+        "yearly": 3879.32,
+        "twoYear": 7758.65,
+        "threeYear": 11637.97
+      },
+      "China (Beijing)": {
+        "postpaid": 0.391643,
+        "monthly": 191.12,
+        "yearly": 2293.45,
+        "twoYear": 4586.9,
+        "threeYear": 6880.35
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.391643,
+        "monthly": 191.12,
+        "yearly": 2293.45,
+        "twoYear": 4586.9,
+        "threeYear": 6880.35
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.391643,
+        "monthly": 191.12,
+        "yearly": 2293.45,
+        "twoYear": 4586.9,
+        "threeYear": 6880.35
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3i.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 128,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.089,
+        "monthly": 591.15,
+        "yearly": 7093.8,
+        "twoYear": 14187.6,
+        "threeYear": 21281.4
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.1373,
+        "monthly": 589.33,
+        "yearly": 7071.91,
+        "twoYear": 14143.82,
+        "threeYear": 21215.73
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.1965,
+        "monthly": 646.55,
+        "yearly": 7758.65,
+        "twoYear": 15517.3,
+        "threeYear": 23275.94
+      },
+      "China (Beijing)": {
+        "postpaid": 0.783286,
+        "monthly": 382.24,
+        "yearly": 4586.9,
+        "twoYear": 9173.8,
+        "threeYear": 13760.71
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.783286,
+        "monthly": 382.24,
+        "yearly": 4586.9,
+        "twoYear": 9173.8,
+        "threeYear": 13760.71
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.783286,
+        "monthly": 382.24,
+        "yearly": 4586.9,
+        "twoYear": 9173.8,
+        "threeYear": 13760.71
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3i.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 256,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.1781,
+        "monthly": 1182.3,
+        "yearly": 14187.6,
+        "twoYear": 28375.2,
+        "threeYear": 42562.8
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.2746,
+        "monthly": 1178.65,
+        "yearly": 14143.82,
+        "twoYear": 28287.63,
+        "threeYear": 42431.45
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.393,
+        "monthly": 1293.11,
+        "yearly": 15517.28,
+        "twoYear": 31034.57,
+        "threeYear": 46551.85
+      },
+      "China (Beijing)": {
+        "postpaid": 1.566571,
+        "monthly": 764.48,
+        "yearly": 9173.8,
+        "twoYear": 18347.61,
+        "threeYear": 27521.41
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.566571,
+        "monthly": 764.48,
+        "yearly": 9173.8,
+        "twoYear": 18347.61,
+        "threeYear": 27521.41
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.566571,
+        "monthly": 764.48,
+        "yearly": 9173.8,
+        "twoYear": 18347.61,
+        "threeYear": 27521.41
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3i.large",
+    "vcpu": 2,
+    "memoryGB": 16,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1361,
+        "monthly": 73.89,
+        "yearly": 886.68,
+        "twoYear": 1773.36,
+        "threeYear": 2660.04
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1422,
+        "monthly": 73.67,
+        "yearly": 883.99,
+        "twoYear": 1767.98,
+        "threeYear": 2651.97
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1496,
+        "monthly": 80.82,
+        "yearly": 969.83,
+        "twoYear": 1939.66,
+        "threeYear": 2909.48
+      },
+      "China (Beijing)": {
+        "postpaid": 0.097914,
+        "monthly": 47.78,
+        "yearly": 573.36,
+        "twoYear": 1146.73,
+        "threeYear": 1720.09
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.097914,
+        "monthly": 47.78,
+        "yearly": 573.36,
+        "twoYear": 1146.73,
+        "threeYear": 1720.09
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.097914,
+        "monthly": 47.78,
+        "yearly": 573.36,
+        "twoYear": 1146.73,
+        "threeYear": 1720.09
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3i.xlarge",
+    "vcpu": 4,
+    "memoryGB": 32,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.2723,
+        "monthly": 147.79,
+        "yearly": 1773.48,
+        "twoYear": 3546.96,
+        "threeYear": 5320.44
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2843,
+        "monthly": 147.33,
+        "yearly": 1767.98,
+        "twoYear": 3535.95,
+        "threeYear": 5303.93
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.2991,
+        "monthly": 161.64,
+        "yearly": 1939.66,
+        "twoYear": 3879.31,
+        "threeYear": 5818.97
+      },
+      "China (Beijing)": {
+        "postpaid": 0.195814,
+        "monthly": 95.56,
+        "yearly": 1146.73,
+        "twoYear": 2293.45,
+        "threeYear": 3440.18
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.195814,
+        "monthly": 95.56,
+        "yearly": 1146.73,
+        "twoYear": 2293.45,
+        "threeYear": 3440.18
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.195814,
+        "monthly": 95.56,
+        "yearly": 1146.73,
+        "twoYear": 2293.45,
+        "threeYear": 3440.18
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3il.12xlarge",
+    "vcpu": 48,
+    "memoryGB": 384,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 3.2671,
+        "monthly": 1773.45,
+        "yearly": 21281.4,
+        "twoYear": 42562.8,
+        "threeYear": 63844.2
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 3.4119,
+        "monthly": 1767.98,
+        "yearly": 21215.73,
+        "twoYear": 42431.45,
+        "threeYear": 63647.18
+      },
+      "China (Hong Kong)": {
+        "postpaid": 3.5895,
+        "monthly": 1939.66,
+        "yearly": 23275.93,
+        "twoYear": 46551.86,
+        "threeYear": 69827.8
+      },
+      "China (Beijing)": {
+        "postpaid": 2.349843,
+        "monthly": 1146.73,
+        "yearly": 13760.71,
+        "twoYear": 27521.42,
+        "threeYear": 41282.13
+      },
+      "China (Guangzhou)": {
+        "postpaid": 2.349843,
+        "monthly": 1146.73,
+        "yearly": 13760.71,
+        "twoYear": 27521.42,
+        "threeYear": 41282.13
+      },
+      "China (Shanghai)": {
+        "postpaid": 2.349843,
+        "monthly": 1146.73,
+        "yearly": 13760.71,
+        "twoYear": 27521.42,
+        "threeYear": 41282.13
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3il.16xlarge",
+    "vcpu": 64,
+    "memoryGB": 512,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 4.3562,
+        "monthly": 2364.6,
+        "yearly": 28375.2,
+        "twoYear": 56750.4,
+        "threeYear": 85125.6
+      },
+      "China (Beijing)": {
+        "postpaid": 3.133129,
+        "monthly": 1528.97,
+        "yearly": 18347.61,
+        "twoYear": 36695.22,
+        "threeYear": 55042.82
+      },
+      "China (Guangzhou)": {
+        "postpaid": 3.133129,
+        "monthly": 1528.97,
+        "yearly": 18347.61,
+        "twoYear": 36695.22,
+        "threeYear": 55042.82
+      },
+      "China (Shanghai)": {
+        "postpaid": 3.133129,
+        "monthly": 1528.97,
+        "yearly": 18347.61,
+        "twoYear": 36695.22,
+        "threeYear": 55042.82
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 4.5492,
+        "monthly": 2357.3,
+        "yearly": 28287.63,
+        "twoYear": 56575.27,
+        "threeYear": 84862.9
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3il.29xlarge",
+    "vcpu": 114,
+    "memoryGB": 974,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 8.1105,
+        "monthly": 4402.54,
+        "yearly": 52830.48,
+        "twoYear": 105660.96,
+        "threeYear": 158491.44
+      },
+      "China (Beijing)": {
+        "postpaid": 5.833729,
+        "monthly": 2846.75,
+        "yearly": 34160.95,
+        "twoYear": 68321.9,
+        "threeYear": 102482.86
+      },
+      "China (Guangzhou)": {
+        "postpaid": 5.833729,
+        "monthly": 2846.75,
+        "yearly": 34160.95,
+        "twoYear": 68321.9,
+        "threeYear": 102482.86
+      },
+      "China (Shanghai)": {
+        "postpaid": 5.833729,
+        "monthly": 2846.75,
+        "yearly": 34160.95,
+        "twoYear": 68321.9,
+        "threeYear": 102482.86
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 8.4697,
+        "monthly": 4389.0,
+        "yearly": 52668.04,
+        "twoYear": 105336.08,
+        "threeYear": 158004.12
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3il.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 64,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.5445,
+        "monthly": 295.57,
+        "yearly": 3546.84,
+        "twoYear": 7093.68,
+        "threeYear": 10640.52
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.5686,
+        "monthly": 294.66,
+        "yearly": 3535.95,
+        "twoYear": 7071.91,
+        "threeYear": 10607.86
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.5983,
+        "monthly": 323.28,
+        "yearly": 3879.32,
+        "twoYear": 7758.65,
+        "threeYear": 11637.97
+      },
+      "China (Beijing)": {
+        "postpaid": 0.391643,
+        "monthly": 191.12,
+        "yearly": 2293.46,
+        "twoYear": 4586.91,
+        "threeYear": 6880.37
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.391643,
+        "monthly": 191.12,
+        "yearly": 2293.46,
+        "twoYear": 4586.91,
+        "threeYear": 6880.37
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.391643,
+        "monthly": 191.12,
+        "yearly": 2293.46,
+        "twoYear": 4586.91,
+        "threeYear": 6880.37
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3il.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 128,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.089,
+        "monthly": 591.15,
+        "yearly": 7093.8,
+        "twoYear": 14187.6,
+        "threeYear": 21281.4
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.1373,
+        "monthly": 589.33,
+        "yearly": 7071.91,
+        "twoYear": 14143.82,
+        "threeYear": 21215.73
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.1965,
+        "monthly": 646.55,
+        "yearly": 7758.65,
+        "twoYear": 15517.3,
+        "threeYear": 23275.94
+      },
+      "China (Beijing)": {
+        "postpaid": 0.783286,
+        "monthly": 382.24,
+        "yearly": 4586.9,
+        "twoYear": 9173.79,
+        "threeYear": 13760.69
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.783286,
+        "monthly": 382.24,
+        "yearly": 4586.9,
+        "twoYear": 9173.79,
+        "threeYear": 13760.69
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.783286,
+        "monthly": 382.24,
+        "yearly": 4586.9,
+        "twoYear": 9173.79,
+        "threeYear": 13760.69
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3il.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 256,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.1781,
+        "monthly": 1182.3,
+        "yearly": 14187.6,
+        "twoYear": 28375.2,
+        "threeYear": 42562.8
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 2.2746,
+        "monthly": 1178.65,
+        "yearly": 14143.82,
+        "twoYear": 28287.63,
+        "threeYear": 42431.45
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.393,
+        "monthly": 1293.11,
+        "yearly": 15517.28,
+        "twoYear": 31034.57,
+        "threeYear": 46551.85
+      },
+      "China (Beijing)": {
+        "postpaid": 1.566571,
+        "monthly": 764.48,
+        "yearly": 9173.81,
+        "twoYear": 18347.62,
+        "threeYear": 27521.43
+      },
+      "China (Guangzhou)": {
+        "postpaid": 1.566571,
+        "monthly": 764.48,
+        "yearly": 9173.81,
+        "twoYear": 18347.62,
+        "threeYear": 27521.43
+      },
+      "China (Shanghai)": {
+        "postpaid": 1.566571,
+        "monthly": 764.48,
+        "yearly": 9173.81,
+        "twoYear": 18347.62,
+        "threeYear": 27521.43
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3il.large",
+    "vcpu": 2,
+    "memoryGB": 16,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1361,
+        "monthly": 73.89,
+        "yearly": 886.68,
+        "twoYear": 1773.36,
+        "threeYear": 2660.04
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1422,
+        "monthly": 73.67,
+        "yearly": 883.99,
+        "twoYear": 1767.98,
+        "threeYear": 2651.97
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1496,
+        "monthly": 80.82,
+        "yearly": 969.83,
+        "twoYear": 1939.66,
+        "threeYear": 2909.48
+      },
+      "China (Beijing)": {
+        "postpaid": 0.097914,
+        "monthly": 47.78,
+        "yearly": 573.36,
+        "twoYear": 1146.73,
+        "threeYear": 1720.09
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.097914,
+        "monthly": 47.78,
+        "yearly": 573.36,
+        "twoYear": 1146.73,
+        "threeYear": 1720.09
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.097914,
+        "monthly": 47.78,
+        "yearly": 573.36,
+        "twoYear": 1146.73,
+        "threeYear": 1720.09
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r3il.xlarge",
+    "vcpu": 4,
+    "memoryGB": 32,
+    "processor": "Intel Xeon(Sapphire Rapids) Platinum 8457C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.2723,
+        "monthly": 147.79,
+        "yearly": 1773.48,
+        "twoYear": 3546.96,
+        "threeYear": 5320.44
+      },
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.2843,
+        "monthly": 147.33,
+        "yearly": 1767.98,
+        "twoYear": 3535.95,
+        "threeYear": 5303.93
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.2991,
+        "monthly": 161.64,
+        "yearly": 1939.66,
+        "twoYear": 3879.31,
+        "threeYear": 5818.97
+      },
+      "China (Beijing)": {
+        "postpaid": 0.195814,
+        "monthly": 95.56,
+        "yearly": 1146.73,
+        "twoYear": 2293.45,
+        "threeYear": 3440.18
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.195814,
+        "monthly": 95.56,
+        "yearly": 1146.73,
+        "twoYear": 2293.45,
+        "threeYear": 3440.18
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.195814,
+        "monthly": 95.56,
+        "yearly": 1146.73,
+        "twoYear": 2293.45,
+        "threeYear": 3440.18
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r4i.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 64,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.369,
+        "monthly": 210.29,
+        "yearly": 2523.48,
+        "twoYear": 5046.96,
+        "threeYear": 7570.44
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.4889,
+        "monthly": 278.86,
+        "yearly": 3346.32,
+        "twoYear": 6692.64,
+        "threeYear": 10038.96
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.5371,
+        "monthly": 305.14,
+        "yearly": 3661.68,
+        "twoYear": 7323.36,
+        "threeYear": 10985.04
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r4i.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 128,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.738,
+        "monthly": 420.57,
+        "yearly": 5046.84,
+        "twoYear": 10093.68,
+        "threeYear": 15140.52
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.9778,
+        "monthly": 557.71,
+        "yearly": 6692.52,
+        "twoYear": 13385.04,
+        "threeYear": 20077.56
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.0743,
+        "monthly": 610.29,
+        "yearly": 7323.48,
+        "twoYear": 14646.96,
+        "threeYear": 21970.44
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r4i.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 256,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.4761,
+        "monthly": 841.14,
+        "yearly": 10093.68,
+        "twoYear": 20187.36,
+        "threeYear": 30281.04
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.9557,
+        "monthly": 1115.43,
+        "yearly": 13385.16,
+        "twoYear": 26770.32,
+        "threeYear": 40155.48
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.1486,
+        "monthly": 1220.57,
+        "yearly": 14646.84,
+        "twoYear": 29293.68,
+        "threeYear": 43940.52
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r4i.large",
+    "vcpu": 2,
+    "memoryGB": 16,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.0922,
+        "monthly": 52.57,
+        "yearly": 630.84,
+        "twoYear": 1261.68,
+        "threeYear": 1892.52
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1222,
+        "monthly": 69.71,
+        "yearly": 836.52,
+        "twoYear": 1673.04,
+        "threeYear": 2509.56
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1343,
+        "monthly": 76.29,
+        "yearly": 915.48,
+        "twoYear": 1830.96,
+        "threeYear": 2746.44
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r4i.xlarge",
+    "vcpu": 4,
+    "memoryGB": 32,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1845,
+        "monthly": 105.14,
+        "yearly": 1261.68,
+        "twoYear": 2523.36,
+        "threeYear": 3785.04
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.2445,
+        "monthly": 139.43,
+        "yearly": 1673.16,
+        "twoYear": 3346.32,
+        "threeYear": 5019.48
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.2686,
+        "monthly": 152.57,
+        "yearly": 1830.84,
+        "twoYear": 3661.68,
+        "threeYear": 5492.52
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r4ie.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 64,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.3884,
+        "monthly": 221.71,
+        "yearly": 2660.52,
+        "twoYear": 5321.04,
+        "threeYear": 7981.56
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.5146,
+        "monthly": 293.71,
+        "yearly": 3524.52,
+        "twoYear": 7049.04,
+        "threeYear": 10573.56
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.5654,
+        "monthly": 321.14,
+        "yearly": 3853.68,
+        "twoYear": 7707.36,
+        "threeYear": 11561.04
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r4ie.4xlarge",
+    "vcpu": 16,
+    "memoryGB": 128,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.7769,
+        "monthly": 443.43,
+        "yearly": 5321.16,
+        "twoYear": 10642.32,
+        "threeYear": 15963.48
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 1.0293,
+        "monthly": 587.43,
+        "yearly": 7049.16,
+        "twoYear": 14098.32,
+        "threeYear": 21147.48
+      },
+      "China (Hong Kong)": {
+        "postpaid": 1.1309,
+        "monthly": 642.29,
+        "yearly": 7707.48,
+        "twoYear": 15414.96,
+        "threeYear": 23122.44
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r4ie.8xlarge",
+    "vcpu": 32,
+    "memoryGB": 256,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 1.5538,
+        "monthly": 886.86,
+        "yearly": 10642.32,
+        "twoYear": 21284.64,
+        "threeYear": 31926.96
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 2.0585,
+        "monthly": 1174.86,
+        "yearly": 14098.32,
+        "twoYear": 28196.64,
+        "threeYear": 42294.96
+      },
+      "China (Hong Kong)": {
+        "postpaid": 2.2617,
+        "monthly": 1284.57,
+        "yearly": 15414.84,
+        "twoYear": 30829.68,
+        "threeYear": 46244.52
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r4ie.large",
+    "vcpu": 2,
+    "memoryGB": 16,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.0971,
+        "monthly": 55.43,
+        "yearly": 665.16,
+        "twoYear": 1330.32,
+        "threeYear": 1995.48
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.1287,
+        "monthly": 73.43,
+        "yearly": 881.16,
+        "twoYear": 1762.32,
+        "threeYear": 2643.48
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.1414,
+        "monthly": 80.29,
+        "yearly": 963.48,
+        "twoYear": 1926.96,
+        "threeYear": 2890.44
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.r4ie.xlarge",
+    "vcpu": 4,
+    "memoryGB": 32,
+    "processor": "Intel Xeon(Granite Rapids) 6986P-C",
+    "category": "Memory Optimized",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.1942,
+        "monthly": 110.86,
+        "yearly": 1330.32,
+        "twoYear": 2660.64,
+        "threeYear": 3990.96
+      },
+      "Asia Pacific (Jakarta)": {
+        "postpaid": 0.2573,
+        "monthly": 146.86,
+        "yearly": 1762.32,
+        "twoYear": 3524.64,
+        "threeYear": 5286.96
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.2827,
+        "monthly": 160.57,
+        "yearly": 1926.84,
+        "twoYear": 3853.68,
+        "threeYear": 5780.52
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.t2-c1m1.large",
+    "vcpu": 2,
+    "memoryGB": 2,
+    "processor": "-",
+    "category": "Burstable",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.016542857,
+        "monthly": 9.16,
+        "yearly": 109.93,
+        "twoYear": 219.86,
+        "threeYear": 329.79
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.019771,
+        "monthly": 9.64,
+        "yearly": 115.71,
+        "twoYear": 231.43,
+        "threeYear": 347.14
+      },
+      "China (Beijing)": {
+        "postpaid": 0.009886,
+        "monthly": 4.82,
+        "yearly": 57.86,
+        "twoYear": 115.71,
+        "threeYear": 173.57
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.009886,
+        "monthly": 4.82,
+        "yearly": 57.86,
+        "twoYear": 115.71,
+        "threeYear": 173.57
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.009886,
+        "monthly": 4.82,
+        "yearly": 57.86,
+        "twoYear": 115.71,
+        "threeYear": 173.57
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.t2-c1m2.large",
+    "vcpu": 2,
+    "memoryGB": 4,
+    "processor": "-",
+    "category": "Burstable",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.033085714,
+        "monthly": 18.32,
+        "yearly": 219.86,
+        "twoYear": 439.71,
+        "threeYear": 659.57
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.039543,
+        "monthly": 19.29,
+        "yearly": 231.43,
+        "twoYear": 462.86,
+        "threeYear": 694.29
+      },
+      "China (Beijing)": {
+        "postpaid": 0.019757,
+        "monthly": 9.64,
+        "yearly": 115.71,
+        "twoYear": 231.43,
+        "threeYear": 347.14
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.019757,
+        "monthly": 9.64,
+        "yearly": 115.71,
+        "twoYear": 231.43,
+        "threeYear": 347.14
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.019757,
+        "monthly": 9.64,
+        "yearly": 115.71,
+        "twoYear": 231.43,
+        "threeYear": 347.14
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.t2-c1m4.2xlarge",
+    "vcpu": 8,
+    "memoryGB": 32,
+    "processor": "-",
+    "category": "Burstable",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.264642857,
+        "monthly": 146.57,
+        "yearly": 1758.86,
+        "twoYear": 3517.71,
+        "threeYear": 5276.57
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.316343,
+        "monthly": 154.29,
+        "yearly": 1851.43,
+        "twoYear": 3702.86,
+        "threeYear": 5554.29
+      },
+      "China (Beijing)": {
+        "postpaid": 0.158086,
+        "monthly": 77.14,
+        "yearly": 925.71,
+        "twoYear": 1851.43,
+        "threeYear": 2777.14
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.158086,
+        "monthly": 77.14,
+        "yearly": 925.71,
+        "twoYear": 1851.43,
+        "threeYear": 2777.14
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.158086,
+        "monthly": 77.14,
+        "yearly": 925.71,
+        "twoYear": 1851.43,
+        "threeYear": 2777.14
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.t2-c1m4.large",
+    "vcpu": 2,
+    "memoryGB": 8,
+    "processor": "-",
+    "category": "Burstable",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.066157143,
+        "monthly": 36.64,
+        "yearly": 439.71,
+        "twoYear": 879.43,
+        "threeYear": 1319.14
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.079086,
+        "monthly": 38.57,
+        "yearly": 462.86,
+        "twoYear": 925.71,
+        "threeYear": 1388.57
+      },
+      "China (Beijing)": {
+        "postpaid": 0.039514,
+        "monthly": 19.29,
+        "yearly": 231.43,
+        "twoYear": 462.86,
+        "threeYear": 694.29
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.039514,
+        "monthly": 19.29,
+        "yearly": 231.43,
+        "twoYear": 462.86,
+        "threeYear": 694.29
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.039514,
+        "monthly": 19.29,
+        "yearly": 231.43,
+        "twoYear": 462.86,
+        "threeYear": 694.29
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.t2-c1m4.xlarge",
+    "vcpu": 4,
+    "memoryGB": 16,
+    "processor": "-",
+    "category": "Burstable",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.132328571,
+        "monthly": 73.29,
+        "yearly": 879.43,
+        "twoYear": 1758.86,
+        "threeYear": 2638.29
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.158171,
+        "monthly": 77.14,
+        "yearly": 925.71,
+        "twoYear": 1851.43,
+        "threeYear": 2777.14
+      },
+      "China (Beijing)": {
+        "postpaid": 0.079043,
+        "monthly": 38.57,
+        "yearly": 462.86,
+        "twoYear": 925.71,
+        "threeYear": 1388.57
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.079043,
+        "monthly": 38.57,
+        "yearly": 462.86,
+        "twoYear": 925.71,
+        "threeYear": 1388.57
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.079043,
+        "monthly": 38.57,
+        "yearly": 462.86,
+        "twoYear": 925.71,
+        "threeYear": 1388.57
+      }
+    }
+  },
+  {
+    "instanceType": "ecs.t2-c2m1.large",
+    "vcpu": 2,
+    "memoryGB": 1,
+    "processor": "-",
+    "category": "Burstable",
+    "regions": {
+      "Asia Pacific (Johor)": {
+        "postpaid": 0.008271429,
+        "monthly": 4.58,
+        "yearly": 54.96,
+        "twoYear": 109.93,
+        "threeYear": 164.89
+      },
+      "China (Hong Kong)": {
+        "postpaid": 0.01038,
+        "monthly": 5.06,
+        "yearly": 60.75,
+        "twoYear": 121.5,
+        "threeYear": 182.25
+      },
+      "China (Beijing)": {
+        "postpaid": 0.004943,
+        "monthly": 2.41,
+        "yearly": 28.94,
+        "twoYear": 57.87,
+        "threeYear": 86.81
+      },
+      "China (Guangzhou)": {
+        "postpaid": 0.004943,
+        "monthly": 2.41,
+        "yearly": 28.94,
+        "twoYear": 57.87,
+        "threeYear": 86.81
+      },
+      "China (Shanghai)": {
+        "postpaid": 0.004943,
+        "monthly": 2.41,
+        "yearly": 28.94,
+        "twoYear": 57.87,
+        "threeYear": 86.81
+      }
+    }
+  }
+]
