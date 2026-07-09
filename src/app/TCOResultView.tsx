@@ -1,19 +1,46 @@
 "use client";
 
+import { useState } from "react";
 import { TCOResult as TCOResultType } from "@/lib/types";
 import { getProviderLabel } from "@/lib/parser";
-import { volumePricing, osPricing } from "@/lib/additional-pricing";
+import { volumePricing, osPricing, tosPricing } from "@/lib/additional-pricing";
+import ByteplusBOM from "./ByteplusBOM";
 
 interface Props {
   result: TCOResultType;
+  initialViewMode?: "comparison" | "bom";
 }
 
-export default function TCOResultView({ result }: Props) {
+export default function TCOResultView({ result, initialViewMode }: Props) {
+  const [viewMode, setViewMode] = useState<"comparison" | "bom">(initialViewMode || "comparison");
   const isSavings = result.totalMonthlySavings > 0;
   const defaultAddOns = result.defaultAddOns;
 
+  if (viewMode === "bom") {
+    return (
+      <div className="space-y-4">
+        {/* View Toggle */}
+        <div className="flex gap-2">
+          <button onClick={() => setViewMode("comparison")} className="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-white transition-colors">
+            Cost Comparison
+          </button>
+          <button className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white">
+            Bill of Materials
+          </button>
+        </div>
+        <ByteplusBOM result={result} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
+      {/* View Toggle */}
+      <div className="flex gap-2">
+        <button className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white">Cost Comparison</button>
+        <button onClick={() => setViewMode("bom")} className="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-white transition-colors">Bill of Materials</button>
+      </div>
+
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] p-5">
@@ -30,7 +57,7 @@ export default function TCOResultView({ result }: Props) {
           <p className="text-xs text-[var(--text-secondary)] mb-1">Monthly Cost (Byteplus)</p>
           <p className="text-2xl font-bold text-indigo-400">${result.totalByteplusMonthly.toFixed(2)}</p>
           <p className="text-xs text-[var(--text-secondary)] mt-1">
-            Compute ${result.totalByteplusComputeMonthly.toFixed(2)} + Add-ons ${result.totalByteplusAddOnsMonthly.toFixed(2)}
+            Compute ${result.totalByteplusComputeMonthly.toFixed(2)} + Add-ons ${result.totalByteplusAddOnsMonthly.toFixed(2)}{result.tosMonthlyCost > 0 ? ` + TOS ${result.tosMonthlyCost.toFixed(2)}` : ""}
           </p>
         </div>
         <div className={`bg-[var(--bg-card)] rounded-xl border p-5 ${isSavings ? "border-green-500/30" : "border-[var(--border-color)]"}`}>
@@ -117,6 +144,40 @@ export default function TCOResultView({ result }: Props) {
         </div>
       )}
 
+      {/* Object Storage (TOS) Cost Breakdown */}
+      {result.tosMonthlyCost > 0 && result.tosConfig.enabled && (() => {
+        const tosInfo = tosPricing.find(t => t.storageClass === result.tosConfig.storageClass);
+        const storageCost = (tosInfo?.pricePerGiBPerMonth ?? 0) * result.tosConfig.capacityGiB;
+        const transferCost = result.tosConfig.outboundGB * 0.08;
+        return (
+        <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] p-5">
+          <h3 className="text-sm font-semibold text-white mb-3">Object Storage (TOS) - Torch Object Storage</h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="bg-[var(--bg-primary)] rounded-lg p-3">
+              <p className="text-[10px] text-[var(--text-secondary)] uppercase">Storage Class</p>
+              <p className="text-sm font-semibold text-white mt-1">{tosInfo?.label}</p>
+              <p className="text-[10px] text-[var(--text-secondary)]">{result.tosConfig.capacityGiB} GiB @ ${tosInfo?.pricePerGiBPerMonth}/GiB/mo</p>
+            </div>
+            <div className="bg-[var(--bg-primary)] rounded-lg p-3">
+              <p className="text-[10px] text-[var(--text-secondary)] uppercase">Storage Fee</p>
+              <p className="text-sm font-semibold text-white mt-1">${storageCost.toFixed(2)}</p>
+              <p className="text-[10px] text-[var(--text-secondary)]">per month</p>
+            </div>
+            <div className="bg-[var(--bg-primary)] rounded-lg p-3">
+              <p className="text-[10px] text-[var(--text-secondary)] uppercase">Egress Transfer</p>
+              <p className="text-sm font-semibold text-white mt-1">${transferCost.toFixed(2)}</p>
+              <p className="text-[10px] text-[var(--text-secondary)]">{result.tosConfig.outboundGB} GB @ $0.08/GB</p>
+            </div>
+            <div className="bg-[var(--bg-primary)] rounded-lg p-3">
+              <p className="text-[10px] text-[var(--text-secondary)] uppercase">Total TOS</p>
+              <p className="text-sm font-semibold text-indigo-400 mt-1">${result.tosMonthlyCost.toFixed(2)}</p>
+              <p className="text-[10px] text-[var(--text-secondary)]">per month</p>
+            </div>
+          </div>
+        </div>
+        );
+      })()}
+
       {/* Comparison Table */}
       <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] overflow-hidden">
         <div className="px-6 py-4 border-b border-[var(--border-color)]">
@@ -132,6 +193,8 @@ export default function TCOResultView({ result }: Props) {
                 <th className="px-4 py-3 text-left text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wider">Byteplus Match</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wider">vCPU / RAM</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wider">Match</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wider">System Disk</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wider">Data Disk</th>
                 <th className="px-4 py-3 text-right text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wider">Source $/mo</th>
                 <th className="px-4 py-3 text-right text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wider">BP Compute</th>
                 <th className="px-4 py-3 text-right text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wider">BP Add-ons</th>
@@ -159,6 +222,22 @@ export default function TCOResultView({ result }: Props) {
                         {comp.matchQuality === "exact" ? "Exact" : comp.matchQuality === "close" ? "Close" : "Upsized"}
                       </span>
                     </td>
+                    <td className="px-4 py-3 text-[var(--text-secondary)] text-xs">
+                      {(() => {
+                        const sizeGB = comp.instanceAddOn.systemDiskSizeGB;
+                        const sizeStr = sizeGB >= 1024 ? `${(sizeGB / 1024).toFixed(1)}TB` : `${sizeGB}GB`;
+                        return `${volumePricing.find(v => v.type === comp.instanceAddOn.systemDiskType)?.label || comp.instanceAddOn.systemDiskType} ${sizeStr}`;
+                      })()}
+                    </td>
+                    <td className="px-4 py-3 text-[var(--text-secondary)] text-xs">
+                      {comp.instanceAddOn.dataDiskCount > 0 && comp.instanceAddOn.dataDiskSizeGB > 0
+                        ? (() => {
+                            const sizeGB = comp.instanceAddOn.dataDiskSizeGB;
+                            const sizeStr = sizeGB >= 1024 ? `${(sizeGB / 1024).toFixed(1)}TB` : `${sizeGB}GB`;
+                            return `${comp.instanceAddOn.dataDiskCount}x ${volumePricing.find(v => v.type === comp.instanceAddOn.dataDiskType)?.label || comp.instanceAddOn.dataDiskType} ${sizeStr}`;
+                          })()
+                        : "-"}
+                    </td>
                     <td className="px-4 py-3 text-right text-white text-xs">${comp.sourceInstance.pricePerMonth.toFixed(2)}</td>
                     <td className="px-4 py-3 text-right text-indigo-400 text-xs">${comp.matchedByteplus.pricePerMonth.toFixed(2)}</td>
                     <td className="px-4 py-3 text-right text-[var(--text-secondary)] text-xs">${comp.addOnCosts.totalAddOnsMonthly.toFixed(2)}</td>
@@ -172,7 +251,7 @@ export default function TCOResultView({ result }: Props) {
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-[var(--border-color)] bg-white/[0.02]">
-                <td colSpan={6} className="px-4 py-3 font-semibold text-white text-sm">Total</td>
+                <td colSpan={8} className="px-4 py-3 font-semibold text-white text-sm">Total</td>
                 <td className="px-4 py-3 text-right font-semibold text-white text-sm">${result.totalSourceMonthly.toFixed(2)}</td>
                 <td className="px-4 py-3 text-right font-semibold text-indigo-400 text-sm">${result.totalByteplusComputeMonthly.toFixed(2)}</td>
                 <td className="px-4 py-3 text-right font-semibold text-[var(--text-secondary)] text-sm">${result.totalByteplusAddOnsMonthly.toFixed(2)}</td>

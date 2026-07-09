@@ -24,6 +24,7 @@ export const awsCatalog: InstanceSpec[] = [
   { provider: "aws", instanceType: "m7a.4xlarge", vcpu: 16, memoryGB: 64, pricePerHour: 0.692, pricePerMonth: 498.24, category: "General Purpose" },
   { provider: "aws", instanceType: "m7a.8xlarge", vcpu: 32, memoryGB: 128, pricePerHour: 1.384, pricePerMonth: 996.48, category: "General Purpose" },
   // Burstable - T3
+  { provider: "aws", instanceType: "t3.medium", vcpu: 2, memoryGB: 4, pricePerHour: 0.0416, pricePerMonth: 29.95, category: "Burstable" },
   { provider: "aws", instanceType: "t3.large", vcpu: 2, memoryGB: 8, pricePerHour: 0.0832, pricePerMonth: 59.90, category: "Burstable" },
   { provider: "aws", instanceType: "t3.xlarge", vcpu: 4, memoryGB: 16, pricePerHour: 0.1664, pricePerMonth: 119.81, category: "Burstable" },
   { provider: "aws", instanceType: "t3.2xlarge", vcpu: 8, memoryGB: 32, pricePerHour: 0.3328, pricePerMonth: 239.62, category: "Burstable" },

@@ -411,7 +411,7 @@
     "instanceType": "ecs.c3a.large",
     "vcpu": 2,
     "memoryGB": 4,
-    "processor": "AMD EPYC(Genon) 9Y24",
+    "processor": "AMD EPYC(Genoa) 9Y24",
     "category": "Compute Optimized",
     "regions": {
       "Asia Pacific (Jakarta)": {

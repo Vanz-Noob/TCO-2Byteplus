@@ -1,15 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { parseConfigText, getProviderLabel } from "@/lib/parser";
-import { calculateTCO } from "@/lib/calculator";
-import { TCOResult as TCOResultType, CloudProvider, InstanceSpec, InstanceAddOnConfig, DEFAULT_ADDONS, VolumeType, OSType, EIPBillingMode, FollowUpQuestion, ProcessorPreference } from "@/lib/types";
-import { getAvailableRegions } from "@/lib/byteplus-catalog";
+import { calculateTCO, generateByteplusBOM, findAllByteplusMatches, ByteplusCandidate } from "@/lib/calculator";
+import { TCOResult as TCOResultType, CloudProvider, InstanceSpec, InstanceAddOnConfig, DEFAULT_ADDONS, VolumeType, OSType, EIPBillingMode, FollowUpQuestion, ProcessorPreference, ObjectStorageConfig, DEFAULT_TOS_CONFIG, TOSStorageClass, BOMSelection } from "@/lib/types";
+import { getAvailableRegions, byteplusCatalog, getPricingForRegion } from "@/lib/byteplus-catalog";
 import { getCatalog } from "@/lib/catalog";
-import { volumePricing, osPricing, eipPricing } from "@/lib/additional-pricing";
+import { volumePricing, osPricing, eipPricing, tosPricing } from "@/lib/additional-pricing";
 import TCOResultView from "./TCOResultView";
 
-type InputMode = "manual" | "ai";
+type InputMode = "manual" | "ai" | "bom";
 
 const EXAMPLES = {
   aws: `AWS EC2 Configuration:\n- 2x m6i.xlarge (4 vCPU, 16 GB RAM)\n- 1x c6i.2xlarge (8 vCPU, 16 GB RAM)\n- 1x r6i.xlarge (4 vCPU, 32 GB RAM)`,
@@ -28,11 +28,24 @@ const REGIONS = getAvailableRegions();
 
 interface LLMResponse {
   provider: CloudProvider | null;
-  instances: { instanceType: string; count: number; category: string; os?: string }[];
+  instances: { instanceType: string; count: number; category: string; os?: string; systemDiskSizeGB?: number; dataDiskSizeGB?: number; dataDiskCount?: number }[];
   addOns?: Partial<InstanceAddOnConfig>;
   needsFollowUp?: boolean;
   followUpQuestions?: FollowUpQuestion[];
   explanation: string;
+  understood?: boolean;
+}
+
+interface PendingBOMMatch {
+  vcpu: number;
+  memoryGB: number;
+  count: number;
+  osType: OSType;
+  systemDiskSizeGB?: number;
+  dataDiskSizeGB?: number;
+  dataDiskCount?: number;
+  candidates: ByteplusCandidate[];
+  selectedIndex: number;
 }
 
 export default function Home() {
@@ -49,15 +62,33 @@ export default function Home() {
   const [followUpQuestions, setFollowUpQuestions] = useState<FollowUpQuestion[]>([]);
   const [followUpAnswers, setFollowUpAnswers] = useState<Record<string, string>>({});
   const [pendingLLMResult, setPendingLLMResult] = useState<LLMResponse | null>(null);
+  const [showNotUnderstood, setShowNotUnderstood] = useState(false);
+  const [notUnderstoodMessage, setNotUnderstoodMessage] = useState("");
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [tosConfig, setTosConfig] = useState<ObjectStorageConfig>({ ...DEFAULT_TOS_CONFIG });
+  const [bomSelections, setBomSelections] = useState<BOMSelection[]>([]);
+  const [bomSearch, setBomSearch] = useState("");
+  const [bomCategory, setBomCategory] = useState<string>("all");
+  const [bomAiMessage, setBomAiMessage] = useState("");
+  const [bomAiAnalyzing, setBomAiAnalyzing] = useState(false);
+  const [bomPendingMatches, setBomPendingMatches] = useState<PendingBOMMatch[]>([]);
+  const [bomCpuFilter, setBomCpuFilter] = useState("");
+  const [bomRamFilter, setBomRamFilter] = useState("");
 
-  const resolveAndCalculate = (provider: CloudProvider, instances: { instanceType: string; count: number; category: string; os?: string }[], useAddOns?: InstanceAddOnConfig) => {
+  const resolveAndCalculate = (provider: CloudProvider, instances: { instanceType: string; count: number; category: string; os?: string; systemDiskSizeGB?: number; dataDiskSizeGB?: number; dataDiskCount?: number }[], useAddOns?: InstanceAddOnConfig) => {
     const catalog = getCatalog(provider);
     const resolvedInstances: InstanceSpec[] = [];
     for (const inst of instances) {
       const found = catalog.find((c) => c.instanceType.toLowerCase() === inst.instanceType.toLowerCase());
       if (found) {
         for (let i = 0; i < inst.count; i++) {
-          resolvedInstances.push({ ...found, os: (inst.os as OSType) || "Linux" });
+          resolvedInstances.push({
+            ...found,
+            os: (inst.os as OSType) || "Linux",
+            systemDiskSizeGB: inst.systemDiskSizeGB,
+            dataDiskSizeGB: inst.dataDiskSizeGB,
+            dataDiskCount: inst.dataDiskCount,
+          });
         }
       }
     }
@@ -65,7 +96,7 @@ export default function Home() {
       setError("Instance type tidak ditemukan di katalog. Pastikan nama instance type benar.");
       return;
     }
-    const tcoResult = calculateTCO(provider, resolvedInstances, targetRegion, useAddOns || addOns);
+    const tcoResult = calculateTCO(provider, resolvedInstances, targetRegion, useAddOns || addOns, tosConfig);
     setResult(tcoResult);
   };
 
@@ -89,16 +120,20 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Gagal memproses dengan AI."); setIsCalculating(false); return; }
       const llmResult = data as LLMResponse;
+
+      // Check if AI understood the request
+      if (llmResult.understood === false) {
+        setNotUnderstoodMessage(llmResult.explanation || "Maaf, saya tidak dapat memahami permintaan Anda. Silakan deskripsikan kebutuhan VM/instance cloud Anda dengan lebih detail.");
+        setShowNotUnderstood(true);
+        setIsCalculating(false);
+        return;
+      }
+
       if (!llmResult.instances || llmResult.instances.length === 0) { setError("AI tidak dapat mengidentifikasi konfigurasi cloud. Coba sebutkan jumlah VM, spesifikasi (vCPU/RAM), dan OS yang dibutuhkan."); setIsCalculating(false); return; }
 
-      // If provider is null, add a follow-up question for provider selection
+      // If provider is null, default to AWS (no follow-up question)
       if (!llmResult.provider) {
-        llmResult.provider = "aws"; // default fallback
-        llmResult.needsFollowUp = true;
-        llmResult.followUpQuestions = [
-          { question: "Cloud provider mana yang ingin Anda bandingkan?", field: "provider", options: ["AWS", "GCP", "Azure"] },
-          ...(llmResult.followUpQuestions || [])
-        ];
+        llmResult.provider = "aws";
       }
 
       setAiExplanation(llmResult.explanation);
@@ -160,7 +195,122 @@ export default function Home() {
     setFollowUpQuestions([]);
     setPendingLLMResult(null);
     if (inputMode === "manual") handleManualCalculate();
+    else if (inputMode === "bom") handleBOMGenerate();
     else handleAICalculate();
+  };
+
+  const handleBOMGenerate = () => {
+    setError(null);
+    if (bomSelections.length === 0) { setError("Pilih minimal 1 instance untuk generate BOM."); return; }
+    setIsCalculating(true);
+    try {
+      const tcoResult = generateByteplusBOM(bomSelections, targetRegion, addOns, tosConfig);
+      setResult(tcoResult);
+      setAiExplanation(null);
+    } catch (e) {
+      setError("Terjadi kesalahan saat menghitung BOM.");
+    }
+    setIsCalculating(false);
+  };
+
+  const handleBomAIAnalyze = async () => {
+    if (!bomAiMessage.trim()) { setError("Silakan deskripsikan kebutuhan VM Anda."); return; }
+    setBomAiAnalyzing(true); setError(null); setBomPendingMatches([]); setResult(null);
+    try {
+      const res = await fetch("/api/parse-config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: bomAiMessage }) });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error || "Gagal memproses dengan AI."); setBomAiAnalyzing(false); return; }
+      const llmResult = data as LLMResponse;
+
+      if (llmResult.understood === false) {
+        setNotUnderstoodMessage(llmResult.explanation || "Maaf, saya tidak dapat memahami permintaan Anda.");
+        setShowNotUnderstood(true);
+        setBomAiAnalyzing(false);
+        return;
+      }
+
+      if (!llmResult.instances || llmResult.instances.length === 0) {
+        setError("AI tidak dapat mengidentifikasi instance. Coba sebutkan jumlah VM, vCPU, RAM, dan OS.");
+        setBomAiAnalyzing(false);
+        return;
+      }
+
+      const provider = llmResult.provider || "aws";
+      const mergedAddOns = llmResult.addOns ? { ...addOns, ...llmResult.addOns } : addOns;
+      if (llmResult.addOns) setAddOns(mergedAddOns);
+
+      // For each parsed instance, find ALL matching Byteplus candidates
+      const catalog = getCatalog(provider);
+      const pending: PendingBOMMatch[] = [];
+
+      for (const inst of llmResult.instances) {
+        const found = catalog.find((c) => c.instanceType.toLowerCase() === inst.instanceType.toLowerCase());
+        if (!found) continue;
+
+        const candidates = findAllByteplusMatches(found.vcpu, found.memoryGB, targetRegion, mergedAddOns.processorPreference);
+        if (candidates.length === 0) continue;
+
+        pending.push({
+          vcpu: found.vcpu,
+          memoryGB: found.memoryGB,
+          count: inst.count,
+          osType: (inst.os as OSType) || "Linux",
+          systemDiskSizeGB: inst.systemDiskSizeGB,
+          dataDiskSizeGB: inst.dataDiskSizeGB,
+          dataDiskCount: inst.dataDiskCount,
+          candidates,
+          selectedIndex: 0,
+        });
+      }
+
+      if (pending.length === 0) {
+        setError("AI tidak dapat menemukan instance Byteplus yang sesuai.");
+        setBomAiAnalyzing(false);
+        return;
+      }
+
+      // Check if any pending match has multiple candidates
+      const hasMultiple = pending.some((p) => p.candidates.length > 1);
+
+      if (hasMultiple) {
+        // Show candidate selection UI
+        setBomPendingMatches(pending);
+      } else {
+        // All have only 1 candidate, auto-generate BOM
+        const selections: BOMSelection[] = pending.map((p) => ({
+          instanceType: p.candidates[0].instanceType,
+          count: p.count,
+          systemDiskSizeGB: p.systemDiskSizeGB || mergedAddOns.systemDiskSizeGB,
+          dataDiskSizeGB: p.dataDiskSizeGB,
+          dataDiskCount: p.dataDiskCount,
+          osType: p.osType,
+        }));
+        setBomSelections(selections);
+        const tcoResult = generateByteplusBOM(selections, targetRegion, mergedAddOns, tosConfig);
+        setResult(tcoResult);
+        setAiExplanation(null);
+      }
+    } catch {
+      setError("Gagal terhubung ke AI service.");
+    }
+    setBomAiAnalyzing(false);
+  };
+
+  const handleBomConfirmSelections = () => {
+    if (bomPendingMatches.length === 0) return;
+    const selections: BOMSelection[] = bomPendingMatches.map((p) => ({
+      instanceType: p.candidates[p.selectedIndex].instanceType,
+      count: p.count,
+      systemDiskSizeGB: p.systemDiskSizeGB || addOns.systemDiskSizeGB,
+      dataDiskSizeGB: p.dataDiskSizeGB,
+      dataDiskCount: p.dataDiskCount,
+      osType: p.osType,
+    }));
+    setBomSelections(selections);
+    setBomPendingMatches([]);
+    const tcoResult = generateByteplusBOM(selections, targetRegion, addOns, tosConfig);
+    setResult(tcoResult);
+    setAiExplanation(null);
   };
 
   const loadExample = (provider: "aws" | "gcp" | "azure") => { setConfigText(EXAMPLES[provider]); setResult(null); setError(null); setAiExplanation(null); setFollowUpQuestions([]); };
@@ -196,6 +346,9 @@ export default function Home() {
             <button onClick={() => { setInputMode("manual"); setResult(null); setError(null); setAiExplanation(null); setFollowUpQuestions([]); }} className={`px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${inputMode === "manual" ? "bg-indigo-600 text-white" : "text-[var(--text-secondary)] hover:text-white"}`}>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg> Manual
             </button>
+            <button onClick={() => { setInputMode("bom"); setResult(null); setError(null); setAiExplanation(null); setFollowUpQuestions([]); setBomSelections([]); setBomPendingMatches([]); }} className={`px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${inputMode === "bom" ? "bg-green-600 text-white" : "text-[var(--text-secondary)] hover:text-white"}`}>
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg> BOM
+            </button>
           </div>
         </div>
 
@@ -212,7 +365,7 @@ export default function Home() {
                 <div className="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center"><svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg></div>
                 <label className="text-sm font-medium text-[var(--text-secondary)]">Deskripsikan kebutuhan cloud Anda</label>
               </div>
-              <textarea value={aiMessage} onChange={(e) => { setAiMessage(e.target.value); setError(null); }} placeholder="Contoh: Saya butuh 5 VM di AWS, 3 Linux dan 2 Windows, masing-masing 4 vCPU 16GB RAM" className="w-full h-32 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-4 py-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none" />
+              <textarea ref={inputRef} value={aiMessage} onChange={(e) => { setAiMessage(e.target.value); setError(null); }} placeholder="Contoh: Saya butuh 5 VM di AWS, 3 Linux dan 2 Windows, masing-masing 4 vCPU 16GB RAM" className="w-full h-32 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-4 py-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none" />
               <p className="text-xs text-[var(--text-secondary)] mt-2">Default: OS Linux (free), 1 EIP per ECS (PAYG traffic 200Mbps). AI akan bertanya jika ada yang perlu diklarifikasi.</p>
             </div>
           </div>
@@ -232,6 +385,219 @@ export default function Home() {
                 <span className="text-xs text-[var(--text-secondary)]">Format: nama instance type</span>
               </div>
               <textarea value={configText} onChange={(e) => { setConfigText(e.target.value); setError(null); }} placeholder={`Contoh:\nAWS EC2 Configuration:\n- 2x m6i.xlarge\n- 1x c6i.2xlarge`} className="w-full h-48 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-4 py-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none font-mono" />
+            </div>
+          </div>
+        )}
+
+        {/* BOM Mode */}
+        {inputMode === "bom" && (
+          <div className="space-y-4 mb-8">
+            <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-6 h-6 rounded-full bg-green-600 flex items-center justify-center"><svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg></div>
+                <label className="text-sm font-medium text-[var(--text-secondary)]">Pilih instance Byteplus untuk Bill of Materials</label>
+              </div>
+
+              {/* AI Analyze - describe needs in natural language */}
+              <div className="bg-green-500/5 border border-green-500/20 rounded-lg p-4 mb-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-5 h-5 rounded-full bg-green-600 flex items-center justify-center"><svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg></div>
+                  <label className="text-xs font-medium text-green-400">AI Analyze - deskripsikan kebutuhan Anda</label>
+                </div>
+                <textarea value={bomAiMessage} onChange={(e) => { setBomAiMessage(e.target.value); setError(null); }} disabled={bomAiAnalyzing} placeholder="Contoh: Saya butuh 2 vm, 2core 4gb ram 60gb ssd dan 2core 4gb ram 100gb ssd" className="w-full h-20 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-green-500/50 resize-none disabled:opacity-50" />
+                <div className="flex items-center justify-between mt-2">
+                  <p className="text-[10px] text-[var(--text-secondary)]">AI akan memilih instance Byteplus yang sesuai. Anda bisa menyesuaikan manual di bawah.</p>
+                  <button onClick={handleBomAIAnalyze} disabled={bomAiAnalyzing} className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-green-600 text-white hover:bg-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 shrink-0">
+                    {bomAiAnalyzing ? (
+                      <><svg className="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>Analyzing...</>
+                    ) : (
+                      <><svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>AI Analyze</>
+                    )}
+                  </button>
+                </div>
+
+                {/* Progress Bar */}
+                {bomAiAnalyzing && (
+                  <div className="mt-3 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-2 bg-[var(--bg-primary)] rounded-full overflow-hidden border border-green-500/20">
+                        <div className="h-full bg-gradient-to-r from-green-600 to-emerald-400 rounded-full animate-pulse" style={{ width: "100%", transition: "width 0.5s ease-in-out" }} />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 text-[10px] text-green-400/70">
+                      <svg className="animate-spin h-3 w-3" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+                      <span>AI sedang menganalisis kebutuhan Anda dan mencocokkan dengan instance Byteplus...</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Candidate Selection - shown when AI finds multiple matching instances */}
+              {bomPendingMatches.length > 0 && (
+                <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-4 mb-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center"><svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg></div>
+                    <label className="text-xs font-medium text-amber-400">Pilih Instance - Pilih kategori yang sesuai untuk setiap VM</label>
+                  </div>
+                  <div className="space-y-3">
+                    {bomPendingMatches.map((pm, pmIdx) => (
+                      <div key={pmIdx} className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-xs font-semibold text-white">VM {pmIdx + 1}</span>
+                          <span className="text-[10px] text-[var(--text-secondary)]">{pm.vcpu} vCPU / {pm.memoryGB} GB RAM</span>
+                          <span className="text-[10px] text-[var(--text-secondary)]">x{pm.count}</span>
+                          <span className="text-[10px] text-[var(--text-secondary)]">{pm.osType}</span>
+                          {pm.systemDiskSizeGB && <span className="text-[10px] text-[var(--text-secondary)]">{pm.systemDiskSizeGB}GB SSD</span>}
+                          {!pm.candidates[0].exactMatch && <span className="text-[10px] text-amber-400/70">(upsized)</span>}
+                        </div>
+                        <div className="space-y-1.5">
+                          {pm.candidates.map((cand, cIdx) => (
+                            <button key={cIdx} onClick={() => { const next = [...bomPendingMatches]; next[pmIdx] = { ...pm, selectedIndex: cIdx }; setBomPendingMatches(next); }} className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-colors border ${pm.selectedIndex === cIdx ? "bg-green-600/15 border-green-500/40" : "bg-[var(--bg-card)] border-[var(--border-color)] hover:border-green-500/20"}`}>
+                              <div className="flex items-center gap-3">
+                                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${pm.selectedIndex === cIdx ? "border-green-500 bg-green-500" : "border-[var(--border-color)]"}`}>
+                                  {pm.selectedIndex === cIdx && <div className="w-2 h-2 rounded-full bg-white" />}
+                                </div>
+                                <span className="text-xs font-mono text-white">{cand.instanceType}</span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">{cand.category}</span>
+                                <span className="text-[10px] text-[var(--text-secondary)]">{cand.processor}</span>
+                              </div>
+                              <span className="text-xs text-green-400 font-medium">${cand.pricePerMonth.toFixed(2)}/mo</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                    <button onClick={handleBomConfirmSelections} className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold bg-green-600 text-white hover:bg-green-500 transition-colors flex items-center justify-center gap-2">
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                      Konfirmasi & Generate BOM
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Divider */}
+              <div className="flex items-center gap-3 mb-4">
+                <div className="h-px bg-[var(--border-color)] flex-1" />
+                <span className="text-[10px] text-[var(--text-secondary)] font-medium">atau pilih manual</span>
+                <div className="h-px bg-[var(--border-color)] flex-1" />
+              </div>
+
+              {/* Search + Category + Core/RAM Filter */}
+              <div className="flex gap-3 mb-4 flex-wrap">
+                <input type="text" value={bomSearch} onChange={(e) => setBomSearch(e.target.value)} placeholder="Cari instance type..." className="flex-1 min-w-[150px] bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-green-500/50" />
+                <select value={bomCategory} onChange={(e) => setBomCategory(e.target.value)} className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-green-500/50">
+                  <option value="all">All Categories</option>
+                  {[...new Set(byteplusCatalog.map((i) => i.category))].sort().map((cat) => (<option key={cat} value={cat}>{cat}</option>))}
+                </select>
+                <div className="flex items-center gap-1">
+                  <input type="number" min={1} max={200} value={bomCpuFilter} onChange={(e) => setBomCpuFilter(e.target.value)} placeholder="vCPU" className="w-16 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-2 py-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-green-500/50 text-center" />
+                  <span className="text-[10px] text-[var(--text-secondary)]">core</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <input type="number" min={1} max={2000} value={bomRamFilter} onChange={(e) => setBomRamFilter(e.target.value)} placeholder="RAM" className="w-16 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-2 py-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-green-500/50 text-center" />
+                  <span className="text-[10px] text-[var(--text-secondary)]">GB</span>
+                </div>
+                {(bomCpuFilter || bomRamFilter) && (
+                  <button onClick={() => { setBomCpuFilter(""); setBomRamFilter(""); }} className="px-2 py-2 rounded-lg text-[10px] text-red-400 hover:text-red-300 border border-red-500/20 hover:border-red-500/30 transition-colors">Clear</button>
+                )}
+              </div>
+
+              {/* Instance List */}
+              <div className="max-h-64 overflow-y-auto bg-[var(--bg-primary)] rounded-lg border border-[var(--border-color)]">
+                {byteplusCatalog
+                  .filter((i) => {
+                    const hasRegion = i.regions[targetRegion] || i.regions["Asia Pacific (Jakarta)"];
+                    if (!hasRegion) return false;
+                    if (bomCategory !== "all" && i.category !== bomCategory) return false;
+                    if (bomSearch && !i.instanceType.toLowerCase().includes(bomSearch.toLowerCase())) return false;
+                    if (bomCpuFilter && i.vcpu !== parseInt(bomCpuFilter)) return false;
+                    if (bomRamFilter && i.memoryGB !== parseInt(bomRamFilter)) return false;
+                    return true;
+                  })
+                  .slice(0, 100)
+                  .map((inst) => {
+                    const pricing = getPricingForRegion(inst, targetRegion);
+                    return (
+                      <div key={inst.instanceType} className="flex items-center justify-between px-3 py-2 border-b border-[var(--border-color)]/30 hover:bg-[var(--bg-card)]/50 transition-colors">
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs font-mono text-white">{inst.instanceType}</span>
+                          <span className="text-[10px] text-[var(--text-secondary)]">{inst.vcpu}C / {inst.memoryGB}GB</span>
+                          <span className="text-[10px] text-[var(--text-secondary)]">{inst.category}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] text-green-400">${pricing?.monthly.toFixed(2)}/mo</span>
+                          <button onClick={() => { setBomSelections([...bomSelections, { instanceType: inst.instanceType, count: 1, systemDiskSizeGB: 40 }]); }} className="px-2 py-1 rounded text-[10px] font-medium transition-colors bg-green-600/20 text-green-400 border border-green-500/30 hover:bg-green-600/30">
+                            + Add
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+
+              {/* Selected Instances */}
+              {bomSelections.length > 0 && (
+                <div className="mt-4 space-y-2">
+                  <p className="text-xs font-medium text-[var(--text-secondary)] mb-2">Selected Instances ({bomSelections.length})</p>
+                  {bomSelections.map((sel, idx) => {
+                    const inst = byteplusCatalog.find((i) => i.instanceType === sel.instanceType);
+                    const pricing = inst ? getPricingForRegion(inst, targetRegion) : null;
+                    return (
+                      <div key={idx} className="flex items-center gap-3 bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                        <button onClick={() => { setBomSelections(bomSelections.filter((_, i) => i !== idx)); }} className="text-red-400 hover:text-red-300 transition-colors shrink-0" title="Remove">
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                        <span className="text-xs font-mono text-white flex-1">{sel.instanceType}</span>
+                        <span className="text-[10px] text-[var(--text-secondary)]">{inst?.vcpu}C/{inst?.memoryGB}GB</span>
+                        <div className="flex items-center gap-1">
+                          <input type="number" min={1} max={100} value={sel.count} onChange={(e) => { const next = [...bomSelections]; next[idx] = { ...sel, count: parseInt(e.target.value) || 1 }; setBomSelections(next); }} className="w-14 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                          <span className="text-[10px] text-[var(--text-secondary)]">qty</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <input type="number" min={20} max={2048} value={sel.systemDiskSizeGB || 40} onChange={(e) => { const next = [...bomSelections]; next[idx] = { ...sel, systemDiskSizeGB: parseInt(e.target.value) || 40 }; setBomSelections(next); }} className="w-16 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                          <span className="text-[10px] text-[var(--text-secondary)]">GB SSD</span>
+                        </div>
+                        <select value={sel.osType || "Linux"} onChange={(e) => { const next = [...bomSelections]; next[idx] = { ...sel, osType: e.target.value as any }; setBomSelections(next); }} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                          <option value="Linux">Linux</option>
+                          <option value="Windows">Windows</option>
+                          <option value="RHEL">RHEL</option>
+                          <option value="SUSE">SUSE</option>
+                        </select>
+                        <span className="text-xs text-green-400 font-medium">${((pricing?.monthly || 0) * sel.count).toFixed(2)}/mo</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Add-on Config (collapsible) */}
+              <details className="mt-4">
+                <summary className="text-xs font-medium text-[var(--text-secondary)] cursor-pointer hover:text-white">Add-on Settings (EIP, Snapshot, Object Storage)</summary>
+                <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">Elastic IP</label>
+                    <div className="flex gap-2 items-center">
+                      <button onClick={() => setAddOns({ ...addOns, eipEnabled: !addOns.eipEnabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addOns.eipEnabled ? "bg-indigo-600/20 text-indigo-400 border-indigo-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{addOns.eipEnabled ? "ON" : "OFF"}</button>
+                      <span className="text-[10px] text-[var(--text-secondary)]">{addOns.eipBandwidthMbps}Mbps {addOns.eipMode === "traffic" ? "traffic" : "bandwidth"}</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">Object Storage (TOS)</label>
+                    <div className="flex gap-2 items-center">
+                      <button onClick={() => setTosConfig({ ...tosConfig, enabled: !tosConfig.enabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${tosConfig.enabled ? "bg-green-600/20 text-green-400 border-green-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{tosConfig.enabled ? "ON" : "OFF"}</button>
+                      {tosConfig.enabled && (
+                        <>
+                          <select value={tosConfig.storageClass} onChange={(e) => setTosConfig({ ...tosConfig, storageClass: e.target.value as TOSStorageClass })} className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white">
+                            {tosPricing.map((t) => (<option key={t.storageClass} value={t.storageClass}>{t.label}</option>))}
+                          </select>
+                          <input type="number" min={1} value={tosConfig.capacityGiB} onChange={(e) => setTosConfig({ ...tosConfig, capacityGiB: parseInt(e.target.value) || 0 })} className="w-16 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                          <span className="text-[10px] text-[var(--text-secondary)]">GiB</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </details>
             </div>
           </div>
         )}
@@ -268,7 +634,8 @@ export default function Home() {
           </div>
         )}
 
-        {/* Add-ons Configuration */}
+        {/* Add-ons Configuration (hidden in BOM mode - has its own config) */}
+        {inputMode !== "bom" && (
         <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] mb-6">
           <button onClick={() => setShowAddOns(!showAddOns)} className="w-full px-6 py-4 flex items-center justify-between text-left">
             <div className="flex items-center gap-3">
@@ -328,7 +695,7 @@ export default function Home() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <input type="number" min={20} max={500} value={addOns.systemDiskSizeGB} onChange={(e) => setAddOns({ ...addOns, systemDiskSizeGB: parseInt(e.target.value) || 40 })} className="w-20 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                    <input type="number" min={20} max={2048} value={addOns.systemDiskSizeGB} onChange={(e) => setAddOns({ ...addOns, systemDiskSizeGB: parseInt(e.target.value) || 40 })} className="w-20 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
                     <span className="text-xs text-[var(--text-secondary)]">GiB</span>
                   </div>
                 </div>
@@ -348,7 +715,7 @@ export default function Home() {
                   <div className="flex items-center gap-2">
                     <input type="number" min={0} max={100} value={addOns.dataDiskCount} onChange={(e) => setAddOns({ ...addOns, dataDiskCount: parseInt(e.target.value) || 0 })} className="w-16 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
                     <span className="text-xs text-[var(--text-secondary)]">x</span>
-                    <input type="number" min={0} max={32768} value={addOns.dataDiskSizeGB} onChange={(e) => setAddOns({ ...addOns, dataDiskSizeGB: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                    <input type="number" min={20} max={5120} value={addOns.dataDiskSizeGB} onChange={(e) => setAddOns({ ...addOns, dataDiskSizeGB: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
                     <span className="text-xs text-[var(--text-secondary)]">GiB each</span>
                   </div>
                 </div>
@@ -394,9 +761,35 @@ export default function Home() {
                   )}
                 </div>
               </div>
+
+              {/* Object Storage (TOS) */}
+              <div className="border-t border-[var(--border-color)] pt-4">
+                <label className="text-xs font-medium text-[var(--text-secondary)] mb-2 block">Object Storage (TOS)</label>
+                <div className="flex gap-3 items-center flex-wrap">
+                  <button onClick={() => setTosConfig({ ...tosConfig, enabled: !tosConfig.enabled })} className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${tosConfig.enabled ? "bg-green-600/20 text-green-400 border-green-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>
+                    {tosConfig.enabled ? "ON" : "OFF"}
+                  </button>
+                  {tosConfig.enabled && (
+                    <>
+                      <select value={tosConfig.storageClass} onChange={(e) => setTosConfig({ ...tosConfig, storageClass: e.target.value as TOSStorageClass })} className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                        {tosPricing.map((t) => (<option key={t.storageClass} value={t.storageClass}>{t.label} (${t.pricePerGiBPerMonth}/GiB/mo)</option>))}
+                      </select>
+                      <div className="flex items-center gap-2">
+                        <input type="number" min={1} max={5242880} value={tosConfig.capacityGiB} onChange={(e) => setTosConfig({ ...tosConfig, capacityGiB: parseInt(e.target.value) || 0 })} className="w-24 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                        <span className="text-xs text-[var(--text-secondary)]">GiB storage</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <input type="number" min={0} max={1048576} value={tosConfig.outboundGB} onChange={(e) => setTosConfig({ ...tosConfig, outboundGB: parseInt(e.target.value) || 0 })} className="w-24 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                        <span className="text-xs text-[var(--text-secondary)]">GB egress/mo</span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
             </div>
           )}
         </div>
+        )}
 
         {/* Region + Calculate */}
         <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] p-4 mb-8">
@@ -416,7 +809,7 @@ export default function Home() {
               {isCalculating ? (
                 <><svg className="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>{inputMode === "ai" ? "AI Menganalisis..." : "Menghitung..."}</>
               ) : (
-                <>{inputMode === "ai" && <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>}{inputMode === "ai" ? "Analisis & Hitung TCO" : "Hitung TCO"}</>
+                <>{inputMode === "ai" && <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>}{inputMode === "bom" ? "Generate BOM" : inputMode === "ai" ? "Analisis & Hitung TCO" : "Hitung TCO"}</>
               )}
             </button>
           </div>
@@ -432,8 +825,50 @@ export default function Home() {
           </div>
         )}
 
-        {result && <TCOResultView result={result} />}
+        {result && <TCOResultView result={result} initialViewMode={inputMode === "bom" ? "bom" : "comparison"} />}
       </main>
+
+      {/* Not Understood Modal */}
+      {showNotUnderstood && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowNotUnderstood(false)}>
+          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start gap-4 mb-4">
+              <div className="w-10 h-10 rounded-full bg-amber-500/15 flex items-center justify-center shrink-0">
+                <svg className="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+              </div>
+              <div className="flex-1">
+                <h3 className="text-base font-semibold text-white mb-2">AI Tidak Dapat Memahami Permintaan</h3>
+                <p className="text-sm text-[var(--text-secondary)] mb-3">{notUnderstoodMessage}</p>
+                <div className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg p-3">
+                  <p className="text-xs font-medium text-[var(--text-secondary)] mb-2">Contoh pertanyaan yang dapat dipahami:</p>
+                  <ul className="space-y-1.5">
+                    <li className="text-xs text-[var(--text-secondary)] flex items-start gap-2">
+                      <span className="text-indigo-400 shrink-0">{"\u2022"}</span>
+                      <span>"saya butuh 2 VM dengan 4 vCPU 16GB RAM Linux"</span>
+                    </li>
+                    <li className="text-xs text-[var(--text-secondary)] flex items-start gap-2">
+                      <span className="text-indigo-400 shrink-0">{"\u2022"}</span>
+                      <span>"3 server c6i.large dengan Windows dan 500GB disk"</span>
+                    </li>
+                    <li className="text-xs text-[var(--text-secondary)] flex items-start gap-2">
+                      <span className="text-indigo-400 shrink-0">{"\u2022"}</span>
+                      <span>"bandingkan m5.xlarge dari AWS ke Byteplus"</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 mt-5">
+              <button onClick={() => setShowNotUnderstood(false)} className="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-white transition-colors">
+                Tutup
+              </button>
+              <button onClick={() => { setShowNotUnderstood(false); setAiMessage(""); setResult(null); setAiExplanation(null); setError(null); inputRef.current?.focus(); }} className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-500 transition-colors">
+                Coba Lagi
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer className="border-t border-[var(--border-color)] mt-16">
         <div className="max-w-7xl mx-auto px-6 py-6 text-center text-xs text-[var(--text-secondary)]">

@@ -3,6 +3,7 @@ export type VolumeType = "ESSD_PL0" | "ESSD_PL1" | "ESSD_PL2" | "ESSD_FlexPL" | 
 export type OSType = "Linux" | "Windows" | "RHEL" | "SUSE";
 export type EIPBillingMode = "bandwidth" | "traffic";
 export type ProcessorPreference = "intel" | "amd" | "any";
+export type TOSStorageClass = "standard" | "standard_ma" | "ia" | "ia_ma" | "archive_ir" | "archive_ir_ma" | "archive";
 
 export interface InstanceSpec {
   provider: CloudProvider;
@@ -16,6 +17,10 @@ export interface InstanceSpec {
   category: string;
   os?: OSType;  // OS per instance
   description?: string;
+  // Per-instance disk overrides (from LLM/AI input)
+  systemDiskSizeGB?: number;
+  dataDiskSizeGB?: number;
+  dataDiskCount?: number;
 }
 
 export interface ByteplusMatch {
@@ -88,11 +93,13 @@ export interface TCOResult {
   provider: CloudProvider;
   targetRegion: string;
   defaultAddOns: InstanceAddOnConfig;  // global defaults
+  tosConfig: ObjectStorageConfig;      // object storage config
   comparisons: TCOComparison[];
   totalSourceMonthly: number;
   totalByteplusMonthly: number;
   totalByteplusComputeMonthly: number;
   totalByteplusAddOnsMonthly: number;
+  tosMonthlyCost: number;             // object storage monthly cost
   totalMonthlySavings: number;
   totalYearlySavings: number;
   totalSavingsPercent: number;
@@ -105,4 +112,31 @@ export interface FollowUpQuestion {
   question: string;
   options: string[];
   field: string;  // which field this affects
+}
+
+// Object Storage (TOS) configuration
+export interface ObjectStorageConfig {
+  enabled: boolean;
+  storageClass: TOSStorageClass;
+  capacityGiB: number;        // storage capacity in GiB
+  outboundGB: number;         // monthly outbound data transfer to internet (GB)
+  requestsPer10K: number;     // monthly API requests (in 10,000s)
+}
+
+export const DEFAULT_TOS_CONFIG: ObjectStorageConfig = {
+  enabled: false,
+  storageClass: "standard",
+  capacityGiB: 100,
+  outboundGB: 0,
+  requestsPer10K: 0,
+};
+
+// BOM selection item (for BOM-only mode without source cloud)
+export interface BOMSelection {
+  instanceType: string;  // Byteplus instance type (e.g., "ecs.g3i.large")
+  count: number;
+  systemDiskSizeGB?: number;
+  dataDiskSizeGB?: number;
+  dataDiskCount?: number;
+  osType?: OSType;
 }

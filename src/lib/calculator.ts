@@ -1,6 +1,7 @@
-import { InstanceSpec, ByteplusMatch, TCOComparison, TCOResult, CloudProvider, InstanceAddOnConfig, AddOnCosts, ProcessorPreference } from "./types";
+import { InstanceSpec, ByteplusMatch, TCOComparison, TCOResult, CloudProvider, InstanceAddOnConfig, AddOnCosts, ProcessorPreference, ObjectStorageConfig, DEFAULT_TOS_CONFIG, BOMSelection, OSType } from "./types";
 import { byteplusCatalog, getPricingForRegion } from "./byteplus-catalog";
-import { calculateVolumeCost, calculateOSCost, calculateEIPCost, calculateSnapshotCost } from "./additional-pricing";
+import { calculateVolumeCost, calculateOSCost, calculateEIPCost, calculateSnapshotCost, calculateTOSCost } from "./additional-pricing";
+import { getCatalog } from "./catalog";
 
 // Category mapping: source category -> preferred Byteplus category prefixes
 const categoryMapping: Record<string, string[]> = {
@@ -145,15 +146,18 @@ function calculateAddOnCosts(vcpu: number, addOns: InstanceAddOnConfig): AddOnCo
   };
 }
 
-// Build per-instance add-on config: merge global defaults with per-instance OS and processor
-function buildInstanceAddOn(defaultAddOns: InstanceAddOnConfig, instanceOs?: string): InstanceAddOnConfig {
+// Build per-instance add-on config: merge global defaults with per-instance OS, processor, and disk sizes
+function buildInstanceAddOn(defaultAddOns: InstanceAddOnConfig, source: InstanceSpec): InstanceAddOnConfig {
   return {
     ...defaultAddOns,
-    osType: (instanceOs as InstanceAddOnConfig["osType"]) || defaultAddOns.osType,
+    osType: source.os || defaultAddOns.osType,
+    systemDiskSizeGB: source.systemDiskSizeGB ?? defaultAddOns.systemDiskSizeGB,
+    dataDiskSizeGB: source.dataDiskSizeGB ?? defaultAddOns.dataDiskSizeGB,
+    dataDiskCount: source.dataDiskCount ?? defaultAddOns.dataDiskCount,
   };
 }
 
-export function calculateTCO(provider: CloudProvider, instances: InstanceSpec[], targetRegion: string = "Asia Pacific (Jakarta)", defaultAddOns: InstanceAddOnConfig): TCOResult {
+export function calculateTCO(provider: CloudProvider, instances: InstanceSpec[], targetRegion: string = "Asia Pacific (Jakarta)", defaultAddOns: InstanceAddOnConfig, tosConfig: ObjectStorageConfig = DEFAULT_TOS_CONFIG): TCOResult {
   const comparisons: TCOComparison[] = [];
   let totalSourceMonthly = 0;
   let totalByteplusComputeMonthly = 0;
@@ -162,7 +166,7 @@ export function calculateTCO(provider: CloudProvider, instances: InstanceSpec[],
   let totalByteplusYearly3 = 0;
 
   for (const source of instances) {
-    const instanceAddOn = buildInstanceAddOn(defaultAddOns, source.os);
+    const instanceAddOn = buildInstanceAddOn(defaultAddOns, source);
     const { match, quality } = findBestMatch(source, targetRegion, instanceAddOn.processorPreference);
     const addOnCosts = calculateAddOnCosts(match.vcpu, instanceAddOn);
     const computeMonthlySavings = source.pricePerMonth - match.pricePerMonth;
@@ -192,7 +196,14 @@ export function calculateTCO(provider: CloudProvider, instances: InstanceSpec[],
     totalByteplusYearly3 += match.priceYearly3;
   }
 
-  const totalByteplusMonthly = totalByteplusComputeMonthly + totalByteplusAddOnsMonthly;
+  // Calculate TOS (Object Storage) cost
+  let tosMonthlyCost = 0;
+  if (tosConfig.enabled) {
+    const tosCost = calculateTOSCost(tosConfig.storageClass, tosConfig.capacityGiB, tosConfig.outboundGB, tosConfig.requestsPer10K);
+    tosMonthlyCost = tosCost.totalMonthly;
+  }
+
+  const totalByteplusMonthly = totalByteplusComputeMonthly + totalByteplusAddOnsMonthly + tosMonthlyCost;
   const totalMonthlySavings = totalSourceMonthly - totalByteplusMonthly;
   const totalYearlySavings = totalMonthlySavings * 12;
   const totalSavingsPercent = totalSourceMonthly > 0
@@ -203,11 +214,203 @@ export function calculateTCO(provider: CloudProvider, instances: InstanceSpec[],
     provider,
     targetRegion,
     defaultAddOns,
+    tosConfig,
     comparisons,
     totalSourceMonthly,
     totalByteplusMonthly,
     totalByteplusComputeMonthly,
     totalByteplusAddOnsMonthly,
+    tosMonthlyCost,
+    totalMonthlySavings,
+    totalYearlySavings,
+    totalSavingsPercent,
+    totalByteplusYearly1,
+    totalByteplusYearly3,
+  };
+}
+
+// Candidate Byteplus instance for user selection
+export interface ByteplusCandidate {
+  instanceType: string;
+  vcpu: number;
+  memoryGB: number;
+  category: string;
+  processor: string;
+  pricePerMonth: number;
+  pricePerHour: number;
+  priceYearly1: number;
+  priceYearly3: number;
+  exactMatch: boolean;
+}
+
+// Find ALL Byteplus instances matching vCPU/RAM requirements (for user selection)
+export function findAllByteplusMatches(
+  targetVcpu: number,
+  targetMem: number,
+  targetRegion: string,
+  processorPreference: ProcessorPreference = "any"
+): ByteplusCandidate[] {
+  const candidates: ByteplusCandidate[] = [];
+  const processorFilter = processorPrefixMap[processorPreference];
+
+  for (const bp of byteplusCatalog) {
+    const pricing = getPricingForRegion(bp, targetRegion);
+    if (!pricing) continue;
+    if (processorFilter.length > 0 && !processorFilter.some(prefix => bp.instanceType.startsWith(prefix))) continue;
+
+    // Exact vCPU and RAM match
+    if (bp.vcpu === targetVcpu && bp.memoryGB === targetMem) {
+      candidates.push({
+        instanceType: bp.instanceType, vcpu: bp.vcpu, memoryGB: bp.memoryGB,
+        category: bp.category, processor: bp.processor,
+        pricePerMonth: pricing.monthly, pricePerHour: pricing.postpaid,
+        priceYearly1: pricing.yearly, priceYearly3: pricing.threeYear,
+        exactMatch: true,
+      });
+    }
+  }
+
+  // If no exact matches, find closest upsized matches
+  if (candidates.length === 0) {
+    let bestVcpuDiff = Infinity;
+    let bestMemDiff = Infinity;
+
+    for (const bp of byteplusCatalog) {
+      const pricing = getPricingForRegion(bp, targetRegion);
+      if (!pricing) continue;
+      if (processorFilter.length > 0 && !processorFilter.some(prefix => bp.instanceType.startsWith(prefix))) continue;
+
+      const vcpuDiff = bp.vcpu - targetVcpu;
+      const memDiff = bp.memoryGB - targetMem;
+      if (vcpuDiff < 0 || memDiff < 0) continue;
+
+      if (vcpuDiff < bestVcpuDiff || (vcpuDiff === bestVcpuDiff && memDiff < bestMemDiff)) {
+        bestVcpuDiff = vcpuDiff;
+        bestMemDiff = memDiff;
+      }
+    }
+
+    if (bestVcpuDiff !== Infinity) {
+      for (const bp of byteplusCatalog) {
+        const pricing = getPricingForRegion(bp, targetRegion);
+        if (!pricing) continue;
+        if (processorFilter.length > 0 && !processorFilter.some(prefix => bp.instanceType.startsWith(prefix))) continue;
+
+        if (bp.vcpu - targetVcpu === bestVcpuDiff && bp.memoryGB - targetMem === bestMemDiff) {
+          candidates.push({
+            instanceType: bp.instanceType, vcpu: bp.vcpu, memoryGB: bp.memoryGB,
+            category: bp.category, processor: bp.processor,
+            pricePerMonth: pricing.monthly, pricePerHour: pricing.postpaid,
+            priceYearly1: pricing.yearly, priceYearly3: pricing.threeYear,
+            exactMatch: false,
+          });
+        }
+      }
+    }
+  }
+
+  candidates.sort((a, b) => a.pricePerMonth - b.pricePerMonth);
+  return candidates;
+}
+
+// Generate BOM directly from Byteplus instance selections (no source cloud needed)
+export function generateByteplusBOM(
+  selections: BOMSelection[],
+  targetRegion: string,
+  defaultAddOns: InstanceAddOnConfig,
+  tosConfig: ObjectStorageConfig = DEFAULT_TOS_CONFIG
+): TCOResult {
+  const comparisons: TCOComparison[] = [];
+  let totalByteplusComputeMonthly = 0;
+  let totalByteplusAddOnsMonthly = 0;
+  let totalByteplusYearly1 = 0;
+  let totalByteplusYearly3 = 0;
+
+  for (const sel of selections) {
+    // Find the Byteplus instance in the catalog
+    const bpInst = byteplusCatalog.find((i) => i.instanceType === sel.instanceType);
+    if (!bpInst) continue;
+
+    const pricing = getPricingForRegion(bpInst, targetRegion);
+    if (!pricing) continue;
+
+    // Create a dummy source spec (price = Byteplus price, so savings = 0)
+    const source: InstanceSpec = {
+      provider: "aws",
+      instanceType: sel.instanceType,
+      vcpu: bpInst.vcpu,
+      memoryGB: bpInst.memoryGB,
+      pricePerHour: pricing.postpaid,
+      pricePerMonth: pricing.monthly,
+      category: bpInst.category,
+      os: (sel.osType as OSType) || "Linux",
+      systemDiskSizeGB: sel.systemDiskSizeGB,
+      dataDiskSizeGB: sel.dataDiskSizeGB,
+      dataDiskCount: sel.dataDiskCount,
+    };
+
+    // Create the Byteplus match directly (no matching algorithm needed)
+    const match: ByteplusMatch = {
+      instanceType: bpInst.instanceType,
+      vcpu: bpInst.vcpu,
+      memoryGB: bpInst.memoryGB,
+      category: bpInst.category,
+      processor: bpInst.processor,
+      pricePerHour: pricing.postpaid,
+      pricePerMonth: pricing.monthly,
+      priceYearly1: pricing.yearly,
+      priceYearly3: pricing.threeYear,
+      region: targetRegion,
+    };
+
+    for (let i = 0; i < sel.count; i++) {
+      const instanceAddOn = buildInstanceAddOn(defaultAddOns, source);
+      const addOnCosts = calculateAddOnCosts(match.vcpu, instanceAddOn);
+      const byteplusTotalMonthly = match.pricePerMonth + addOnCosts.totalAddOnsMonthly;
+
+      comparisons.push({
+        sourceInstance: source,
+        matchedByteplus: match,
+        instanceAddOn,
+        addOnCosts,
+        computeMonthlySavings: 0,
+        monthlySavings: 0,
+        yearlySavings: 0,
+        savingsPercent: 0,
+        matchQuality: "exact",
+      });
+
+      totalByteplusComputeMonthly += match.pricePerMonth;
+      totalByteplusAddOnsMonthly += addOnCosts.totalAddOnsMonthly;
+      totalByteplusYearly1 += match.priceYearly1;
+      totalByteplusYearly3 += match.priceYearly3;
+    }
+  }
+
+  // Calculate TOS cost
+  let tosMonthlyCost = 0;
+  if (tosConfig.enabled) {
+    const tosCost = calculateTOSCost(tosConfig.storageClass, tosConfig.capacityGiB, tosConfig.outboundGB, tosConfig.requestsPer10K);
+    tosMonthlyCost = tosCost.totalMonthly;
+  }
+
+  const totalByteplusMonthly = totalByteplusComputeMonthly + totalByteplusAddOnsMonthly + tosMonthlyCost;
+  const totalSourceMonthly = totalByteplusMonthly; // BOM mode: source = Byteplus (no savings)
+  const totalMonthlySavings = 0;
+  const totalYearlySavings = 0;
+  const totalSavingsPercent = 0;
+
+  return {
+    provider: "aws", // dummy provider
+    targetRegion,
+    defaultAddOns,
+    tosConfig,
+    comparisons,
+    totalSourceMonthly,
+    totalByteplusMonthly,
+    totalByteplusComputeMonthly,
+    totalByteplusAddOnsMonthly,
+    tosMonthlyCost,
     totalMonthlySavings,
     totalYearlySavings,
     totalSavingsPercent,

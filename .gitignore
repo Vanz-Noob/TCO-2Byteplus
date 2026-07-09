@@ -8,7 +8,11 @@ out/
 # Production build
 build/
 
+# TypeScript build info
+*.tsbuildinfo
+
 # Environment variables (contains API keys)
+.env
 .env.local
 .env*.local
 

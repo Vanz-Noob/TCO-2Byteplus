@@ -106,7 +106,7 @@ Harga **hardcoded** berdasarkan on-demand pricing dari masing-masing provider:
 
 ### 3. `byteplus-catalog.ts` + `byteplus-catalog.json` - Katalog Byteplus
 
-Data berasal dari **CSV pricing resmi Byteplus** (`Elastic Compute Service_Pricing-6_3_2026.csv`), diparse menggunakan Python script.
+Data berasal dari **CSV pricing resmi Byteplus** (`Elastic Compute Service_Pricing-7_9_2026.csv`), diparse menggunakan Python script (`generate_catalog.py`).
 
 - **172 instance unik** dari berbagai keluarga
 - **Multi-region pricing**: Jakarta, Johor, Hong Kong, Shanghai, Guangzhou, Beijing
@@ -264,7 +264,7 @@ npm run start  # Production server
 ## Limitasi & Catatan
 
 1. **Harga source cloud (AWS/GCP/Azure) bersifat hardcoded** - tidak real-time, hanya 1 region per provider
-2. **Harga Byteplus berasal dari CSV resmi** (6 Juni 2026) - bisa outdated
+2. **Harga Byteplus berasal dari CSV resmi** (9 Juli 2026) - bisa outdated
 3. **EIP pay-by-traffic** menggunakan estimasi bandwidth-based karena biaya aktual tergantung traffic real
 4. **OS license pricing** bervariasi per region - harga yang digunakan berdasarkan dokumentasi Byteplus
 5. **Snapshot pricing** hanya mendukung pay-as-you-go (sesuai docs Byteplus)

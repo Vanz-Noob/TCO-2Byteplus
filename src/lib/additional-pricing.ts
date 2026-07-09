@@ -1,5 +1,6 @@
 // Byteplus ECS additional pricing catalog (Disk, OS/Image, EIP, Snapshot)
-// Prices in USD, based on official Byteplus documentation
+// Prices in USD, based on official Byteplus pricing page
+// Source: https://www.byteplus.com/en/pricing?product=volume&tab=1 (updated 2026-07-09)
 
 // ==================== VOLUME (DISK) PRICING ====================
 export type VolumeType = "ESSD_PL0" | "ESSD_PL1" | "ESSD_PL2" | "ESSD_FlexPL" | "TSSD_TL0" | "PTSSD";
@@ -12,47 +13,47 @@ export interface VolumePricing {
   subscriptionPerGiBPerMonth: number; // USD/GiB/month
 }
 
-// Jakarta region pricing (representative APAC pricing)
+// Region: Asia Pacific (Jakarta) — representative APAC pricing
 export const volumePricing: VolumePricing[] = [
   {
     type: "ESSD_PL0",
     label: "ESSD PL0",
-    description: "Entry-level SSD, basic workloads",
-    paygPerGiBPerHour: 0.0000556,
-    subscriptionPerGiBPerMonth: 0.04,
+    description: "Entry-level SSD, basic workloads (20GB-32TB)",
+    paygPerGiBPerHour: 0.000182,
+    subscriptionPerGiBPerMonth: 0.0762,
   },
   {
     type: "ESSD_PL1",
     label: "ESSD PL1",
-    description: "Standard SSD, general workloads",
+    description: "Standard SSD, general workloads (not listed on current pricing page)",
     paygPerGiBPerHour: 0.0000833,
     subscriptionPerGiBPerMonth: 0.06,
   },
   {
     type: "ESSD_PL2",
     label: "ESSD PL2",
-    description: "High-performance SSD, databases",
+    description: "High-performance SSD, databases (not listed on current pricing page)",
     paygPerGiBPerHour: 0.0001667,
     subscriptionPerGiBPerMonth: 0.12,
   },
   {
     type: "ESSD_FlexPL",
     label: "ESSD FlexPL",
-    description: "Flexible performance SSD",
-    paygPerGiBPerHour: 0.0000556,
-    subscriptionPerGiBPerMonth: 0.04,
+    description: "Flexible performance SSD, 100K IOPS/1000MBps (20GB-32TB)",
+    paygPerGiBPerHour: 0.000362,
+    subscriptionPerGiBPerMonth: 0.1519,
   },
   {
     type: "TSSD_TL0",
     label: "Throughput SSD (TSSD_TL0)",
-    description: "High-throughput, big data workloads",
+    description: "High-throughput, big data workloads (40GB-32TB)",
     paygPerGiBPerHour: 0.0003143,
     subscriptionPerGiBPerMonth: 0.15,
   },
   {
     type: "PTSSD",
     label: "Ultra SSD (PTSSD)",
-    description: "Ultra-high performance, latency-sensitive",
+    description: "Ultra-high performance, latency-sensitive (not listed on current pricing page)",
     paygPerGiBPerHour: 0.0004167,
     subscriptionPerGiBPerMonth: 0.30,
   },
@@ -126,8 +127,9 @@ export const eipPricing: EIPPricing[] = [
 ];
 
 // ==================== SNAPSHOT PRICING ====================
-export const snapshotPricingPerGiBPerHour = 0.000023611; // USD/GiB/hour (Jakarta)
-export const snapshotPricingPerGiBPerMonth = snapshotPricingPerGiBPerHour * 24 * 30;
+// Source: https://www.byteplus.com/en/pricing?product=volume&tab=1
+export const snapshotPricingPerGiBPerHour = 0.000023611; // USD/GiB/hour
+export const snapshotPricingPerGiBPerMonth = snapshotPricingPerGiBPerHour * 24 * 30; // ~$0.017/GiB/month
 
 // ==================== HELPER FUNCTIONS ====================
 
@@ -200,4 +202,104 @@ export function calculateSnapshotCost(
 ): { hourly: number; monthly: number } {
   const hourly = snapshotPricingPerGiBPerHour * capacityGiB;
   return { hourly, monthly: hourly * 24 * 30 };
+}
+
+// ==================== TOS (OBJECT STORAGE) PRICING ====================
+// Source: https://www.byteplus.com/en/pricing?product=TOS&tab=1
+export type TOSStorageClass = "standard" | "standard_ma" | "ia" | "ia_ma" | "archive_ir" | "archive_ir_ma" | "archive";
+
+export interface TOSPricing {
+  storageClass: TOSStorageClass;
+  label: string;
+  description: string;
+  pricePerGiBPerMonth: number;     // USD/GiB/month
+  requestPricePer10K: number;      // USD per 10,000 requests
+  retrievalPricePerGiB: number;    // USD/GiB for data retrieval
+}
+
+export const tosPricing: TOSPricing[] = [
+  {
+    storageClass: "standard",
+    label: "Standard",
+    description: "For frequently accessed data (hot data)",
+    pricePerGiBPerMonth: 0.017,
+    requestPricePer10K: 0.005,
+    retrievalPricePerGiB: 0,
+  },
+  {
+    storageClass: "standard_ma",
+    label: "Standard (Multi-AZ)",
+    description: "Multi-AZ for high availability",
+    pricePerGiBPerMonth: 0.025,
+    requestPricePer10K: 0.005,
+    retrievalPricePerGiB: 0,
+  },
+  {
+    storageClass: "ia",
+    label: "Infrequent Access",
+    description: "For infrequently accessed data (warm data)",
+    pricePerGiBPerMonth: 0.015,
+    requestPricePer10K: 0.01,
+    retrievalPricePerGiB: 0.01,
+  },
+  {
+    storageClass: "ia_ma",
+    label: "Infrequent Access (Multi-AZ)",
+    description: "Multi-AZ for infrequently accessed data",
+    pricePerGiBPerMonth: 0.017,
+    requestPricePer10K: 0.01,
+    retrievalPricePerGiB: 0.01,
+  },
+  {
+    storageClass: "archive_ir",
+    label: "Archive Instant Retrieval",
+    description: "Archive with instant retrieval (cold data)",
+    pricePerGiBPerMonth: 0.005,
+    requestPricePer10K: 0.02,
+    retrievalPricePerGiB: 0.03,
+  },
+  {
+    storageClass: "archive_ir_ma",
+    label: "Archive IR (Multi-AZ)",
+    description: "Multi-AZ archive with instant retrieval",
+    pricePerGiBPerMonth: 0.006,
+    requestPricePer10K: 0.02,
+    retrievalPricePerGiB: 0.03,
+  },
+  {
+    storageClass: "archive",
+    label: "Archive",
+    description: "Long-term archive (coldest data)",
+    pricePerGiBPerMonth: 0.0045,
+    requestPricePer10K: 0.036,
+    retrievalPricePerGiB: 0.01,
+  },
+];
+
+// Data transfer rates
+export const tosOutboundTransferRate = 0.08; // USD per GB (to internet)
+// Inbound is free, Outbound to Byteplus CDN is free
+
+export interface TOSCost {
+  storageMonthly: number;
+  transferMonthly: number;
+  requestMonthly: number;
+  totalMonthly: number;
+}
+
+export function calculateTOSCost(
+  storageClass: TOSStorageClass,
+  capacityGiB: number,
+  outboundGB: number,
+  requestsPer10K: number
+): TOSCost {
+  const pricing = tosPricing.find((t) => t.storageClass === storageClass);
+  if (!pricing) return { storageMonthly: 0, transferMonthly: 0, requestMonthly: 0, totalMonthly: 0 };
+
+  const storageMonthly = pricing.pricePerGiBPerMonth * capacityGiB;
+  const transferMonthly = tosOutboundTransferRate * outboundGB;
+  const requestMonthly = pricing.requestPricePer10K * requestsPer10K;
+  const totalMonthly = storageMonthly + transferMonthly + requestMonthly;
+
+  return { storageMonthly, transferMonthly, requestMonthly, totalMonthly };
 }
