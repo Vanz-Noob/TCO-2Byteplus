@@ -1,0 +1,8 @@
+
+> tco-2byteplus@1.0.0 start
+> next start -p 3000
+
+▲ Next.js 16.2.7
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.132:3000
+✓ Ready in 129ms

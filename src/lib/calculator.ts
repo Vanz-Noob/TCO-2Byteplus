@@ -1,6 +1,6 @@
-import { InstanceSpec, ByteplusMatch, TCOComparison, TCOResult, CloudProvider, InstanceAddOnConfig, AddOnCosts, ProcessorPreference, ObjectStorageConfig, DEFAULT_TOS_CONFIG, BOMSelection, OSType } from "./types";
+import { InstanceSpec, ByteplusMatch, TCOComparison, TCOResult, CloudProvider, InstanceAddOnConfig, AddOnCosts, ProcessorPreference, ObjectStorageConfig, DEFAULT_TOS_CONFIG, BOMSelection, OSType, VCIWorkload, VKEInfraConfig, VCIWorkloadResult, VCIResult, RDSInstanceConfig, RDSResult, RDSInstanceResult } from "./types";
 import { byteplusCatalog, getPricingForRegion } from "./byteplus-catalog";
-import { calculateVolumeCost, calculateOSCost, calculateEIPCost, calculateSnapshotCost, calculateTOSCost } from "./additional-pricing";
+import { calculateVolumeCost, calculateOSCost, calculateEIPCost, calculateSnapshotCost, calculateTOSCost, calculateVCICost, natGatewayPricing, clbPricing, containerRegistryPricing, vkeClusterPricing, tlsPricing, fileNasPricing, vmpPricing, calculateEIPCost as calcEIP, calculateRDSCost, rdsMySQLSpecs, rdsPostgreSQLSpecs, rdsSQLServerSpecs, rdsRedisSpecs, eipIpConfigFeePerHour } from "./additional-pricing";
 import { getCatalog } from "./catalog";
 
 // Category mapping: source category -> preferred Byteplus category prefixes
@@ -334,14 +334,19 @@ export function generateByteplusBOM(
     const pricing = getPricingForRegion(bpInst, targetRegion);
     if (!pricing) continue;
 
+    // Determine billing type: PAYG (postpaid x 744 hrs) or Subscription (monthly)
+    const isSubs = sel.billingType === "subscription";
+    const hourlyRate = isSubs ? pricing.monthly / 744 : pricing.postpaid;
+    const monthlyRate = isSubs ? pricing.monthly : pricing.postpaid * 744;
+
     // Create a dummy source spec (price = Byteplus price, so savings = 0)
     const source: InstanceSpec = {
       provider: "aws",
       instanceType: sel.instanceType,
       vcpu: bpInst.vcpu,
       memoryGB: bpInst.memoryGB,
-      pricePerHour: pricing.postpaid,
-      pricePerMonth: pricing.monthly,
+      pricePerHour: hourlyRate,
+      pricePerMonth: monthlyRate,
       category: bpInst.category,
       os: (sel.osType as OSType) || "Linux",
       systemDiskSizeGB: sel.systemDiskSizeGB,
@@ -356,8 +361,8 @@ export function generateByteplusBOM(
       memoryGB: bpInst.memoryGB,
       category: bpInst.category,
       processor: bpInst.processor,
-      pricePerHour: pricing.postpaid,
-      pricePerMonth: pricing.monthly,
+      pricePerHour: hourlyRate,
+      pricePerMonth: monthlyRate,
       priceYearly1: pricing.yearly,
       priceYearly3: pricing.threeYear,
       region: targetRegion,
@@ -416,5 +421,214 @@ export function generateByteplusBOM(
     totalSavingsPercent,
     totalByteplusYearly1,
     totalByteplusYearly3,
+  };
+}
+
+// ==================== VKE CALCULATION ====================
+// Calculate VKE costs - supports both VCI (serverless) and ECS node modes
+// Source: https://docs.byteplus.com/en/docs/vke/Billing
+
+export function calculateVCI(
+  workloads: VCIWorkload[],
+  targetRegion: string,
+  infraConfig: VKEInfraConfig
+): VCIResult {
+  const hoursPerMonth = 24 * 30; // 720 hours
+
+  // === Compute: VCI (serverless) or ECS (worker nodes) ===
+  const workloadResults: VCIWorkloadResult[] = [];
+  let ecsNodeResults: ByteplusMatch[] | undefined;
+  let ecsNodeMonthly: number | undefined;
+  let totalComputeMonthly = 0;
+
+  if (infraConfig.vkeComputeMode === "ecs") {
+    // ECS node mode: use BOMSelections to find Byteplus instances as worker nodes
+    const nodeResults: ByteplusMatch[] = [];
+    for (const sel of infraConfig.vkeNodeSelections) {
+      const spec = byteplusCatalog.find((s) => s.instanceType === sel.instanceType);
+      if (spec) {
+        const price = getPricingForRegion(spec, targetRegion);
+        if (price) {
+          const match: ByteplusMatch = {
+            instanceType: spec.instanceType,
+            vcpu: spec.vcpu,
+            memoryGB: spec.memoryGB,
+            category: spec.category,
+            processor: spec.processor,
+            pricePerHour: price.postpaid,
+            pricePerMonth: price.monthly * sel.count,
+            priceYearly1: price.yearly * sel.count,
+            priceYearly3: price.threeYear * sel.count,
+            region: targetRegion,
+          };
+          nodeResults.push(match);
+          totalComputeMonthly += match.pricePerMonth;
+        }
+      }
+    }
+    ecsNodeResults = nodeResults;
+    ecsNodeMonthly = totalComputeMonthly;
+  } else {
+    // VCI mode: per-second billing
+    for (const wl of workloads) {
+      const cost = calculateVCICost(
+        wl.family, wl.vcpu, wl.memoryGB, wl.replicas,
+        wl.runningHoursPerDay, wl.daysPerMonth
+      );
+      const effectiveHoursPerMonth = wl.runningHoursPerDay * wl.daysPerMonth;
+      workloadResults.push({
+        workload: wl,
+        vcpuCostMonthly: cost.vcpuCostMonthly * wl.replicas,
+        memoryCostMonthly: cost.memoryCostMonthly * wl.replicas,
+        totalMonthlyPerInstance: cost.totalMonthlyPerInstance,
+        totalMonthly: cost.totalMonthly,
+        hourlyPerInstance: cost.hourlyPerInstance,
+        effectiveHoursPerMonth,
+      });
+      totalComputeMonthly += cost.totalMonthly;
+    }
+  }
+
+  // === VKE Cluster Management ($0.09/hr per cluster) ===
+  // Source: https://docs.byteplus.com/en/docs/vke/Billing
+  const vkeClusterMonthly = vkeClusterPricing.perHour * hoursPerMonth * (infraConfig.vkeClusterCount || 1);
+
+  // === NAT Gateway (Pay-by-CU) ===
+  let natGatewayMonthly = 0;
+  if (infraConfig.natGatewayEnabled) {
+    const instanceFee = natGatewayPricing.instancePerHour * hoursPerMonth;
+    const cuFromNewConn = infraConfig.natGatewayNewConnPerSec / natGatewayPricing.newConnectionsPerCU;
+    const cuFromConcurrent = infraConfig.natGatewayConcurrentConn / natGatewayPricing.concurrentConnectionsPerCU;
+    const cuFromData = infraConfig.natGatewayDataGB / natGatewayPricing.dataPerCU;
+    const hourlyCU = Math.max(cuFromNewConn, cuFromConcurrent, cuFromData);
+    const cuFee = natGatewayPricing.cuUnitPrice * hourlyCU * hoursPerMonth;
+    natGatewayMonthly = instanceFee + cuFee;
+  }
+
+  // === CLB ===
+  let clbMonthly = 0;
+  if (infraConfig.clbEnabled) {
+    const specPerHour = infraConfig.clbSpec === "small" ? clbPricing.specSmallPerHour
+      : infraConfig.clbSpec === "medium" ? clbPricing.specMediumPerHour
+      : clbPricing.specLargePerHour;
+    clbMonthly = (clbPricing.instancePerHour + specPerHour) * hoursPerMonth;
+  }
+
+  // === EIP ===
+  let eipMonthly = 0;
+  if (infraConfig.eipEnabled) {
+    if (infraConfig.eipBillingMode === "traffic") {
+      // Pay-by-data-transfer (PAYG): IP config fee + egress data transfer fee
+      const ipConfigMonthly = eipIpConfigFeePerHour * hoursPerMonth; // IP config fee
+      const egressMonthly = 0.081 * infraConfig.eipEgressGB;         // Data transfer fee
+      eipMonthly = ipConfigMonthly + egressMonthly;
+    } else {
+      // Pay-by-bandwidth (Subscription): per Mbps/month
+      eipMonthly = calcEIP("bandwidth", infraConfig.eipBandwidthMbps, "subscription").monthly;
+    }
+  }
+
+  // === Container Registry ===
+  let containerRegistryMonthly = 0;
+  if (infraConfig.crEnabled) {
+    containerRegistryMonthly = containerRegistryPricing.instancePerHour * hoursPerMonth
+      + containerRegistryPricing.publicNetworkOutflowPerGB * infraConfig.crPublicTrafficGB
+      + containerRegistryPricing.storagePerGiBPerMonth * infraConfig.crStorageGiB;
+  }
+
+  // === EBS ===
+  let ebsMonthly = 0;
+  if (infraConfig.ebsEnabled && infraConfig.ebsSizeGB > 0) {
+    ebsMonthly = calculateVolumeCost(infraConfig.ebsType, infraConfig.ebsSizeGB, "subscription").monthly;
+  }
+
+  // === TLS (Torch Log Service) ===
+  let tlsMonthly = 0;
+  if (infraConfig.tlsEnabled) {
+    tlsMonthly = tlsPricing.writePerGB * infraConfig.tlsWriteGB
+      + tlsPricing.storagePerGiBPerMonth * infraConfig.tlsStorageGiB;
+  }
+
+  // === FileNAS ===
+  let nasMonthly = 0;
+  if (infraConfig.nasEnabled) {
+    nasMonthly = fileNasPricing.perGiBPerMonth * infraConfig.nasSizeGiB;
+  }
+
+  // === VMP (Prometheus Monitoring) ===
+  let vmpMonthly = 0;
+  if (infraConfig.vmpEnabled) {
+    vmpMonthly = vmpPricing.samplesPerMillion * infraConfig.vmpSamplesMillion;
+  }
+
+  // === VPC - FREE ===
+  const vpcMonthly = 0;
+
+  const totalInfraMonthly = vkeClusterMonthly + natGatewayMonthly + clbMonthly + eipMonthly
+    + containerRegistryMonthly + ebsMonthly + tlsMonthly + nasMonthly + vmpMonthly + vpcMonthly;
+  const totalMonthly = totalComputeMonthly + totalInfraMonthly;
+
+  return {
+    workloads: workloadResults,
+    ecsNodeResults,
+    ecsNodeMonthly,
+    targetRegion,
+    infraConfig,
+    totalComputeMonthly,
+    totalInfraMonthly,
+    vkeClusterMonthly,
+    natGatewayMonthly,
+    clbMonthly,
+    eipMonthly,
+    containerRegistryMonthly,
+    ebsMonthly,
+    tlsMonthly,
+    nasMonthly,
+    vmpMonthly,
+    vpcMonthly,
+    totalMonthly,
+  };
+}
+
+// ==================== RDS (DATABASE) CALCULATION ====================
+export function calculateRDS(
+  instances: RDSInstanceConfig[],
+  _targetRegion: string
+): RDSResult {
+  const results: RDSInstanceResult[] = [];
+
+  for (const inst of instances) {
+    const calc = calculateRDSCost({
+      engine: inst.engine,
+      billingMode: inst.billingMode,
+      spec: inst.spec,
+      edition: inst.edition,
+      nodeCount: inst.nodeCount,
+      storageGB: inst.storageGB,
+      redisMemoryGiB: inst.redisMemoryGiB,
+      redisShards: inst.redisShards,
+      redisShardingEnabled: inst.redisShardingEnabled,
+    });
+
+    results.push({
+      config: inst,
+      vcpu: calc.vcpu,
+      memoryGB: calc.memoryGB,
+      nodeMonthly: calc.nodeMonthly,
+      storageMonthly: calc.storageMonthly,
+      totalMonthly: calc.totalMonthly,
+      totalYearly: calc.totalYearly,
+      label: calc.label,
+      docUrl: calc.docUrl,
+    });
+  }
+
+  const totalMonthly = results.reduce((sum, r) => sum + r.totalMonthly, 0);
+  const totalYearly = totalMonthly * 12;
+
+  return {
+    instances: results,
+    totalMonthly,
+    totalYearly,
   };
 }

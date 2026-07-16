@@ -2,11 +2,11 @@
 
 import { useState, useRef } from "react";
 import { parseConfigText, getProviderLabel } from "@/lib/parser";
-import { calculateTCO, generateByteplusBOM, findAllByteplusMatches, ByteplusCandidate } from "@/lib/calculator";
-import { TCOResult as TCOResultType, CloudProvider, InstanceSpec, InstanceAddOnConfig, DEFAULT_ADDONS, VolumeType, OSType, EIPBillingMode, FollowUpQuestion, ProcessorPreference, ObjectStorageConfig, DEFAULT_TOS_CONFIG, TOSStorageClass, BOMSelection } from "@/lib/types";
+import { calculateTCO, generateByteplusBOM, findAllByteplusMatches, calculateVCI, calculateRDS, ByteplusCandidate } from "@/lib/calculator";
+import { TCOResult as TCOResultType, CloudProvider, InstanceSpec, InstanceAddOnConfig, DEFAULT_ADDONS, VolumeType, OSType, EIPBillingMode, FollowUpQuestion, ProcessorPreference, ObjectStorageConfig, DEFAULT_TOS_CONFIG, TOSStorageClass, BOMSelection, VCIWorkload, VKEInfraConfig, DEFAULT_VKE_INFRA, VCIResult, RDSInstanceConfig, RDSResult, DEFAULT_RDS_INSTANCE } from "@/lib/types";
 import { getAvailableRegions, byteplusCatalog, getPricingForRegion } from "@/lib/byteplus-catalog";
 import { getCatalog } from "@/lib/catalog";
-import { volumePricing, osPricing, eipPricing, tosPricing } from "@/lib/additional-pricing";
+import { volumePricing, osPricing, eipPricing, tosPricing, vciPricing, natGatewayPricing, clbPricing, containerRegistryPricing, vpcPricing, vkeClusterPricing, tlsPricing, fileNasPricing, vmpPricing, VCIInstanceFamily, rdsMySQLSpecs, rdsPostgreSQLSpecs, rdsSQLServerSpecs, rdsRedisSpecs } from "@/lib/additional-pricing";
 import TCOResultView from "./TCOResultView";
 
 type InputMode = "manual" | "ai" | "bom";
@@ -74,6 +74,15 @@ export default function Home() {
   const [bomPendingMatches, setBomPendingMatches] = useState<PendingBOMMatch[]>([]);
   const [bomCpuFilter, setBomCpuFilter] = useState("");
   const [bomRamFilter, setBomRamFilter] = useState("");
+  const [vciResult, setVciResult] = useState<VCIResult | null>(null);
+  const [rdsInstances, setRdsInstances] = useState<RDSInstanceConfig[]>([{ ...DEFAULT_RDS_INSTANCE, id: "rds-1" }]);
+  const [rdsResult, setRdsResult] = useState<RDSResult | null>(null);
+  const [bomSubMode, setBomSubMode] = useState<"ecs" | "vke" | "rds">("ecs");
+  const [vciWorkloads, setVciWorkloads] = useState<VCIWorkload[]>([
+    { id: "wl1", name: "web-frontend", family: "vci.u1", vcpu: 2, memoryGB: 4, replicas: 3, runningHoursPerDay: 24, daysPerMonth: 30 },
+  ]);
+  const [vkeInfra, setVkeInfra] = useState<VKEInfraConfig>({ ...DEFAULT_VKE_INFRA });
+  const [kurs] = useState<number>(17000); // IDR per USD
 
   const resolveAndCalculate = (provider: CloudProvider, instances: { instanceType: string; count: number; category: string; os?: string; systemDiskSizeGB?: number; dataDiskSizeGB?: number; dataDiskCount?: number }[], useAddOns?: InstanceAddOnConfig) => {
     const catalog = getCatalog(provider);
@@ -195,20 +204,102 @@ export default function Home() {
     setFollowUpQuestions([]);
     setPendingLLMResult(null);
     if (inputMode === "manual") handleManualCalculate();
-    else if (inputMode === "bom") handleBOMGenerate();
+    else if (inputMode === "bom") {
+      // Always use handleBOMGenerate for all sub-modes (ecs, vke, rds)
+      // It handles ECS, VKE, and RDS calculations together
+      handleBOMGenerate();
+    }
     else handleAICalculate();
+  };
+
+  const handleVKECalculate = () => {
+    // This is now called internally by handleBOMGenerate
+    // Kept for backward compatibility
+    handleBOMGenerate();
+  };
+
+  const addVCIWorkload = () => {
+    const newId = `wl${Date.now()}`;
+    setVciWorkloads([...vciWorkloads, { id: newId, name: `workload-${vciWorkloads.length + 1}`, family: "vci.u1", vcpu: 2, memoryGB: 4, replicas: 1, runningHoursPerDay: 24, daysPerMonth: 30 }]);
+  };
+
+  const updateVCIWorkload = (id: string, field: keyof VCIWorkload, value: string | number | VCIInstanceFamily) => {
+    setVciWorkloads(vciWorkloads.map((w) => w.id === id ? { ...w, [field]: value } : w));
+  };
+
+  const removeVCIWorkload = (id: string) => {
+    setVciWorkloads(vciWorkloads.filter((w) => w.id !== id));
   };
 
   const handleBOMGenerate = () => {
     setError(null);
-    if (bomSelections.length === 0) { setError("Pilih minimal 1 instance untuk generate BOM."); return; }
+    // Validate based on what's selected
+    const hasECS = bomSelections.length > 0;
+    const hasVKE = (bomSubMode === "vke") && (
+      vkeInfra.vkeComputeMode === "vci"
+        ? vciWorkloads.length > 0
+        : vkeInfra.vkeNodeSelections.length > 0
+    );
+    const hasRDS = rdsInstances.length > 0;
+
+    if (!hasECS && !hasVKE && !hasRDS) {
+      setError("Pilih minimal 1 instance ECS, VKE workload, atau RDS database untuk generate BOM.");
+      return;
+    }
+
+    // Validate VKE workloads if in VKE mode
+    if (bomSubMode === "vke" && vkeInfra.vkeComputeMode === "vci") {
+      const valid = vciWorkloads.every((w) => w.vcpu > 0 && w.memoryGB > 0 && w.replicas > 0);
+      if (!valid) { setError("Semua VCI workload harus memiliki vCPU > 0, Memory > 0, dan Replicas > 0."); return; }
+    }
+
     setIsCalculating(true);
     try {
-      const tcoResult = generateByteplusBOM(bomSelections, targetRegion, addOns, tosConfig);
-      setResult(tcoResult);
+      // 1. Calculate ECS (if selections exist)
+      if (hasECS) {
+        const tcoResult = generateByteplusBOM(bomSelections, targetRegion, addOns, tosConfig);
+        setResult(tcoResult);
+      } else {
+        // Create a minimal result object so ByteplusBOM always renders
+        // This allows VKE and RDS tables to show even without ECS selections
+        setResult({
+          provider: "aws" as CloudProvider,
+          targetRegion,
+          defaultAddOns: addOns,
+          tosConfig,
+          comparisons: [],
+          totalSourceMonthly: 0,
+          totalByteplusMonthly: 0,
+          totalByteplusComputeMonthly: 0,
+          totalByteplusAddOnsMonthly: 0,
+          tosMonthlyCost: 0,
+          totalMonthlySavings: 0,
+          totalYearlySavings: 0,
+          totalSavingsPercent: 0,
+          totalByteplusYearly1: 0,
+          totalByteplusYearly3: 0,
+        });
+      }
+
+      // 2. Calculate VKE (if workloads or ECS nodes exist)
+      if (hasVKE || vciWorkloads.length > 0) {
+        const vciRes = calculateVCI(vciWorkloads, targetRegion, vkeInfra);
+        setVciResult(vciRes);
+      } else {
+        setVciResult(null);
+      }
+
+      // 3. Calculate RDS (if instances exist)
+      if (hasRDS) {
+        const rdsRes = calculateRDS(rdsInstances, targetRegion);
+        setRdsResult(rdsRes);
+      } else {
+        setRdsResult(null);
+      }
+
       setAiExplanation(null);
     } catch (e) {
-      setError("Terjadi kesalahan saat menghitung BOM.");
+      setError("Terjadi kesalahan saat menghitung BOM: " + (e instanceof Error ? e.message : "unknown error"));
     }
     setIsCalculating(false);
   };
@@ -327,7 +418,7 @@ export default function Home() {
               <p className="text-xs text-[var(--text-secondary)]">Total Cost of Ownership Calculator</p>
             </div>
           </div>
-          <span className="px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">ECS / Compute</span>
+          <span className="px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">ECS / VKE / Compute</span>
         </div>
       </header>
 
@@ -340,13 +431,13 @@ export default function Home() {
         {/* Input Mode Toggle */}
         <div className="flex justify-center mb-6">
           <div className="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-1">
-            <button onClick={() => { setInputMode("ai"); setResult(null); setError(null); setAiExplanation(null); setFollowUpQuestions([]); }} className={`px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${inputMode === "ai" ? "bg-indigo-600 text-white" : "text-[var(--text-secondary)] hover:text-white"}`}>
+            <button onClick={() => { setInputMode("ai"); setResult(null); setError(null); setAiExplanation(null); setFollowUpQuestions([]); setVciResult(null); }} className={`px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${inputMode === "ai" ? "bg-indigo-600 text-white" : "text-[var(--text-secondary)] hover:text-white"}`}>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg> AI Assist
             </button>
-            <button onClick={() => { setInputMode("manual"); setResult(null); setError(null); setAiExplanation(null); setFollowUpQuestions([]); }} className={`px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${inputMode === "manual" ? "bg-indigo-600 text-white" : "text-[var(--text-secondary)] hover:text-white"}`}>
+            <button onClick={() => { setInputMode("manual"); setResult(null); setError(null); setAiExplanation(null); setFollowUpQuestions([]); setVciResult(null); }} className={`px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${inputMode === "manual" ? "bg-indigo-600 text-white" : "text-[var(--text-secondary)] hover:text-white"}`}>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg> Manual
             </button>
-            <button onClick={() => { setInputMode("bom"); setResult(null); setError(null); setAiExplanation(null); setFollowUpQuestions([]); setBomSelections([]); setBomPendingMatches([]); }} className={`px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${inputMode === "bom" ? "bg-green-600 text-white" : "text-[var(--text-secondary)] hover:text-white"}`}>
+            <button onClick={() => { setInputMode("bom"); setResult(null); setError(null); setAiExplanation(null); setFollowUpQuestions([]); setBomSelections([]); setBomPendingMatches([]); setVciResult(null); }} className={`px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${inputMode === "bom" ? "bg-green-600 text-white" : "text-[var(--text-secondary)] hover:text-white"}`}>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg> BOM
             </button>
           </div>
@@ -392,6 +483,21 @@ export default function Home() {
         {/* BOM Mode */}
         {inputMode === "bom" && (
           <div className="space-y-4 mb-8">
+            {/* BOM Sub-mode Selector: ECS vs VKE */}
+            <div className="flex gap-2">
+              <button onClick={() => { setBomSubMode("ecs"); setError(null); }} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${bomSubMode === "ecs" ? "bg-indigo-600 text-white" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:text-white"}`}>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg> ECS (VM)
+              </button>
+              <button onClick={() => { setBomSubMode("vke"); setError(null); }} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${bomSubMode === "vke" ? "bg-purple-600 text-white" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:text-white"}`}>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.47.477l-3.343 1.5a2 2 0 00-.957.894L4.5 20.5h6.5m8-5l-1.5-2.5a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.47.477L8.5 14.5m11 1l-3.5 5m-7-5l-3.5 5" /></svg> VKE (Container)
+              </button>
+              <button onClick={() => { setBomSubMode("rds"); setError(null); }} className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${bomSubMode === "rds" ? "bg-amber-600/20 text-amber-400 border-amber-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)] hover:text-white"}`}>
+                Database (RDS)
+              </button>
+            </div>
+
+            {/* === BOM: ECS Sub-mode === */}
+            {bomSubMode === "ecs" && (
             <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] p-6">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-6 h-6 rounded-full bg-green-600 flex items-center justify-center"><svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg></div>
@@ -526,7 +632,7 @@ export default function Home() {
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-[10px] text-green-400">${pricing?.monthly.toFixed(2)}/mo</span>
-                          <button onClick={() => { setBomSelections([...bomSelections, { instanceType: inst.instanceType, count: 1, systemDiskSizeGB: 40 }]); }} className="px-2 py-1 rounded text-[10px] font-medium transition-colors bg-green-600/20 text-green-400 border border-green-500/30 hover:bg-green-600/30">
+                          <button onClick={() => { setBomSelections([...bomSelections, { instanceType: inst.instanceType, count: 1, billingType: "payg" }]); }} className="px-2 py-1 rounded text-[10px] font-medium transition-colors bg-green-600/20 text-green-400 border border-green-500/30 hover:bg-green-600/30">
                             + Add
                           </button>
                         </div>
@@ -542,6 +648,9 @@ export default function Home() {
                   {bomSelections.map((sel, idx) => {
                     const inst = byteplusCatalog.find((i) => i.instanceType === sel.instanceType);
                     const pricing = inst ? getPricingForRegion(inst, targetRegion) : null;
+                    const isSubs = sel.billingType === "subscription";
+                    const monthlyPrice = isSubs ? (pricing?.monthly || 0) : (pricing?.postpaid || 0) * 744;
+                    const hourlyPrice = isSubs ? (pricing?.monthly || 0) / 744 : (pricing?.postpaid || 0);
                     return (
                       <div key={idx} className="flex items-center gap-3 bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
                         <button onClick={() => { setBomSelections(bomSelections.filter((_, i) => i !== idx)); }} className="text-red-400 hover:text-red-300 transition-colors shrink-0" title="Remove">
@@ -549,12 +658,18 @@ export default function Home() {
                         </button>
                         <span className="text-xs font-mono text-white flex-1">{sel.instanceType}</span>
                         <span className="text-[10px] text-[var(--text-secondary)]">{inst?.vcpu}C/{inst?.memoryGB}GB</span>
+                        {/* Billing Type Toggle */}
+                        <div className="flex items-center gap-1">
+                          <button onClick={() => { const next = [...bomSelections]; next[idx] = { ...sel, billingType: "payg" }; setBomSelections(next); }} className={`px-2 py-1 rounded text-[10px] font-medium border transition-colors ${!isSubs ? "bg-orange-600/20 text-orange-400 border-orange-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>PAYG</button>
+                          <button onClick={() => { const next = [...bomSelections]; next[idx] = { ...sel, billingType: "subscription" }; setBomSelections(next); }} className={`px-2 py-1 rounded text-[10px] font-medium border transition-colors ${isSubs ? "bg-blue-600/20 text-blue-400 border-blue-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>SUBS</button>
+                        </div>
                         <div className="flex items-center gap-1">
                           <input type="number" min={1} max={100} value={sel.count} onChange={(e) => { const next = [...bomSelections]; next[idx] = { ...sel, count: parseInt(e.target.value) || 1 }; setBomSelections(next); }} className="w-14 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
                           <span className="text-[10px] text-[var(--text-secondary)]">qty</span>
                         </div>
+                        {/* Optional: System Disk (disabled by default) */}
                         <div className="flex items-center gap-1">
-                          <input type="number" min={20} max={2048} value={sel.systemDiskSizeGB || 40} onChange={(e) => { const next = [...bomSelections]; next[idx] = { ...sel, systemDiskSizeGB: parseInt(e.target.value) || 40 }; setBomSelections(next); }} className="w-16 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                          <input type="number" min={0} max={2048} value={sel.systemDiskSizeGB || 0} onChange={(e) => { const next = [...bomSelections]; next[idx] = { ...sel, systemDiskSizeGB: parseInt(e.target.value) || 0 }; setBomSelections(next); }} className="w-16 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
                           <span className="text-[10px] text-[var(--text-secondary)]">GB SSD</span>
                         </div>
                         <select value={sel.osType || "Linux"} onChange={(e) => { const next = [...bomSelections]; next[idx] = { ...sel, osType: e.target.value as any }; setBomSelections(next); }} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
@@ -563,7 +678,8 @@ export default function Home() {
                           <option value="RHEL">RHEL</option>
                           <option value="SUSE">SUSE</option>
                         </select>
-                        <span className="text-xs text-green-400 font-medium">${((pricing?.monthly || 0) * sel.count).toFixed(2)}/mo</span>
+                        <span className="text-xs text-green-400 font-medium">${(monthlyPrice * sel.count).toFixed(2)}/mo</span>
+                        <span className="text-[10px] text-[var(--text-secondary)]">${hourlyPrice.toFixed(4)}/hr</span>
                       </div>
                     );
                   })}
@@ -596,9 +712,497 @@ export default function Home() {
                       )}
                     </div>
                   </div>
-                </div>
+              </div>
               </details>
             </div>
+            )}
+
+            {/* === BOM: VKE Sub-mode === */}
+            {bomSubMode === "vke" && (
+              <div className="bg-[var(--bg-card)] rounded-xl border border-purple-500/30 p-6">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-6 h-6 rounded-full bg-purple-600 flex items-center justify-center"><svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.47.477l-3.343 1.5a2 2 0 00-.957.894L4.5 20.5h6.5m8-5l-1.5-2.5a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.47.477L8.5 14.5m11 1l-3.5 5m-7-5l-3.5 5" /></svg></div>
+                  <label className="text-sm font-medium text-[var(--text-secondary)]">Byteplus VKE - Vital Container Instance (VCI) Workloads</label>
+                </div>
+                <p className="text-[10px] text-[var(--text-secondary)] mb-4">
+                  VKE (Vital Kubernetes Engine) adalah managed Kubernetes. Worker nodes bisa berupa VCI (serverless) atau ECS instances.
+                  <br/>Sumber: <a href="https://docs.byteplus.com/en/docs/vke/Billing" target="_blank" rel="noopener" className="text-purple-400 hover:underline">Byteplus VKE Billing</a>
+                </p>
+
+                {/* Compute Mode Toggle: VCI vs ECS Nodes */}
+                <div className="flex items-center gap-3 mb-4 bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                  <span className="text-xs font-medium text-[var(--text-secondary)]">Worker Node:</span>
+                  <button onClick={() => setVkeInfra({ ...vkeInfra, vkeComputeMode: "vci" })} className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${vkeInfra.vkeComputeMode === "vci" ? "bg-purple-600/20 text-purple-400 border-purple-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)] hover:text-white"}`}>
+                    VCI (Serverless)
+                  </button>
+                  <button onClick={() => setVkeInfra({ ...vkeInfra, vkeComputeMode: "ecs" })} className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${vkeInfra.vkeComputeMode === "ecs" ? "bg-indigo-600/20 text-indigo-400 border-indigo-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)] hover:text-white"}`}>
+                    ECS Nodes (VM)
+                  </button>
+                  <span className="text-[10px] text-[var(--text-secondary)] ml-auto">
+                    {vkeInfra.vkeComputeMode === "vci" ? "Per-second billing, serverless" : "ECS instances as worker nodes, pay-as-you-go"}
+                  </span>
+                </div>
+
+                {/* Cluster Count */}
+                <div className="flex items-center gap-2 mb-4">
+                  <label className="text-xs font-medium text-[var(--text-secondary)]">VKE Cluster Count:</label>
+                  <input type="number" min={1} max={20} value={vkeInfra.vkeClusterCount} onChange={(e) => setVkeInfra({ ...vkeInfra, vkeClusterCount: parseInt(e.target.value) || 1 })} className="w-16 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                  <span className="text-[10px] text-[var(--text-secondary)]">x $0.09/hr = ${(vkeClusterPricing.perHour * 720 * (vkeInfra.vkeClusterCount || 1)).toFixed(2)}/mo</span>
+                </div>
+
+                {/* VCI Pricing Info Cards - only in VCI mode */}
+                {vkeInfra.vkeComputeMode === "vci" && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                  {vciPricing.map((p) => (
+                    <div key={p.family} className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-xs font-semibold text-white">{p.family}</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20">General Purpose</span>
+                      </div>
+                      <div className="flex gap-4">
+                        <div>
+                          <p className="text-[10px] text-[var(--text-secondary)]">vCPU</p>
+                          <p className="text-xs font-mono text-white">${p.vcpuPerHourPerCore.toFixed(8)}/hr</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-[var(--text-secondary)]">Memory</p>
+                          <p className="text-xs font-mono text-white">${p.memoryPerHourPerGiB.toFixed(8)}/hr/GiB</p>
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-[var(--text-secondary)] mt-1">{p.description}</p>
+                    </div>
+                  ))}
+                </div>
+                )}
+
+                {/* === VCI Mode: Workload List === */}
+                {vkeInfra.vkeComputeMode === "vci" && (
+                <div className="space-y-3">
+                  {vciWorkloads.map((wl) => (
+                    <div key={wl.id} className="bg-[var(--bg-primary)] rounded-lg p-4 border border-[var(--border-color)]/50">
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className="text-xs font-semibold text-white">Workload</span>
+                        <button onClick={() => removeVCIWorkload(wl.id)} className="text-red-400 hover:text-red-300 transition-colors shrink-0 ml-auto" title="Remove">
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+                        <div>
+                          <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Name</label>
+                          <input type="text" value={wl.name} onChange={(e) => updateVCIWorkload(wl.id, "name", e.target.value)} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white" />
+                        </div>
+                        <div>
+                          <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Instance Family</label>
+                          <select value={wl.family} onChange={(e) => updateVCIWorkload(wl.id, "family", e.target.value as VCIInstanceFamily)} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white">
+                            {vciPricing.map((p) => (<option key={p.family} value={p.family}>{p.family}</option>))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="text-[10px] text-[var(--text-secondary)] block mb-1">vCPU</label>
+                          <input type="number" min={1} max={200} value={wl.vcpu} onChange={(e) => updateVCIWorkload(wl.id, "vcpu", parseInt(e.target.value) || 1)} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white text-center" />
+                        </div>
+                        <div>
+                          <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Memory (GiB)</label>
+                          <input type="number" min={1} max={2000} value={wl.memoryGB} onChange={(e) => updateVCIWorkload(wl.id, "memoryGB", parseInt(e.target.value) || 1)} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white text-center" />
+                        </div>
+                        <div>
+                          <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Replicas</label>
+                          <input type="number" min={1} max={1000} value={wl.replicas} onChange={(e) => updateVCIWorkload(wl.id, "replicas", parseInt(e.target.value) || 1)} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white text-center" />
+                        </div>
+                        <div>
+                          <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Hours/Day</label>
+                          <input type="number" min={1} max={24} value={wl.runningHoursPerDay} onChange={(e) => updateVCIWorkload(wl.id, "runningHoursPerDay", parseInt(e.target.value) || 24)} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white text-center" />
+                        </div>
+                        <div>
+                          <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Days/Month</label>
+                          <input type="number" min={1} max={31} value={wl.daysPerMonth} onChange={(e) => updateVCIWorkload(wl.id, "daysPerMonth", parseInt(e.target.value) || 30)} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white text-center" />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  <button onClick={addVCIWorkload} className="w-full px-4 py-2.5 rounded-lg text-sm font-medium bg-purple-600/20 text-purple-400 border border-purple-500/30 hover:bg-purple-600/30 transition-colors flex items-center justify-center gap-2">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+                    Add Workload
+                  </button>
+                </div>
+                )}
+
+                {/* === ECS Mode: Node Picker === */}
+                {vkeInfra.vkeComputeMode === "ecs" && (
+                <div className="space-y-3">
+                  <p className="text-[10px] text-[var(--text-secondary)]">Pilih ECS instances sebagai worker nodes untuk VKE cluster. Harga mengikuti ECS pay-as-you-go.</p>
+                  {/* Search + Category Filter */}
+                  <div className="flex gap-3 mb-2 flex-wrap">
+                    <input type="text" value={bomSearch} onChange={(e) => setBomSearch(e.target.value)} placeholder="Cari instance type..." className="flex-1 min-w-[150px] bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                    <select value={bomCategory} onChange={(e) => setBomCategory(e.target.value)} className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+                      <option value="all">All Categories</option>
+                      {[...new Set(byteplusCatalog.map((i) => i.category))].sort().map((cat) => (<option key={cat} value={cat}>{cat}</option>))}
+                    </select>
+                    <div className="flex items-center gap-1">
+                      <input type="number" min={1} max={200} value={bomCpuFilter} onChange={(e) => setBomCpuFilter(e.target.value)} placeholder="vCPU" className="w-16 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-2 py-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-center" />
+                      <span className="text-[10px] text-[var(--text-secondary)]">core</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <input type="number" min={1} max={2000} value={bomRamFilter} onChange={(e) => setBomRamFilter(e.target.value)} placeholder="RAM" className="w-16 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-2 py-2 text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 text-center" />
+                      <span className="text-[10px] text-[var(--text-secondary)]">GB</span>
+                    </div>
+                    {(bomCpuFilter || bomRamFilter) && (
+                      <button onClick={() => { setBomCpuFilter(""); setBomRamFilter(""); }} className="px-2 py-2 rounded-lg text-[10px] text-red-400 hover:text-red-300 border border-red-500/20 hover:border-red-500/30 transition-colors">Clear</button>
+                    )}
+                  </div>
+
+                  {/* Instance List */}
+                  <div className="max-h-64 overflow-y-auto bg-[var(--bg-primary)] rounded-lg border border-[var(--border-color)]">
+                    {byteplusCatalog
+                      .filter((i) => {
+                        const hasRegion = i.regions[targetRegion] || i.regions["Asia Pacific (Jakarta)"];
+                        if (!hasRegion) return false;
+                        if (bomCategory !== "all" && i.category !== bomCategory) return false;
+                        if (bomSearch && !i.instanceType.toLowerCase().includes(bomSearch.toLowerCase())) return false;
+                        if (bomCpuFilter && i.vcpu !== parseInt(bomCpuFilter)) return false;
+                        if (bomRamFilter && i.memoryGB !== parseInt(bomRamFilter)) return false;
+                        return true;
+                      })
+                      .slice(0, 100)
+                      .map((inst) => {
+                        const pricing = getPricingForRegion(inst, targetRegion);
+                        return (
+                          <div key={inst.instanceType} className="flex items-center justify-between px-3 py-2 border-b border-[var(--border-color)]/30 hover:bg-[var(--bg-card)]/50 transition-colors">
+                            <div className="flex items-center gap-3">
+                              <span className="text-xs font-mono text-white">{inst.instanceType}</span>
+                              <span className="text-[10px] text-[var(--text-secondary)]">{inst.vcpu}C / {inst.memoryGB}GB</span>
+                              <span className="text-[10px] text-[var(--text-secondary)]">{inst.category}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] text-green-400">${pricing?.monthly.toFixed(2)}/mo</span>
+                              <button onClick={() => setVkeInfra({ ...vkeInfra, vkeNodeSelections: [...vkeInfra.vkeNodeSelections, { instanceType: inst.instanceType, count: 1 }] })} className="px-2 py-1 rounded text-[10px] font-medium transition-colors bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 hover:bg-indigo-600/30">
+                                + Add
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+
+                  {/* Selected Nodes */}
+                  {vkeInfra.vkeNodeSelections.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-[var(--text-secondary)] mb-2">Selected Worker Nodes ({vkeInfra.vkeNodeSelections.length})</p>
+                      {vkeInfra.vkeNodeSelections.map((sel, idx) => {
+                        const inst = byteplusCatalog.find((i) => i.instanceType === sel.instanceType);
+                        const pricing = inst ? getPricingForRegion(inst, targetRegion) : null;
+                        return (
+                          <div key={idx} className="flex items-center gap-3 bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                            <button onClick={() => { const next = [...vkeInfra.vkeNodeSelections]; next.splice(idx, 1); setVkeInfra({ ...vkeInfra, vkeNodeSelections: next }); }} className="text-red-400 hover:text-red-300 transition-colors shrink-0" title="Remove">
+                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                            </button>
+                            <span className="text-xs font-mono text-white flex-1">{sel.instanceType}</span>
+                            <span className="text-[10px] text-[var(--text-secondary)]">{inst?.vcpu}C/{inst?.memoryGB}GB</span>
+                            <div className="flex items-center gap-1">
+                              <input type="number" min={1} max={100} value={sel.count} onChange={(e) => { const next = [...vkeInfra.vkeNodeSelections]; next[idx] = { ...sel, count: parseInt(e.target.value) || 1 }; setVkeInfra({ ...vkeInfra, vkeNodeSelections: next }); }} className="w-14 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                              <span className="text-[10px] text-[var(--text-secondary)]">qty</span>
+                            </div>
+                            <span className="text-xs text-green-400 font-medium">${((pricing?.monthly || 0) * sel.count).toFixed(2)}/mo</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+                )}
+
+                {/* VKE Infrastructure Settings */}
+                <details className="mt-4">
+                  <summary className="text-xs font-medium text-[var(--text-secondary)] cursor-pointer hover:text-white">VKE Infrastructure Settings (NAT Gateway, CLB, EIP, CR, EBS, TLS, NAS, VMP)</summary>
+                  <div className="mt-3 space-y-3">
+                    <div className="bg-purple-500/5 border border-purple-500/20 rounded-lg p-3">
+                      <p className="text-[10px] text-[var(--text-secondary)]">
+                        VKE uses multiple Byteplus services.{" "}
+                        <a href="https://docs.byteplus.com/en/docs/vke/Billing" target="_blank" rel="noopener" className="text-purple-400 hover:underline">Documentation</a>
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {/* NAT Gateway */}
+                      <div className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-xs font-medium text-white">{natGatewayPricing.label}</label>
+                          <button onClick={() => setVkeInfra({ ...vkeInfra, natGatewayEnabled: !vkeInfra.natGatewayEnabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${vkeInfra.natGatewayEnabled ? "bg-purple-600/20 text-purple-400 border-purple-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{vkeInfra.natGatewayEnabled ? "ON" : "OFF"}</button>
+                        </div>
+                        {vkeInfra.natGatewayEnabled && (
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <input type="number" min={0} value={vkeInfra.natGatewayNewConnPerSec} onChange={(e) => setVkeInfra({ ...vkeInfra, natGatewayNewConnPerSec: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                              <span className="text-[10px] text-[var(--text-secondary)]">new conn/sec</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <input type="number" min={0} value={vkeInfra.natGatewayConcurrentConn} onChange={(e) => setVkeInfra({ ...vkeInfra, natGatewayConcurrentConn: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                              <span className="text-[10px] text-[var(--text-secondary)]">concurrent conn</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <input type="number" min={0} value={vkeInfra.natGatewayDataGB} onChange={(e) => setVkeInfra({ ...vkeInfra, natGatewayDataGB: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                              <span className="text-[10px] text-[var(--text-secondary)]">GB data/mo</span>
+                            </div>
+                          </div>
+                        )}
+                        <p className="text-[10px] text-[var(--text-secondary)] mt-1">${natGatewayPricing.instancePerHour}/hr instance + ${natGatewayPricing.cuUnitPrice}/CU.</p>
+                      </div>
+                      {/* CLB */}
+                      <div className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-xs font-medium text-white">{clbPricing.label}</label>
+                          <button onClick={() => setVkeInfra({ ...vkeInfra, clbEnabled: !vkeInfra.clbEnabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${vkeInfra.clbEnabled ? "bg-purple-600/20 text-purple-400 border-purple-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{vkeInfra.clbEnabled ? "ON" : "OFF"}</button>
+                        </div>
+                        {vkeInfra.clbEnabled && (
+                          <select value={vkeInfra.clbSpec} onChange={(e) => setVkeInfra({ ...vkeInfra, clbSpec: e.target.value as "small" | "medium" | "large" })} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white">
+                            <option value="small">Small (${clbPricing.specSmallPerHour}/hr)</option>
+                            <option value="medium">Medium (${clbPricing.specMediumPerHour}/hr)</option>
+                            <option value="large">Large (${clbPricing.specLargePerHour}/hr)</option>
+                          </select>
+                        )}
+                      </div>
+                      {/* EIP */}
+                      <div className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-xs font-medium text-white">EIP (Cluster API)</label>
+                          <button onClick={() => setVkeInfra({ ...vkeInfra, eipEnabled: !vkeInfra.eipEnabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${vkeInfra.eipEnabled ? "bg-purple-600/20 text-purple-400 border-purple-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{vkeInfra.eipEnabled ? "ON" : "OFF"}</button>
+                        </div>
+                        {vkeInfra.eipEnabled && (
+                          <div className="space-y-2">
+                            {/* EIP Billing Mode Toggle */}
+                            <div className="flex items-center gap-2">
+                              <button onClick={() => setVkeInfra({ ...vkeInfra, eipBillingMode: "traffic" })} className={`px-2 py-1 rounded text-[10px] font-medium border ${vkeInfra.eipBillingMode === "traffic" ? "bg-orange-600/20 text-orange-400 border-orange-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>PAYG (Egress)</button>
+                              <button onClick={() => setVkeInfra({ ...vkeInfra, eipBillingMode: "bandwidth" })} className={`px-2 py-1 rounded text-[10px] font-medium border ${vkeInfra.eipBillingMode === "bandwidth" ? "bg-blue-600/20 text-blue-400 border-blue-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>Subs (Bandwidth)</button>
+                            </div>
+                            {/* PAYG mode: egress input */}
+                            {vkeInfra.eipBillingMode === "traffic" ? (
+                              <div className="flex items-center gap-2">
+                                <input type="number" min={0} max={10000} value={vkeInfra.eipEgressGB} onChange={(e) => setVkeInfra({ ...vkeInfra, eipEgressGB: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                                <span className="text-[10px] text-[var(--text-secondary)]">GB egress/mo ($0.081/GB + $0.02/hr IP fee)</span>
+                              </div>
+                            ) : (
+                              /* Subscription mode: bandwidth input */
+                              <div className="flex items-center gap-2">
+                                <input type="number" min={1} max={1000} value={vkeInfra.eipBandwidthMbps} onChange={(e) => setVkeInfra({ ...vkeInfra, eipBandwidthMbps: parseInt(e.target.value) || 200 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                                <span className="text-[10px] text-[var(--text-secondary)]">Mbps ($11.5/mo per Mbps)</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      {/* Container Registry */}
+                      <div className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-xs font-medium text-white">Container Registry (CR)</label>
+                          <button onClick={() => setVkeInfra({ ...vkeInfra, crEnabled: !vkeInfra.crEnabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${vkeInfra.crEnabled ? "bg-purple-600/20 text-purple-400 border-purple-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{vkeInfra.crEnabled ? "ON" : "OFF"}</button>
+                        </div>
+                        {vkeInfra.crEnabled && (
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <input type="number" min={1} value={vkeInfra.crStorageGiB} onChange={(e) => setVkeInfra({ ...vkeInfra, crStorageGiB: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                              <span className="text-[10px] text-[var(--text-secondary)]">GiB storage</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <input type="number" min={0} value={vkeInfra.crPublicTrafficGB} onChange={(e) => setVkeInfra({ ...vkeInfra, crPublicTrafficGB: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                              <span className="text-[10px] text-[var(--text-secondary)]">GB traffic/mo</span>
+                            </div>
+                          </div>
+                        )}
+                        <p className="text-[10px] text-[var(--text-secondary)] mt-1">${containerRegistryPricing.instancePerHour}/hr instance + ${containerRegistryPricing.storagePerGiBPerMonth}/GiB/mo.</p>
+                      </div>
+                      {/* EBS */}
+                      <div className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-xs font-medium text-white">EBS (Persistent Vol)</label>
+                          <button onClick={() => setVkeInfra({ ...vkeInfra, ebsEnabled: !vkeInfra.ebsEnabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${vkeInfra.ebsEnabled ? "bg-purple-600/20 text-purple-400 border-purple-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{vkeInfra.ebsEnabled ? "ON" : "OFF"}</button>
+                        </div>
+                        {vkeInfra.ebsEnabled && (
+                          <div className="space-y-2">
+                            <select value={vkeInfra.ebsType} onChange={(e) => setVkeInfra({ ...vkeInfra, ebsType: e.target.value as VolumeType })} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white">
+                              {volumePricing.map((v) => (<option key={v.type} value={v.type}>{v.label}</option>))}
+                            </select>
+                            <div className="flex items-center gap-2">
+                              <input type="number" min={1} value={vkeInfra.ebsSizeGB} onChange={(e) => setVkeInfra({ ...vkeInfra, ebsSizeGB: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                              <span className="text-[10px] text-[var(--text-secondary)]">GB total</span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      {/* VPC - Free */}
+                      <div className="bg-[var(--bg-primary)] rounded-lg p-3 border border-green-500/20">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-xs font-medium text-white">VPC</label>
+                          <span className="px-2 py-1 rounded text-[10px] font-medium bg-green-600/20 text-green-400 border border-green-500/30">FREE</span>
+                        </div>
+                        <p className="text-[10px] text-[var(--text-secondary)]">VPC, Subnet, Route Table, Security Group - all free.</p>
+                      </div>
+                      {/* TLS (Torch Log Service) */}
+                      <div className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-xs font-medium text-white">{tlsPricing.label}</label>
+                          <button onClick={() => setVkeInfra({ ...vkeInfra, tlsEnabled: !vkeInfra.tlsEnabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${vkeInfra.tlsEnabled ? "bg-purple-600/20 text-purple-400 border-purple-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{vkeInfra.tlsEnabled ? "ON" : "OFF"}</button>
+                        </div>
+                        {vkeInfra.tlsEnabled && (
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <input type="number" min={0} value={vkeInfra.tlsWriteGB} onChange={(e) => setVkeInfra({ ...vkeInfra, tlsWriteGB: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                              <span className="text-[10px] text-[var(--text-secondary)]">GB write/mo</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <input type="number" min={0} value={vkeInfra.tlsStorageGiB} onChange={(e) => setVkeInfra({ ...vkeInfra, tlsStorageGiB: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                              <span className="text-[10px] text-[var(--text-secondary)]">GiB storage</span>
+                            </div>
+                          </div>
+                        )}
+                        <p className="text-[10px] text-[var(--text-secondary)] mt-1">${tlsPricing.writePerGB}/GB write + ${tlsPricing.storagePerGiBPerMonth}/GiB/mo.</p>
+                      </div>
+                      {/* FileNAS */}
+                      <div className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-xs font-medium text-white">{fileNasPricing.label}</label>
+                          <button onClick={() => setVkeInfra({ ...vkeInfra, nasEnabled: !vkeInfra.nasEnabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${vkeInfra.nasEnabled ? "bg-purple-600/20 text-purple-400 border-purple-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{vkeInfra.nasEnabled ? "ON" : "OFF"}</button>
+                        </div>
+                        {vkeInfra.nasEnabled && (
+                          <div className="flex items-center gap-2">
+                            <input type="number" min={1} value={vkeInfra.nasSizeGiB} onChange={(e) => setVkeInfra({ ...vkeInfra, nasSizeGiB: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                            <span className="text-[10px] text-[var(--text-secondary)]">GiB storage</span>
+                          </div>
+                        )}
+                        <p className="text-[10px] text-[var(--text-secondary)] mt-1">${fileNasPricing.perGiBPerMonth}/GiB/mo.</p>
+                      </div>
+                      {/* VMP (Prometheus Monitoring) */}
+                      <div className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-xs font-medium text-white">{vmpPricing.label}</label>
+                          <button onClick={() => setVkeInfra({ ...vkeInfra, vmpEnabled: !vkeInfra.vmpEnabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${vkeInfra.vmpEnabled ? "bg-purple-600/20 text-purple-400 border-purple-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{vkeInfra.vmpEnabled ? "ON" : "OFF"}</button>
+                        </div>
+                        {vkeInfra.vmpEnabled && (
+                          <div className="flex items-center gap-2">
+                            <input type="number" min={0} value={vkeInfra.vmpSamplesMillion} onChange={(e) => setVkeInfra({ ...vkeInfra, vmpSamplesMillion: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                            <span className="text-[10px] text-[var(--text-secondary)]">million samples/mo</span>
+                          </div>
+                        )}
+                        <p className="text-[10px] text-[var(--text-secondary)] mt-1">${vmpPricing.samplesPerMillion}/million samples.</p>
+                      </div>
+                    </div>
+                    <p className="text-[10px] text-[var(--text-secondary)]">VKE Cluster Management: ${vkeClusterPricing.perHour}/hr per cluster ({vkeInfra.vkeClusterCount || 1} cluster(s) = ${(vkeClusterPricing.perHour * 720 * (vkeInfra.vkeClusterCount || 1)).toFixed(2)}/mo)</p>
+                  </div>
+                </details>
+              </div>
+            )}
+
+            {/* === BOM: RDS Sub-mode === */}
+            {bomSubMode === "rds" && (
+              <div className="bg-[var(--bg-card)] rounded-xl border border-amber-500/30 p-5">
+                <h3 className="text-lg font-semibold text-white mb-2">Database (RDS) Configuration</h3>
+                <p className="text-[10px] text-[var(--text-secondary)] mb-4">
+                  Supported: MySQL, PostgreSQL, SQL Server, Redis.{" "}
+                  <a href="https://docs.byteplus.com/en/docs/RDS_for_MySQL/charge_items_and_price" target="_blank" rel="noopener" className="text-amber-400 hover:underline">Documentation</a>
+                </p>
+
+                {/* RDS Instance List */}
+                <div className="space-y-3">
+                  {rdsInstances.map((inst, idx) => {
+                    const getSpecs = () => {
+                      if (inst.engine === "mysql") return rdsMySQLSpecs.specs;
+                      if (inst.engine === "postgresql") return rdsPostgreSQLSpecs.specs;
+                      if (inst.engine === "sqlserver") return rdsSQLServerSpecs.editions[inst.edition].specs;
+                      return [];
+                    };
+                    const specs = getSpecs();
+                    return (
+                      <div key={inst.id} className="bg-[var(--bg-primary)] rounded-lg p-4 border border-[var(--border-color)]/50">
+                        <div className="flex items-center gap-2 mb-3">
+                          <span className="text-xs font-semibold text-white">DB Instance {idx + 1}</span>
+                          <button onClick={() => { const next = [...rdsInstances]; next.splice(idx, 1); setRdsInstances(next); }} className="text-red-400 hover:text-red-300 transition-colors shrink-0 ml-auto" title="Remove">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                          {/* Engine */}
+                          <div>
+                            <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Engine</label>
+                            <select value={inst.engine} onChange={(e) => { const next = [...rdsInstances]; next[idx] = { ...inst, engine: e.target.value as any, spec: e.target.value === "mysql" ? "rds.mysql.2c4g" : e.target.value === "postgresql" ? "rds.pg.2c4g" : e.target.value === "sqlserver" ? "rds.mssql.3il.s2.medium.s2" : "" }; setRdsInstances(next); }} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white">
+                              <option value="mysql">MySQL</option>
+                              <option value="postgresql">PostgreSQL</option>
+                              <option value="sqlserver">SQL Server</option>
+                              <option value="redis">Redis</option>
+                            </select>
+                          </div>
+                          {/* Billing Mode */}
+                          <div>
+                            <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Billing</label>
+                            <select value={inst.billingMode} onChange={(e) => { const next = [...rdsInstances]; next[idx] = { ...inst, billingMode: e.target.value as any }; setRdsInstances(next); }} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white">
+                              <option value="payg">Pay-as-you-go</option>
+                              <option value="subscription">Subscription</option>
+                            </select>
+                          </div>
+                          {/* SQL Server Edition */}
+                          {inst.engine === "sqlserver" && (
+                            <div>
+                              <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Edition</label>
+                              <select value={inst.edition} onChange={(e) => { const next = [...rdsInstances]; next[idx] = { ...inst, edition: e.target.value as any, spec: rdsSQLServerSpecs.editions[e.target.value as "standard"|"enterprise"|"web"].specs[0].spec }; setRdsInstances(next); }} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white">
+                                <option value="standard">Standard (HA)</option>
+                                <option value="enterprise">Enterprise (Cluster)</option>
+                                <option value="web">Web (Single)</option>
+                              </select>
+                            </div>
+                          )}
+                          {/* Spec (for non-Redis) */}
+                          {inst.engine !== "redis" && (
+                            <div className="col-span-2">
+                              <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Spec</label>
+                              <select value={inst.spec} onChange={(e) => { const next = [...rdsInstances]; next[idx] = { ...inst, spec: e.target.value }; setRdsInstances(next); }} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white">
+                                {specs.map((s) => (<option key={s.spec} value={s.spec}>{s.spec} ({s.vcpu}C/{s.memoryGB}G)</option>))}
+                              </select>
+                            </div>
+                          )}
+                          {/* Node Count */}
+                          <div>
+                            <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Nodes</label>
+                            <input type="number" min={1} max={20} value={inst.nodeCount} onChange={(e) => { const next = [...rdsInstances]; next[idx] = { ...inst, nodeCount: parseInt(e.target.value) || 1 }; setRdsInstances(next); }} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white text-center" />
+                          </div>
+                          {/* Storage */}
+                          {inst.engine !== "redis" && (
+                            <div>
+                              <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Storage (GB)</label>
+                              <input type="number" min={20} max={3000} value={inst.storageGB} onChange={(e) => { const next = [...rdsInstances]; next[idx] = { ...inst, storageGB: parseInt(e.target.value) || 20 }; setRdsInstances(next); }} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white text-center" />
+                            </div>
+                          )}
+                          {/* Redis: Memory */}
+                          {inst.engine === "redis" && (
+                            <div>
+                              <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Mem/GiB/Node</label>
+                              <input type="number" min={1} max={256} value={inst.redisMemoryGiB} onChange={(e) => { const next = [...rdsInstances]; next[idx] = { ...inst, redisMemoryGiB: parseInt(e.target.value) || 1 }; setRdsInstances(next); }} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white text-center" />
+                            </div>
+                          )}
+                          {/* Redis: Shards */}
+                          {inst.engine === "redis" && (
+                            <div>
+                              <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Shards</label>
+                              <input type="number" min={1} max={32} value={inst.redisShards} onChange={(e) => { const next = [...rdsInstances]; next[idx] = { ...inst, redisShards: parseInt(e.target.value) || 1 }; setRdsInstances(next); }} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white text-center" />
+                            </div>
+                          )}
+                          {/* Redis: Sharding */}
+                          {inst.engine === "redis" && (
+                            <div>
+                              <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Sharding</label>
+                              <select value={inst.redisShardingEnabled ? "1" : "0"} onChange={(e) => { const next = [...rdsInstances]; next[idx] = { ...inst, redisShardingEnabled: e.target.value === "1" }; setRdsInstances(next); }} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1.5 text-xs text-white">
+                                <option value="0">Disabled</option>
+                                <option value="1">Enabled</option>
+                              </select>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <button onClick={() => setRdsInstances([...rdsInstances, { ...DEFAULT_RDS_INSTANCE, id: `rds-${Date.now()}` }])} className="w-full px-4 py-2.5 rounded-lg text-sm font-medium bg-amber-600/20 text-amber-400 border border-amber-500/30 hover:bg-amber-600/30 transition-colors flex items-center justify-center gap-2">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+                    Add Database Instance
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -634,7 +1238,7 @@ export default function Home() {
           </div>
         )}
 
-        {/* Add-ons Configuration (hidden in BOM mode - has its own config) */}
+        {/* Add-ons Configuration (hidden in BOM/VKE mode - has its own config) */}
         {inputMode !== "bom" && (
         <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] mb-6">
           <button onClick={() => setShowAddOns(!showAddOns)} className="w-full px-6 py-4 flex items-center justify-between text-left">
@@ -805,7 +1409,7 @@ export default function Home() {
                 </div>
               )}
             </div>
-            <button onClick={handleCalculate} disabled={isCalculating} className="px-6 py-2.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2 shrink-0">
+            <button onClick={handleCalculate} disabled={isCalculating} className={`px-6 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2 shrink-0 ${inputMode === "bom" ? "bg-green-600 hover:bg-green-500" : "bg-indigo-600 hover:bg-indigo-500"}`}>
               {isCalculating ? (
                 <><svg className="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>{inputMode === "ai" ? "AI Menganalisis..." : "Menghitung..."}</>
               ) : (
@@ -825,7 +1429,7 @@ export default function Home() {
           </div>
         )}
 
-        {result && <TCOResultView result={result} initialViewMode={inputMode === "bom" ? "bom" : "comparison"} />}
+        {result && <TCOResultView result={result} initialViewMode={inputMode === "bom" ? "bom" : "comparison"} vciResult={vciResult} rdsResult={rdsResult} kurs={kurs} />}
       </main>
 
       {/* Not Understood Modal */}

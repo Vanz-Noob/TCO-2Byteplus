@@ -1,3 +1,5 @@
+import type { VCIInstanceFamily, RDSEngine, RDSBillingMode } from "./additional-pricing";
+
 export type CloudProvider = "aws" | "gcp" | "azure";
 export type VolumeType = "ESSD_PL0" | "ESSD_PL1" | "ESSD_PL2" | "ESSD_FlexPL" | "TSSD_TL0" | "PTSSD";
 export type OSType = "Linux" | "Windows" | "RHEL" | "SUSE";
@@ -53,6 +55,7 @@ export interface InstanceAddOnConfig {
 }
 
 // Global default add-on config (applied to all instances)
+// Default: no EIP, no data disk (EBS), no snapshot - pure compute only
 export const DEFAULT_ADDONS: InstanceAddOnConfig = {
   osType: "Linux",
   processorPreference: "any",
@@ -61,7 +64,7 @@ export const DEFAULT_ADDONS: InstanceAddOnConfig = {
   dataDiskType: "ESSD_PL1",
   dataDiskSizeGB: 0,
   dataDiskCount: 0,
-  eipEnabled: true,
+  eipEnabled: false,
   eipMode: "traffic",
   eipBandwidthMbps: 200,
   snapshotEnabled: false,
@@ -135,8 +138,187 @@ export const DEFAULT_TOS_CONFIG: ObjectStorageConfig = {
 export interface BOMSelection {
   instanceType: string;  // Byteplus instance type (e.g., "ecs.g3i.large")
   count: number;
+  billingType?: "payg" | "subscription";  // PAYG or Subscription (default: payg)
   systemDiskSizeGB?: number;
   dataDiskSizeGB?: number;
   dataDiskCount?: number;
   osType?: OSType;
+}
+
+// ==================== VKE / VCI (CONTAINER) TYPES ====================
+
+// VCI workload specification (one container app)
+export interface VCIWorkload {
+  id: string;
+  name: string;                // workload name (e.g., "web-frontend", "api-server")
+  family: VCIInstanceFamily;    // vci.u1 or vci.n3i
+  vcpu: number;                 // vCPU per container instance
+  memoryGB: number;            // Memory (GiB) per container instance
+  replicas: number;             // Number of container instances (pods/replicas)
+  runningHoursPerDay: number;  // Hours container runs per day (default 24 = always-on)
+  daysPerMonth: number;        // Days per month (default 30)
+}
+
+// VKE infrastructure add-ons - all billing services used by VKE
+// Source: https://docs.byteplus.com/en/docs/vke/Billing
+export interface VKEInfraConfig {
+  // Compute mode: VCI (serverless) or ECS (worker nodes)
+  vkeComputeMode: "vci" | "ecs";
+  vkeClusterCount: number;              // Number of VKE cluster instances ($0.09/hr each)
+
+  // ECS node selections (when vkeComputeMode === "ecs")
+  vkeNodeSelections: BOMSelection[];   // ECS instances selected as worker nodes
+
+  // NAT Gateway (Pay-by-CU)
+  natGatewayEnabled: boolean;
+  natGatewayNewConnPerSec: number;
+  natGatewayConcurrentConn: number;
+  natGatewayDataGB: number;
+
+  // CLB (Cloud Load Balancer)
+  clbEnabled: boolean;
+  clbSpec: "small" | "medium" | "large";
+
+  // EIP (Elastic IP)
+  eipEnabled: boolean;
+  eipBandwidthMbps: number;       // Max bandwidth (Mbps) for pay-by-bandwidth mode
+  eipEgressGB: number;             // Monthly egress data (GB) for pay-by-data-transfer mode
+  eipBillingMode: "bandwidth" | "traffic";  // EIP billing mode
+
+  // Container Registry (CR)
+  crEnabled: boolean;
+  crStorageGiB: number;
+  crPublicTrafficGB: number;
+
+  // EBS (Elastic Block Storage)
+  ebsEnabled: boolean;
+  ebsType: VolumeType;
+  ebsSizeGB: number;
+
+  // TLS (Torch Log Service)
+  tlsEnabled: boolean;
+  tlsWriteGB: number;                   // Monthly log write (GB)
+  tlsStorageGiB: number;               // Log storage (GiB)
+
+  // FileNAS
+  nasEnabled: boolean;
+  nasSizeGiB: number;                   // NAS storage (GiB)
+
+  // VMP (Prometheus monitoring)
+  vmpEnabled: boolean;
+  vmpSamplesMillion: number;            // Monthly samples (millions)
+
+  // VPC - always free
+}
+
+export const DEFAULT_VKE_INFRA: VKEInfraConfig = {
+  vkeComputeMode: "vci",
+  vkeClusterCount: 1,
+  vkeNodeSelections: [],
+  natGatewayEnabled: true,
+  natGatewayNewConnPerSec: 100,
+  natGatewayConcurrentConn: 1000,
+  natGatewayDataGB: 100,
+  clbEnabled: true,
+  clbSpec: "small",
+  eipEnabled: true,
+  eipBandwidthMbps: 200,
+  eipEgressGB: 50,
+  eipBillingMode: "traffic",
+  crEnabled: false,
+  crStorageGiB: 50,
+  crPublicTrafficGB: 0,
+  ebsEnabled: false,
+  ebsType: "ESSD_PL1",
+  ebsSizeGB: 100,
+  tlsEnabled: false,
+  tlsWriteGB: 10,
+  tlsStorageGiB: 50,
+  nasEnabled: false,
+  nasSizeGiB: 100,
+  vmpEnabled: false,
+  vmpSamplesMillion: 10,
+};
+
+// VCI cost result per workload
+export interface VCIWorkloadResult {
+  workload: VCIWorkload;
+  vcpuCostMonthly: number;
+  memoryCostMonthly: number;
+  totalMonthlyPerInstance: number;
+  totalMonthly: number;        // for all replicas
+  hourlyPerInstance: number;
+  effectiveHoursPerMonth: number;
+}
+
+// VCI total result
+export interface VCIResult {
+  workloads: VCIWorkloadResult[];
+  ecsNodeResults?: ByteplusMatch[];     // ECS worker nodes (when mode = "ecs")
+  ecsNodeMonthly?: number;              // Total ECS node cost
+  targetRegion: string;
+  infraConfig: VKEInfraConfig;
+  totalComputeMonthly: number;       // VCI compute OR ECS node cost
+  totalInfraMonthly: number;
+  vkeClusterMonthly: number;          // Cluster management fee
+  natGatewayMonthly: number;
+  clbMonthly: number;
+  eipMonthly: number;
+  containerRegistryMonthly: number;
+  ebsMonthly: number;
+  tlsMonthly: number;
+  nasMonthly: number;
+  vmpMonthly: number;
+  vpcMonthly: number;                 // Always 0 (free)
+  totalMonthly: number;
+}
+
+// ==================== RDS (DATABASE) TYPES ====================
+
+// RDS instance configuration for BOM
+export interface RDSInstanceConfig {
+  id: string;
+  engine: RDSEngine;
+  billingMode: RDSBillingMode;
+  spec: string;                    // Instance spec code (MySQL/PostgreSQL/SQLServer)
+  edition: "standard" | "enterprise" | "web";  // SQL Server only
+  nodeCount: number;               // Number of nodes (primary + secondary + read-only)
+  storageGB: number;               // Storage space in GB
+  // Redis-specific
+  redisMemoryGiB: number;          // Memory per node (Redis only)
+  redisShards: number;             // Number of shards (Redis only)
+  redisShardingEnabled: boolean;   // Sharding cluster enabled (Redis only)
+}
+
+export const DEFAULT_RDS_INSTANCE: RDSInstanceConfig = {
+  id: "",
+  engine: "mysql",
+  billingMode: "payg",
+  spec: "rds.mysql.2c4g",
+  edition: "standard",
+  nodeCount: 2,
+  storageGB: 100,
+  redisMemoryGiB: 2,
+  redisShards: 1,
+  redisShardingEnabled: false,
+};
+
+// RDS total result
+export interface RDSResult {
+  instances: RDSInstanceResult[];
+  totalMonthly: number;
+  totalYearly: number;
+}
+
+// RDS per-instance result
+export interface RDSInstanceResult {
+  config: RDSInstanceConfig;
+  vcpu: number;
+  memoryGB: number;
+  nodeMonthly: number;
+  storageMonthly: number;
+  totalMonthly: number;
+  totalYearly: number;
+  label: string;
+  docUrl: string;
 }
