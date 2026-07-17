@@ -1,0 +1,62 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Production build
+build/
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Environment variables (contains API keys - never bake into image)
+.env
+.env.local
+.env*.local
+.env.example
+
+# Docker files (not needed inside image)
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-compose.*.yml
+
+# Documentation
+DOCKER.md
+README.md
+DOCUMENTATION.md
+
+# IDE & editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs & temp files
+*.log
+.server.log
+.server.pid
+
+# Byteplus pricing CSV (not needed at runtime)
+*.csv
+
+# Python scripts (build-time only)
+*.py
+
+# Excel files (kept in public/ which is copied separately; exclude stray root copies)
+BOM-*.xlsx
+
+# Git
+.git/
+.gitignore
+
+# Start/stop scripts (host-only)
+start.sh
+stop.sh

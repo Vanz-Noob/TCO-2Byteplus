@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { parseConfigText, getProviderLabel } from "@/lib/parser";
+import { parseConfigText } from "@/lib/parser";
 import { calculateTCO, generateByteplusBOM, findAllByteplusMatches, calculateVCI, calculateRDS, ByteplusCandidate } from "@/lib/calculator";
 import { TCOResult as TCOResultType, CloudProvider, InstanceSpec, InstanceAddOnConfig, DEFAULT_ADDONS, VolumeType, OSType, EIPBillingMode, FollowUpQuestion, ProcessorPreference, ObjectStorageConfig, DEFAULT_TOS_CONFIG, TOSStorageClass, BOMSelection, VCIWorkload, VKEInfraConfig, DEFAULT_VKE_INFRA, VCIResult, RDSInstanceConfig, RDSResult, DEFAULT_RDS_INSTANCE } from "@/lib/types";
 import { getAvailableRegions, byteplusCatalog, getPricingForRegion } from "@/lib/byteplus-catalog";
 import { getCatalog } from "@/lib/catalog";
-import { volumePricing, osPricing, eipPricing, tosPricing, vciPricing, natGatewayPricing, clbPricing, containerRegistryPricing, vpcPricing, vkeClusterPricing, tlsPricing, fileNasPricing, vmpPricing, VCIInstanceFamily, rdsMySQLSpecs, rdsPostgreSQLSpecs, rdsSQLServerSpecs, rdsRedisSpecs } from "@/lib/additional-pricing";
+import { volumePricing, osPricing, eipPricing, tosPricing, vciPricing, natGatewayPricing, clbPricing, containerRegistryPricing, vkeClusterPricing, tlsPricing, fileNasPricing, vmpPricing, VCIInstanceFamily, rdsMySQLSpecs, rdsPostgreSQLSpecs, rdsSQLServerSpecs } from "@/lib/additional-pricing";
 import TCOResultView from "./TCOResultView";
 
 type InputMode = "manual" | "ai" | "bom";
@@ -75,12 +75,10 @@ export default function Home() {
   const [bomCpuFilter, setBomCpuFilter] = useState("");
   const [bomRamFilter, setBomRamFilter] = useState("");
   const [vciResult, setVciResult] = useState<VCIResult | null>(null);
-  const [rdsInstances, setRdsInstances] = useState<RDSInstanceConfig[]>([{ ...DEFAULT_RDS_INSTANCE, id: "rds-1" }]);
+  const [rdsInstances, setRdsInstances] = useState<RDSInstanceConfig[]>([]);
   const [rdsResult, setRdsResult] = useState<RDSResult | null>(null);
   const [bomSubMode, setBomSubMode] = useState<"ecs" | "vke" | "rds">("ecs");
-  const [vciWorkloads, setVciWorkloads] = useState<VCIWorkload[]>([
-    { id: "wl1", name: "web-frontend", family: "vci.u1", vcpu: 2, memoryGB: 4, replicas: 3, runningHoursPerDay: 24, daysPerMonth: 30 },
-  ]);
+  const [vciWorkloads, setVciWorkloads] = useState<VCIWorkload[]>([]);
   const [vkeInfra, setVkeInfra] = useState<VKEInfraConfig>({ ...DEFAULT_VKE_INFRA });
   const [kurs] = useState<number>(17000); // IDR per USD
 
@@ -212,12 +210,6 @@ export default function Home() {
     else handleAICalculate();
   };
 
-  const handleVKECalculate = () => {
-    // This is now called internally by handleBOMGenerate
-    // Kept for backward compatibility
-    handleBOMGenerate();
-  };
-
   const addVCIWorkload = () => {
     const newId = `wl${Date.now()}`;
     setVciWorkloads([...vciWorkloads, { id: newId, name: `workload-${vciWorkloads.length + 1}`, family: "vci.u1", vcpu: 2, memoryGB: 4, replicas: 1, runningHoursPerDay: 24, daysPerMonth: 30 }]);
@@ -233,13 +225,11 @@ export default function Home() {
 
   const handleBOMGenerate = () => {
     setError(null);
-    // Validate based on what's selected
+    // Validate based on what's selected (VKE is detected regardless of current tab)
     const hasECS = bomSelections.length > 0;
-    const hasVKE = (bomSubMode === "vke") && (
-      vkeInfra.vkeComputeMode === "vci"
-        ? vciWorkloads.length > 0
-        : vkeInfra.vkeNodeSelections.length > 0
-    );
+    const hasVKE = vkeInfra.vkeComputeMode === "vci"
+      ? vciWorkloads.length > 0
+      : vkeInfra.vkeNodeSelections.length > 0;
     const hasRDS = rdsInstances.length > 0;
 
     if (!hasECS && !hasVKE && !hasRDS) {
@@ -247,8 +237,8 @@ export default function Home() {
       return;
     }
 
-    // Validate VKE workloads if in VKE mode
-    if (bomSubMode === "vke" && vkeInfra.vkeComputeMode === "vci") {
+    // Validate VKE workloads if VKE compute is present
+    if (hasVKE && vkeInfra.vkeComputeMode === "vci") {
       const valid = vciWorkloads.every((w) => w.vcpu > 0 && w.memoryGB > 0 && w.replicas > 0);
       if (!valid) { setError("Semua VCI workload harus memiliki vCPU > 0, Memory > 0, dan Replicas > 0."); return; }
     }
@@ -281,15 +271,15 @@ export default function Home() {
         });
       }
 
-      // 2. Calculate VKE (if workloads or ECS nodes exist)
-      if (hasVKE || vciWorkloads.length > 0) {
+      // 2. Calculate VKE (only if in VKE mode and has workloads/nodes)
+      if (hasVKE) {
         const vciRes = calculateVCI(vciWorkloads, targetRegion, vkeInfra);
         setVciResult(vciRes);
       } else {
         setVciResult(null);
       }
 
-      // 3. Calculate RDS (if instances exist)
+      // 3. Calculate RDS (only if instances exist)
       if (hasRDS) {
         const rdsRes = calculateRDS(rdsInstances, targetRegion);
         setRdsResult(rdsRes);
@@ -667,11 +657,6 @@ export default function Home() {
                           <input type="number" min={1} max={100} value={sel.count} onChange={(e) => { const next = [...bomSelections]; next[idx] = { ...sel, count: parseInt(e.target.value) || 1 }; setBomSelections(next); }} className="w-14 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
                           <span className="text-[10px] text-[var(--text-secondary)]">qty</span>
                         </div>
-                        {/* Optional: System Disk (disabled by default) */}
-                        <div className="flex items-center gap-1">
-                          <input type="number" min={0} max={2048} value={sel.systemDiskSizeGB || 0} onChange={(e) => { const next = [...bomSelections]; next[idx] = { ...sel, systemDiskSizeGB: parseInt(e.target.value) || 0 }; setBomSelections(next); }} className="w-16 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
-                          <span className="text-[10px] text-[var(--text-secondary)]">GB SSD</span>
-                        </div>
                         <select value={sel.osType || "Linux"} onChange={(e) => { const next = [...bomSelections]; next[idx] = { ...sel, osType: e.target.value as any }; setBomSelections(next); }} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
                           <option value="Linux">Linux</option>
                           <option value="Windows">Windows</option>
@@ -686,33 +671,96 @@ export default function Home() {
                 </div>
               )}
 
-              {/* Add-on Config (collapsible) */}
+              {/* Add-on Config (collapsible) - Disk, EIP, Snapshot, Object Storage */}
               <details className="mt-4">
-                <summary className="text-xs font-medium text-[var(--text-secondary)] cursor-pointer hover:text-white">Add-on Settings (EIP, Snapshot, Object Storage)</summary>
-                <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">Elastic IP</label>
-                    <div className="flex gap-2 items-center">
-                      <button onClick={() => setAddOns({ ...addOns, eipEnabled: !addOns.eipEnabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addOns.eipEnabled ? "bg-indigo-600/20 text-indigo-400 border-indigo-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{addOns.eipEnabled ? "ON" : "OFF"}</button>
-                      <span className="text-[10px] text-[var(--text-secondary)]">{addOns.eipBandwidthMbps}Mbps {addOns.eipMode === "traffic" ? "traffic" : "bandwidth"}</span>
+                <summary className="text-xs font-medium text-[var(--text-secondary)] cursor-pointer hover:text-white">Add-on Settings (Disk, EIP, Snapshot, Object Storage)</summary>
+                <div className="mt-3 space-y-4">
+                  {/* Disk Settings */}
+                  <div className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-xs font-medium text-white">Disk (EBS)</label>
+                      <button onClick={() => setAddOns({ ...addOns, systemDiskSizeGB: addOns.systemDiskSizeGB > 0 ? 0 : 40 })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addOns.systemDiskSizeGB > 0 ? "bg-yellow-600/20 text-yellow-400 border-yellow-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{addOns.systemDiskSizeGB > 0 ? "ON" : "OFF"}</button>
                     </div>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">Object Storage (TOS)</label>
-                    <div className="flex gap-2 items-center">
-                      <button onClick={() => setTosConfig({ ...tosConfig, enabled: !tosConfig.enabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${tosConfig.enabled ? "bg-green-600/20 text-green-400 border-green-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{tosConfig.enabled ? "ON" : "OFF"}</button>
-                      {tosConfig.enabled && (
-                        <>
-                          <select value={tosConfig.storageClass} onChange={(e) => setTosConfig({ ...tosConfig, storageClass: e.target.value as TOSStorageClass })} className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white">
-                            {tosPricing.map((t) => (<option key={t.storageClass} value={t.storageClass}>{t.label}</option>))}
+                    {addOns.systemDiskSizeGB > 0 && (
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[10px] text-[var(--text-secondary)] block mb-1">System Disk Type</label>
+                          <select value={addOns.systemDiskType} onChange={(e) => setAddOns({ ...addOns, systemDiskType: e.target.value as any })} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                            {volumePricing.map((v) => (<option key={v.type} value={v.type}>{v.label}</option>))}
                           </select>
-                          <input type="number" min={1} value={tosConfig.capacityGiB} onChange={(e) => setTosConfig({ ...tosConfig, capacityGiB: parseInt(e.target.value) || 0 })} className="w-16 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
-                          <span className="text-[10px] text-[var(--text-secondary)]">GiB</span>
-                        </>
-                      )}
-                    </div>
+                        </div>
+                        <div>
+                          <label className="text-[10px] text-[var(--text-secondary)] block mb-1">System Disk Size (GB)</label>
+                          <input type="number" min={20} max={2048} value={addOns.systemDiskSizeGB} onChange={(e) => setAddOns({ ...addOns, systemDiskSizeGB: parseInt(e.target.value) || 40 })} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                        </div>
+                        <div>
+                          <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Data Disk Type</label>
+                          <select value={addOns.dataDiskType} onChange={(e) => setAddOns({ ...addOns, dataDiskType: e.target.value as any })} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                            {volumePricing.map((v) => (<option key={v.type} value={v.type}>{v.label}</option>))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="text-[10px] text-[var(--text-secondary)] block mb-1">Data Disk Size (GB, max 10TB)</label>
+                          <input type="number" min={0} max={10240} value={addOns.dataDiskSizeGB} onChange={(e) => setAddOns({ ...addOns, dataDiskSizeGB: parseInt(e.target.value) || 0, dataDiskCount: (parseInt(e.target.value) || 0) > 0 ? 1 : 0 })} className="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                        </div>
+                        {/* Snapshot */}
+                        <div className="col-span-2 flex items-center gap-2 pt-2 border-t border-[var(--border-color)]/30">
+                          <label className="text-[10px] text-[var(--text-secondary)]">Snapshot</label>
+                          <button onClick={() => setAddOns({ ...addOns, snapshotEnabled: !addOns.snapshotEnabled, snapshotSizeGB: !addOns.snapshotEnabled ? addOns.systemDiskSizeGB + addOns.dataDiskSizeGB : 0 })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addOns.snapshotEnabled ? "bg-cyan-600/20 text-cyan-400 border-cyan-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{addOns.snapshotEnabled ? "ON" : "OFF"}</button>
+                          {addOns.snapshotEnabled && <span className="text-[10px] text-[var(--text-secondary)]">{addOns.snapshotSizeGB} GB ($0.017/GiB/mo)</span>}
+                        </div>
+                      </div>
+                    )}
                   </div>
-              </div>
+
+                  {/* EIP Settings */}
+                  <div className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-xs font-medium text-white">Elastic IP (EIP)</label>
+                      <button onClick={() => setAddOns({ ...addOns, eipEnabled: !addOns.eipEnabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addOns.eipEnabled ? "bg-orange-600/20 text-orange-400 border-orange-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{addOns.eipEnabled ? "ON" : "OFF"}</button>
+                    </div>
+                    {addOns.eipEnabled && (
+                      <div className="space-y-2">
+                        {/* Metering mode */}
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] text-[var(--text-secondary)]">Mode:</span>
+                          <button onClick={() => setAddOns({ ...addOns, eipMode: "traffic", eipEgressGB: addOns.eipEgressGB || 50 })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addOns.eipMode === "traffic" ? "bg-orange-600/20 text-orange-400 border-orange-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>Pay-by-data-transfer</button>
+                          <button onClick={() => setAddOns({ ...addOns, eipMode: "bandwidth" })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addOns.eipMode === "bandwidth" ? "bg-blue-600/20 text-blue-400 border-blue-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>Pay-by-bandwidth</button>
+                        </div>
+                        {addOns.eipMode === "traffic" ? (
+                          <div className="flex items-center gap-2">
+                            <label className="text-[10px] text-[var(--text-secondary)]">Egress (GB/mo):</label>
+                            <input type="number" min={0} max={10000} value={addOns.eipEgressGB} onChange={(e) => setAddOns({ ...addOns, eipEgressGB: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                            <span className="text-[10px] text-[var(--text-secondary)]">$0.09/GB + $0.006/hr IP fee</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <label className="text-[10px] text-[var(--text-secondary)]">Bandwidth (Mbps):</label>
+                            <input type="number" min={1} max={1000} value={addOns.eipBandwidthMbps} onChange={(e) => setAddOns({ ...addOns, eipBandwidthMbps: parseInt(e.target.value) || 1 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                            <span className="text-[10px] text-[var(--text-secondary)]">Tiered: 1-5Mbps $0.006/hr, {'>'}5Mbps $0.02/hr</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Object Storage */}
+                  <div className="bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-xs font-medium text-white">Object Storage (TOS)</label>
+                      <button onClick={() => setTosConfig({ ...tosConfig, enabled: !tosConfig.enabled })} className={`px-2 py-1 rounded text-[10px] font-medium border ${tosConfig.enabled ? "bg-green-600/20 text-green-400 border-green-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>{tosConfig.enabled ? "ON" : "OFF"}</button>
+                    </div>
+                    {tosConfig.enabled && (
+                      <div className="flex gap-2 items-center">
+                        <select value={tosConfig.storageClass} onChange={(e) => setTosConfig({ ...tosConfig, storageClass: e.target.value as TOSStorageClass })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white">
+                          {tosPricing.map((t) => (<option key={t.storageClass} value={t.storageClass}>{t.label}</option>))}
+                        </select>
+                        <input type="number" min={1} value={tosConfig.capacityGiB} onChange={(e) => setTosConfig({ ...tosConfig, capacityGiB: parseInt(e.target.value) || 0 })} className="w-16 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
+                        <span className="text-[10px] text-[var(--text-secondary)]">GiB</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </details>
             </div>
             )}
@@ -977,7 +1025,7 @@ export default function Home() {
                             {vkeInfra.eipBillingMode === "traffic" ? (
                               <div className="flex items-center gap-2">
                                 <input type="number" min={0} max={10000} value={vkeInfra.eipEgressGB} onChange={(e) => setVkeInfra({ ...vkeInfra, eipEgressGB: parseInt(e.target.value) || 0 })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-[10px] text-white text-center" />
-                                <span className="text-[10px] text-[var(--text-secondary)]">GB egress/mo ($0.081/GB + $0.02/hr IP fee)</span>
+                                <span className="text-[10px] text-[var(--text-secondary)]">GB egress/mo ($0.09/GB + $0.006/hr IP fee)</span>
                               </div>
                             ) : (
                               /* Subscription mode: bandwidth input */
@@ -1429,7 +1477,7 @@ export default function Home() {
           </div>
         )}
 
-        {result && <TCOResultView result={result} initialViewMode={inputMode === "bom" ? "bom" : "comparison"} vciResult={vciResult} rdsResult={rdsResult} kurs={kurs} />}
+        {result && <TCOResultView result={result} initialViewMode={inputMode === "bom" ? "bom" : "comparison"} vciResult={vciResult} rdsResult={rdsResult} kurs={kurs} bomSelections={inputMode === "bom" ? bomSelections : undefined} />}
       </main>
 
       {/* Not Understood Modal */}

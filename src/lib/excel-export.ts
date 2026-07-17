@@ -1,13 +1,15 @@
 "use client";
 
 import ExcelJS from "exceljs";
-import type { TCOResult, VCIResult, RDSResult } from "./types";
+import type { TCOResult, VCIResult, RDSResult, BOMSelection } from "./types";
 
 export interface ExportBOMParams {
   result: TCOResult;
   vciResult?: VCIResult | null;
   rdsResult?: RDSResult | null;
   kurs: number;
+  /** BOM selections with billing type info (PAYG vs SUBS) */
+  bomSelections?: BOMSelection[];
   /** When true, RDS and VKE sections are left empty for manual fill (default: true) */
   leaveRdsVkeEmpty?: boolean;
 }
@@ -538,137 +540,235 @@ function buildInfraItems(vciResult: VCIResult) {
 }
 
 /**
- * Fill the Production summary sheet.
+ * Fill the Production summary sheet following the Nurosoft reference pattern.
  *
- * Production sheet structure (from BOM-Template V2.xlsx):
- * - L1: KURS value
- * - L2: Total Monthly PAYG = G7+G14+G31+G21 (formula)
- * - L3: Total Yearly PAYG = L2*12 (formula)
- * - L4: Total Monthly SUBS = H7+H14+H31+H21 (formula)
- * - L5: Total Yearly SUBS = L4*12 (formula)
- * - L6: Saving Monthly = (L2-L4)/L2 (formula)
- * - L7: Saving Yearly = (L3-L5)/L3 (formula)
+ * Each instance (ECS, VKE node, VCI workload, RDS) gets its own row.
+ * Columns: A=No, B=Item, C=Specification Details, D=Qty,
+ *          E=PAYG(Hourly)USD, F=Subscription(Monthly)USD,
+ *          G=PAYG(IDR) formula =(E{row}*744)*$L$1, H=Subscription(IDR) formula =F{row}*L1,
+ *          I=Remarks
  *
- * Compute section (rows 3-8):
- *   row 3-5: headers, row 6: data, row 7: subtotal (=SUM(G6)), row 8: yearly (=G7*12)
- *   Columns: B=Item, C=Spec, D=Qty, E=PAYG USD, F=Subs USD, G=PAYG IDR, H=Subs IDR, I=Remarks
- *
- * Kubernetes section (rows 10-15):
- *   row 10-12: headers, row 13: data, row 14: subtotal (=SUM(G13)), row 15: yearly (=G14*12)
- *
- * Databases section (rows 17-22):
- *   row 17-19: headers, row 20: data, row 21: subtotal (=SUM(G20)), row 22: yearly (=G21*12)
- *
- * Others section (rows 24-32):
- *   row 24-26: headers, row 27-30: data (4 rows), row 31: subtotal (=SUM(G27:G30)), row 32: yearly (=G31*12)
+ * Template structure (before row insertion):
+ *   Compute:    R6 data(1), R7 subtotal=SUM(G6), R8 yearly=G7*12
+ *   Kubernetes: R13 data(1), R14 subtotal=SUM(G13), R15 yearly
+ *   Databases:  R20 data(1), R21 subtotal=SUM(G20), R22 yearly
+ *   Others:     R27-30 data(4), R31 subtotal=SUM(G27:G30), R32 yearly
+ *   Summary:    L1=KURS, L2=Total Monthly PAYG, L3=Yearly PAYG, L4=Total Monthly SUBS, L5=Yearly SUBS, L6=Saving Monthly, L7=Saving Yearly
  */
-function fillProductionSheet(ws: ExcelJS.Worksheet, params: ExportBOMParams, leaveRdsVkeEmpty: boolean) {
+function fillProductionSheet(ws: ExcelJS.Worksheet, params: ExportBOMParams, _leaveRdsVkeEmpty: boolean) {
   const { result, vciResult, rdsResult, kurs } = params;
+  const comparisons = result.comparisons;
 
-  // === Step 1: Update KURS at L1 ===
+  // === Step 1: KURS ===
   ws.getCell("L1").value = kurs;
 
-  // === Step 2: Compute section - row 6 data ===
-  // Fill ECS total into row 6
-  const ecsMonthlyUsd = result.totalByteplusMonthly;
-  const ecsMonthlyIdr = ecsMonthlyUsd * kurs;
-  const row6 = ws.getRow(6);
-  row6.getCell("B").value = "ECS Instances";
-  row6.getCell("C").value = `${result.comparisons.length} instance(s)`;
-  row6.getCell("D").value = result.comparisons.length;
-  row6.getCell("E").value = ecsMonthlyUsd / 744; // PAYG hourly USD
-  row6.getCell("F").value = ecsMonthlyUsd;       // Subscription monthly USD
-  row6.getCell("G").value = ecsMonthlyIdr;        // PAYG IDR
-  row6.getCell("H").value = ecsMonthlyIdr;        // Subs IDR
-  row6.getCell("I").value = "Auto-filled from BOM";
-  row6.commit();
-  // Subtotal formulas (row 7, 8) already exist in template: =SUM(G6), =G7*12
-
-  // === Step 3: Kubernetes section - row 13 data ===
-  // Leave empty by default (user fills manually)
-  const row13 = ws.getRow(13);
-  if (!leaveRdsVkeEmpty && vciResult) {
-    const vkeMonthlyUsd = vciResult.totalMonthly;
-    const vkeMonthlyIdr = vkeMonthlyUsd * kurs;
-    row13.getCell("B").value = "VKE Cluster";
-    row13.getCell("C").value = vciResult.infraConfig.vkeComputeMode === "ecs"
-      ? `ECS nodes: ${vciResult.ecsNodeResults?.length ?? 0}`
-      : `VCI workloads: ${vciResult.workloads.length}`;
-    row13.getCell("D").value = 1;
-    row13.getCell("E").value = vkeMonthlyUsd / 744;
-    row13.getCell("F").value = vkeMonthlyUsd;
-    row13.getCell("G").value = vkeMonthlyIdr;
-    row13.getCell("H").value = vkeMonthlyIdr;
-    row13.getCell("I").value = "Auto-filled from BOM";
-  } else {
-    // Clear data row
-    for (const col of ["B", "C", "D", "E", "F", "G", "H", "I"]) {
-      row13.getCell(col).value = null;
-    }
+  // === Step 2: Build data rows for each section ===
+  interface ProdDataRow {
+    name: string; spec: string; qty: number;
+    paygHourly: number; subsMonthly: number; remarks: string;
   }
-  row13.commit();
-  // Subtotal formulas (row 14, 15) already exist: =SUM(G13), =G14*12
-
-  // === Step 4: Databases section - row 20 data ===
-  // Leave empty by default (user fills manually)
-  const row20 = ws.getRow(20);
-  if (!leaveRdsVkeEmpty && rdsResult) {
-    const rdsMonthlyUsd = rdsResult.totalMonthly;
-    const rdsMonthlyIdr = rdsMonthlyUsd * kurs;
-    row20.getCell("B").value = "RDS Instances";
-    row20.getCell("C").value = `${rdsResult.instances.length} instance(s)`;
-    row20.getCell("D").value = rdsResult.instances.length;
-    row20.getCell("E").value = rdsMonthlyUsd / 744;
-    row20.getCell("F").value = rdsMonthlyUsd;
-    row20.getCell("G").value = rdsMonthlyIdr;
-    row20.getCell("H").value = rdsMonthlyIdr;
-    row20.getCell("I").value = "Auto-filled from BOM";
-  } else {
-    // Clear data row
-    for (const col of ["B", "C", "D", "E", "F", "G", "H", "I"]) {
-      row20.getCell(col).value = null;
-    }
-  }
-  row20.commit();
-  // Subtotal formulas (row 21, 22) already exist: =SUM(G20), =G21*12
-
-  // === Step 5: Others section - rows 27-30 data ===
-  // Always fill from VKE infrastructure costs
-  // Clear all 4 rows first
-  for (let r = 27; r <= 30; r++) {
-    const row = ws.getRow(r);
-    for (const col of ["B", "C", "D", "E", "F", "G", "H", "I"]) {
-      row.getCell(col).value = null;
-    }
-    row.commit();
+  interface OthersDataRow {
+    name: string; spec: string; qty: number;
+    paygHourly: number; subsMonthly: number; remarks: string;
+    paygFormula?: string; // custom G formula override (e.g. EIP)
   }
 
+  // --- Compute (ECS) data rows ---
+  const ecsRows: ProdDataRow[] = comparisons.map((c) => {
+    const inst = c.matchedByteplus;
+    const sel = params.bomSelections?.find(s => s.instanceType === inst.instanceType);
+    const count = sel?.count || 1;
+    return {
+      name: inst.instanceType,
+      spec: `- Instance Type: ${inst.instanceType} (${inst.vcpu}Core ${inst.memoryGB}GB RAM)`,
+      qty: count,
+      paygHourly: inst.pricePerHour,
+      subsMonthly: inst.pricePerMonth,
+      remarks: sel?.billingType === "subscription" ? "Subscription" : "PAYG",
+    };
+  });
+
+  // --- Kubernetes (VKE) data rows ---
+  const vkeRows: ProdDataRow[] = [];
+  if (vciResult) {
+    if (vciResult.ecsNodeResults) {
+      for (const n of vciResult.ecsNodeResults) {
+        vkeRows.push({
+          name: `VKE Node ${n.instanceType}`,
+          spec: `- Instance Type: ${n.instanceType} (${n.vcpu}Core ${n.memoryGB}GB RAM)`,
+          qty: 1,
+          paygHourly: n.pricePerHour,
+          subsMonthly: n.pricePerMonth,
+          remarks: "Managed Node Pool",
+        });
+      }
+    }
+    for (const w of vciResult.workloads) {
+      vkeRows.push({
+        name: `VCI ${w.workload.name}`,
+        spec: `- Family: ${w.workload.family} (${w.workload.vcpu}vCPU ${w.workload.memoryGB}GB) x${w.workload.replicas} replicas`,
+        qty: w.workload.replicas,
+        paygHourly: w.hourlyPerInstance,
+        subsMonthly: w.totalMonthly,
+        remarks: "VCI Serverless",
+      });
+    }
+  }
+
+  // --- Databases (RDS) data rows ---
+  const rdsRows: ProdDataRow[] = [];
+  if (rdsResult) {
+    for (const r of rdsResult.instances) {
+      rdsRows.push({
+        name: r.config.spec || "redis",
+        spec: `- Engine: ${r.config.engine} | ${r.vcpu}C/${r.memoryGB}G | ${r.config.nodeCount} nodes | ${r.config.storageGB}GB storage`,
+        qty: r.config.nodeCount,
+        paygHourly: r.config.billingMode === "payg" ? r.nodeMonthly / 720 : 0,
+        subsMonthly: r.config.billingMode === "subscription" ? r.totalMonthly : 0,
+        remarks: r.config.billingMode === "payg" ? "Pay-as-you-go" : "Subscription",
+      });
+    }
+  }
+
+  // --- Others data rows ---
+  const ecsEipMonthly = comparisons.reduce((s, c) => s + (c.addOnCosts.eipMonthly || 0), 0);
+  const ecsSnapshotMonthly = comparisons.reduce((s, c) => s + (c.addOnCosts.snapshotMonthly || 0), 0);
+  const othersRows: OthersDataRow[] = [];
+  // ECS EIP
+  if (ecsEipMonthly > 0) {
+    const egress = result.defaultAddOns?.eipEgressGB || 50;
+    const eipCount = comparisons.length;
+    othersRows.push({
+      name: "EIP",
+      spec: `- Static IP: ${eipCount}\n- Data Transfer: ${egress}GB/IP`,
+      qty: eipCount,
+      paygHourly: 0.006 + 0.09,
+      subsMonthly: 0,
+      remarks: "PAYG",
+      paygFormula: `((0.006*744)+(0.09*${egress}))*${eipCount}*$L$1`,
+    });
+  }
+  // ECS Snapshot
+  if (ecsSnapshotMonthly > 0) {
+    othersRows.push({
+      name: "Snapshot",
+      spec: "- ECS disk snapshot",
+      qty: 1,
+      paygHourly: ecsSnapshotMonthly / 744,
+      subsMonthly: 0,
+      remarks: "PAYG",
+    });
+  }
+  // VKE infrastructure items (Cluster Mgmt, NAT, CLB, EIP, CR, EBS, TLS, NAS, VMP)
   if (vciResult) {
     const infraItems = buildInfraItems(vciResult);
-    const maxRows = 4; // Template has 4 data rows (27-30)
-    for (let i = 0; i < Math.min(infraItems.length, maxRows); i++) {
-      const item = infraItems[i];
-      const row = ws.getRow(27 + i);
-      row.getCell("B").value = item.name;
-      row.getCell("C").value = item.desc;
-      row.getCell("D").value = 1;
-      row.getCell("E").value = item.monthly / 744; // PAYG hourly
-      row.getCell("F").value = item.monthly;        // Subs monthly
-      row.getCell("G").value = item.monthly * kurs;  // PAYG IDR
-      row.getCell("H").value = item.monthly * kurs;  // Subs IDR
-      row.getCell("I").value = item.type;
-      row.commit();
+    for (const item of infraItems) {
+      othersRows.push({
+        name: item.name,
+        spec: item.desc,
+        qty: 1,
+        paygHourly: item.monthly / 744,
+        subsMonthly: 0,
+        remarks: item.type,
+      });
     }
   }
-  // Subtotal formulas (row 31, 32) already exist: =SUM(G27:G30), =G31*12
 
-  // === Step 6: Verify summary formulas (L2-L7) are intact ===
-  // These should already exist in the template:
-  // L2 = =G7+G14+G31+G21 (Total Monthly PAYG)
-  // L3 = =L2*12 (Total Yearly PAYG)
-  // L4 = =H7+H14+H31+H21 (Total Monthly SUBS)
-  // L5 = =L4*12 (Total Yearly SUBS)
-  // L6 = =((L2-L4)/L2) (Saving Monthly)
-  // L7 = =((L3-L5)/L3) (Saving Yearly)
-  // We don't touch these - they auto-calculate from the subtotals
+  // === Step 3: Fill each section (insert rows if needed) ===
+  // Process top-to-bottom, tracking cumulative shift.
+  let shift = 0;
+
+  /**
+   * Fill a Production sheet section with data rows.
+   * Inserts rows into the worksheet if more data rows are needed than the template provides.
+   * Updates subtotal and yearly formulas with correct ranges.
+   * Returns the subtotal row number (for summary formula references).
+   */
+  function fillProdSection(
+    baseDataStart: number,  // template's first data row
+    templateDataRows: number, // how many data rows the template has
+    dataRows: ProdDataRow[] | OthersDataRow[],
+    isOthers: boolean = false
+  ): number {
+    const dataStart = baseDataStart + shift;
+    const needed = Math.max(1, dataRows.length); // at least 1 row
+    const insertCount = Math.max(0, needed - templateDataRows);
+
+    if (insertCount > 0) {
+      // Insert rows after the last template data row (before subtotal)
+      // spliceRows(start, removeCount, ...rowsToInsert) — each row is an array
+      const emptyRows: any[][] = Array.from({ length: insertCount }, () => []);
+      ws.spliceRows(dataStart + templateDataRows, 0, ...emptyRows);
+      shift += insertCount;
+    }
+
+    const totalDataRows = Math.max(needed, templateDataRows);
+    const dataEnd = dataStart + dataRows.length - 1;
+    const subRow = dataStart + totalDataRows;       // subtotal row
+    const yearRow = subRow + 1;                       // yearly row
+
+    // Fill data rows
+    for (let i = 0; i < dataRows.length; i++) {
+      const row = ws.getRow(dataStart + i);
+      const d = dataRows[i] as (ProdDataRow & OthersDataRow);
+      const rowNum = dataStart + i;
+      row.getCell("A").value = i + 1;
+      row.getCell("B").value = d.name;
+      row.getCell("C").value = d.spec;
+      row.getCell("D").value = d.qty > 1 ? d.qty : null;
+      row.getCell("E").value = d.paygHourly;
+      row.getCell("F").value = d.subsMonthly;
+      // G: PAYG IDR formula
+      if (isOthers && d.paygFormula) {
+        row.getCell("G").value = { formula: d.paygFormula };
+      } else {
+        const qtyMul = d.qty > 1 ? `*${d.qty}` : "";
+        row.getCell("G").value = { formula: `(E${rowNum}*744)${qtyMul}*$L$1` };
+      }
+      // H: SUBS IDR formula
+      const qtyMulH = d.qty > 1 ? `*${d.qty}` : "";
+      row.getCell("H").value = { formula: `F${rowNum}${qtyMulH}*L1` };
+      row.getCell("I").value = d.remarks;
+      row.commit();
+    }
+
+    // Clear unused data rows (template has more rows than data)
+    for (let i = dataRows.length; i < totalDataRows; i++) {
+      const row = ws.getRow(dataStart + i);
+      for (const col of ["A", "B", "C", "D", "E", "F", "G", "H", "I"]) {
+        row.getCell(col).value = null;
+      }
+      row.commit();
+    }
+
+    // Update subtotal formulas
+    const lastDataRow = dataStart + Math.max(dataRows.length, 1) - 1;
+    ws.getCell(`G${subRow}`).value = { formula: `SUM(G${dataStart}:G${lastDataRow})` };
+    ws.getCell(`H${subRow}`).value = { formula: `SUM(H${dataStart}:H${lastDataRow})` };
+    // Update yearly formulas
+    ws.getCell(`G${yearRow}`).value = { formula: `G${subRow}*12` };
+    ws.getCell(`H${yearRow}`).value = { formula: `H${subRow}*12` };
+
+    return subRow;
+  }
+
+  // Fill sections top-to-bottom (each insertion shifts subsequent sections)
+  const computeSubRow = fillProdSection(6, 1, ecsRows, false);          // Compute: R6, 1 template row
+  const k8sSubRow = fillProdSection(13, 1, vkeRows, false);            // Kubernetes: R13, 1 template row
+  const dbSubRow = fillProdSection(20, 1, rdsRows, false);             // Databases: R20, 1 template row
+  const othersSubRow = fillProdSection(27, 4, othersRows, true);       // Others: R27-30, 4 template rows
+
+  // === Step 4: Update summary formulas (L2-L7) ===
+  // L2 = Total Monthly PAYG = sum of all section subtotal G cells
+  ws.getCell("L2").value = { formula: `G${computeSubRow}+G${k8sSubRow}+G${dbSubRow}+G${othersSubRow}` };
+  // L3 = Total Yearly PAYG
+  ws.getCell("L3").value = { formula: `L2*12` };
+  // L4 = Total Monthly SUBS = sum of all section subtotal H cells
+  ws.getCell("L4").value = { formula: `H${computeSubRow}+H${k8sSubRow}+H${dbSubRow}+H${othersSubRow}` };
+  // L5 = Total Yearly SUBS
+  ws.getCell("L5").value = { formula: `L4*12` };
+  // L6 = Saving Monthly SUBS
+  ws.getCell("L6").value = { formula: `((L2-L4)/L2)` };
+  // L7 = Saving Yearly SUBS
+  ws.getCell("L7").value = { formula: `((L3-L5)/L3)` };
 }

@@ -3,61 +3,55 @@
 // Source: https://www.byteplus.com/en/pricing?product=volume&tab=1 (updated 2026-07-09)
 
 // ==================== VOLUME (DISK) PRICING ====================
-export type VolumeType = "ESSD_PL0" | "ESSD_PL1" | "ESSD_PL2" | "ESSD_FlexPL" | "TSSD_TL0" | "PTSSD";
+// Source: https://www.byteplus.com/en/pricing?product=volume&tab=1
+// Source: https://docs.byteplus.com/en/docs/ecs/Volume-specifications
+// Region: Asia Pacific (Jakarta) — list price
+export type VolumeType = "ESSD_PL0" | "ESSD_FlexPL" | "TSSD_TL0";
 
 export interface VolumePricing {
   type: VolumeType;
   label: string;
   description: string;
+  maxIOPS: string;
+  maxThroughput: string;
   paygPerGiBPerHour: number;   // USD/GiB/hour
   subscriptionPerGiBPerMonth: number; // USD/GiB/month
 }
 
-// Region: Asia Pacific (Jakarta) — representative APAC pricing
 export const volumePricing: VolumePricing[] = [
   {
     type: "ESSD_PL0",
     label: "ESSD PL0",
-    description: "Entry-level SSD, basic workloads (20GB-32TB)",
+    description: "Balanced IOPS & throughput, low latency (20GB-32TB)",
+    maxIOPS: "10,000",
+    maxThroughput: "180 MB/s",
     paygPerGiBPerHour: 0.000182,
     subscriptionPerGiBPerMonth: 0.0762,
   },
   {
-    type: "ESSD_PL1",
-    label: "ESSD PL1",
-    description: "Standard SSD, general workloads (not listed on current pricing page)",
-    paygPerGiBPerHour: 0.0000833,
-    subscriptionPerGiBPerMonth: 0.06,
-  },
-  {
-    type: "ESSD_PL2",
-    label: "ESSD PL2",
-    description: "High-performance SSD, databases (not listed on current pricing page)",
-    paygPerGiBPerHour: 0.0001667,
-    subscriptionPerGiBPerMonth: 0.12,
-  },
-  {
     type: "ESSD_FlexPL",
     label: "ESSD FlexPL",
-    description: "Flexible performance SSD, 100K IOPS/1000MBps (20GB-32TB)",
+    description: "High throughput, high IOPS, low latency (20GB-32TB)",
+    maxIOPS: "100,000",
+    maxThroughput: "1,000 MB/s",
     paygPerGiBPerHour: 0.000362,
     subscriptionPerGiBPerMonth: 0.1519,
   },
   {
     type: "TSSD_TL0",
-    label: "Throughput SSD (TSSD_TL0)",
+    label: "TSSD TL0",
     description: "High-throughput, big data workloads (40GB-32TB)",
+    maxIOPS: "20,000",
+    maxThroughput: "1,000 MB/s",
     paygPerGiBPerHour: 0.0003143,
     subscriptionPerGiBPerMonth: 0.15,
   },
-  {
-    type: "PTSSD",
-    label: "Ultra SSD (PTSSD)",
-    description: "Ultra-high performance, latency-sensitive (not listed on current pricing page)",
-    paygPerGiBPerHour: 0.0004167,
-    subscriptionPerGiBPerMonth: 0.30,
-  },
 ];
+
+// Snapshot pricing
+// Source: https://www.byteplus.com/en/pricing?product=volume&tab=1
+export const snapshotPricingPerGiBPerHour = 0.000023611; // USD/GiB/hour
+export const snapshotPricingPerGiBPerMonth = snapshotPricingPerGiBPerHour * 24 * 30; // ~$0.017/GiB/month
 
 // ==================== IMAGE (OS) PRICING ====================
 export type OSType = "Linux" | "Windows" | "RHEL" | "SUSE";
@@ -111,38 +105,48 @@ export interface EIPPricing {
   subscriptionPerMbpsPerMonth: number; // USD per Mbps/month
 }
 
-// EIP pricing updated per documentation
-// Source: https://docs.byteplus.com/en/docs/eip/Pay-as-you-go
-// Source: https://www.byteplus.com/en/pricing?product=EIP&tab=1
+// EIP pricing for Jakarta region
+// Source: Byteplus EIP pricing page (Asia Pacific - Jakarta)
+// Pay-by-bandwidth (PAYG): $0.006/Mbps/hr (1-5Mbps), $0.02/Mbps/hr (>5Mbps)
+// Pay-by-data-transfer (PAYG): $0.09/GB
+// Subscription (monthly): $2.85/Mbps/month (1-5Mbps), $11.45/Mbps/month (>5Mbps)
 export const eipPricing: EIPPricing[] = [
   {
-    // Pay-by-bandwidth: Subscription mode, charge per Mbps/month
-    // ~$11.5/mo per Mbps (from Byteplus pricing page for BGP multi-line)
     mode: "bandwidth",
-    label: "Pay-by-bandwidth (Subscription)",
-    paygPerUnitPerHour: 0.0125,           // PAYG fallback per Mbps/hr
-    subscriptionPerMbpsPerMonth: 11.5,    // USD per Mbps/month (Subscription)
+    label: "Pay-by-bandwidth",
+    paygPerUnitPerHour: 0.006,            // 1-5 Mbps: $0.006/Mbps/hr (PAYG)
+    subscriptionPerMbpsPerMonth: 2.85,    // 1-5 Mbps: $2.85/Mbps/month (Subs monthly)
   },
   {
-    // Pay-by-data-transfer: PAYG mode, charge per GB egress + IP config fee
-    // IP config fee: $0.02/hr (waived if quota < 1000)
-    // Data transfer: ~$0.081/GB egress
     mode: "traffic",
-    label: "Pay-by-data-transfer (PAYG)",
-    paygPerUnitPerHour: 0.081,   // USD per GB egress
+    label: "Pay-by-data-transfer",
+    paygPerUnitPerHour: 0.09,  // USD per GB egress
     subscriptionPerMbpsPerMonth: 0,
   },
 ];
 
-// EIP additional constants
-export const eipIpConfigFeePerHour = 0.02; // USD/hour IP config fee (waived if associated)
-export const eipDefaultEgressGB = 50;       // Default egress 50 GB/mo
-export const eipDefaultBandwidthMbps = 200; // Default bandwidth 200 Mbps
+// Pay-by-bandwidth tiered pricing (PAYG hourly) - Jakarta:
+export const eipBandwidthPaygTiers = {
+  tier1Max: 5,                    // 1-5 Mbps
+  tier1PerMbpsPerHour: 0.006,    // $0.006/Mbps/hr
+  tier2PerMbpsPerHour: 0.02,     // >5 Mbps: $0.02/Mbps/hr
+};
 
-// ==================== SNAPSHOT PRICING ====================
-// Source: https://www.byteplus.com/en/pricing?product=volume&tab=1
-export const snapshotPricingPerGiBPerHour = 0.000023611; // USD/GiB/hour
-export const snapshotPricingPerGiBPerMonth = snapshotPricingPerGiBPerHour * 24 * 30; // ~$0.017/GiB/month
+// Pay-by-bandwidth tiered pricing (Subscription monthly) - Jakarta:
+export const eipBandwidthSubsTiers = {
+  tier1Max: 5,                     // 1-5 Mbps
+  tier1PerMbpsPerMonth: 2.85,      // $2.85/Mbps/month
+  tier2Max: 5,                     // (not used, kept for compatibility)
+  tier2PerMbpsPerMonth: 2.85,      // same as tier1
+  tier3PerMbpsPerMonth: 11.45,     // >5 Mbps: $11.45/Mbps/month
+};
+
+// Pay-by-data-transfer constants - Jakarta:
+// IP config fee: $0.006/hr but WAIVED when EIP is associated with ECS (quota <= 1000)
+export const eipIpConfigFeePerHour = 0.006; // USD/hour (waived if associated with ECS)
+export const eipTrafficPerGB = 0.09;        // USD per GB egress
+export const eipDefaultEgressGB = 50;        // Default egress 50 GB/mo
+export const eipDefaultBandwidthMbps = 200;  // Default bandwidth 200 Mbps
 
 // ==================== HELPER FUNCTIONS ====================
 
@@ -390,15 +394,6 @@ export const clbPricing = {
   specLargePerHour: 0.0833,      // Large: 500k max conn, 10k new conn/s
   description: "Load balancing for ingress traffic. Instance fee + spec config fee + internet fee (EIP).",
   docUrl: "https://docs.byteplus.com/en/docs/clb/Billing-02",
-};
-
-// VPC (Virtual Private Cloud) - FREE
-// Source: https://docs.byteplus.com/en/docs/vpc/Billing
-export const vpcPricing = {
-  label: "Virtual Private Cloud (VPC)",
-  monthlyBase: 0,
-  description: "VPC, Subnet, Route Table, Security Group, Network ACL - all free. Flow Log & Traffic Mirror have separate billing.",
-  docUrl: "https://docs.byteplus.com/en/docs/vpc/Billing",
 };
 
 // VKE Cluster Management - Pay-as-you-go

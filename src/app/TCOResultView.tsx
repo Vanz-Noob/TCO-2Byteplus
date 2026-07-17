@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TCOResult as TCOResultType, VCIResult, RDSResult } from "@/lib/types";
+import { TCOResult as TCOResultType, VCIResult, RDSResult, BOMSelection } from "@/lib/types";
 import { getProviderLabel } from "@/lib/parser";
 import { volumePricing, osPricing, tosPricing } from "@/lib/additional-pricing";
 import ByteplusBOM from "./ByteplusBOM";
@@ -12,9 +12,10 @@ interface Props {
   vciResult?: VCIResult | null;
   rdsResult?: RDSResult | null;
   kurs?: number;
+  bomSelections?: BOMSelection[];
 }
 
-export default function TCOResultView({ result, initialViewMode, vciResult, rdsResult, kurs }: Props) {
+export default function TCOResultView({ result, initialViewMode, vciResult, rdsResult, kurs, bomSelections }: Props) {
   const [viewMode, setViewMode] = useState<"comparison" | "bom">(initialViewMode || "comparison");
   const isSavings = result.totalMonthlySavings > 0;
   const defaultAddOns = result.defaultAddOns;
@@ -31,7 +32,7 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
             Bill of Materials
           </button>
         </div>
-        <ByteplusBOM result={result} vciResult={vciResult} rdsResult={rdsResult} kurs={kurs} />
+        <ByteplusBOM result={result} vciResult={vciResult} rdsResult={rdsResult} kurs={kurs} bomSelections={bomSelections} />
       </div>
     );
   }

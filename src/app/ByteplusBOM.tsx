@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TCOResult as TCOResultType, VCIResult, RDSResult } from "@/lib/types";
+import { TCOResult as TCOResultType, VCIResult, RDSResult, BOMSelection } from "@/lib/types";
 import { volumePricing } from "@/lib/additional-pricing";
 import { exportBOMToExcel } from "@/lib/excel-export";
 
@@ -10,9 +10,10 @@ interface Props {
   vciResult?: VCIResult | null;
   rdsResult?: RDSResult | null;
   kurs?: number;
+  bomSelections?: BOMSelection[];
 }
 
-export default function ByteplusBOM({ result, vciResult, rdsResult, kurs }: Props) {
+export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSelections }: Props) {
   const { comparisons, targetRegion } = result;
 
   // Editable KURS state
@@ -57,138 +58,67 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs }: Prop
   };
 
   // Combined totals
-  const ecsMonthly = result.totalByteplusMonthly;
-  const vkeMonthly = vciResult?.totalMonthly ?? 0;
+  // ECS monthly = compute + disk + OS only (EIP and Snapshot go to Others)
+  const ecsSnapshotMonthly = comparisons.reduce((sum, c) => sum + (c.addOnCosts.snapshotMonthly || 0), 0);
+  const ecsEipMonthly = comparisons.reduce((sum, c) => sum + (c.addOnCosts.eipMonthly || 0), 0);
+  const ecsMonthly = result.totalByteplusMonthly - ecsSnapshotMonthly - ecsEipMonthly;
+
+  // VKE monthly = compute only (nodes + workloads); infra addons go to Others
+  const vkeComputeMonthly = vciResult?.totalComputeMonthly ?? 0;
   const rdsMonthly = rdsResult?.totalMonthly ?? 0;
-  const othersMonthly = vciResult?.totalInfraMonthly ?? 0;
-  const grandTotalMonthly = ecsMonthly + vkeMonthly + rdsMonthly;
+
+  // Build VKE infrastructure items list (matches excel-export.ts buildInfraItems pattern)
+  interface InfraItem { name: string; desc: string; type: string; price: string; monthly: number; }
+  const vkeInfraItems: InfraItem[] = [];
+  if (vciResult) {
+    vkeInfraItems.push({
+      name: "VKE Cluster Mgmt",
+      desc: "Control plane",
+      type: "PAYG",
+      price: `$${(vciResult.vkeClusterMonthly / 720).toFixed(4)}/hr`,
+      monthly: vciResult.vkeClusterMonthly,
+    });
+    if (vciResult.natGatewayMonthly > 0) {
+      vkeInfraItems.push({ name: "NAT Gateway", desc: "Pay-by-CU", type: "PAYG", price: "-", monthly: vciResult.natGatewayMonthly });
+    }
+    if (vciResult.clbMonthly > 0) {
+      vkeInfraItems.push({ name: "CLB", desc: vciResult.infraConfig.clbSpec, type: "PAYG", price: "-", monthly: vciResult.clbMonthly });
+    }
+    if (vciResult.eipMonthly > 0) {
+      vkeInfraItems.push({
+        name: "EIP",
+        desc: vciResult.infraConfig.eipBillingMode === "traffic"
+          ? `PAYG ${vciResult.infraConfig.eipEgressGB}GB egress`
+          : `Subs ${vciResult.infraConfig.eipBandwidthMbps} Mbps`,
+        type: vciResult.infraConfig.eipBillingMode === "traffic" ? "PAYG" : "Subscription",
+        price: "-",
+        monthly: vciResult.eipMonthly,
+      });
+    }
+    if (vciResult.containerRegistryMonthly > 0) {
+      vkeInfraItems.push({ name: "Container Registry", desc: "CR Enterprise", type: "PAYG", price: "-", monthly: vciResult.containerRegistryMonthly });
+    }
+    if (vciResult.ebsMonthly > 0) {
+      vkeInfraItems.push({ name: "EBS", desc: `${vciResult.infraConfig.ebsType} ${vciResult.infraConfig.ebsSizeGB}GB`, type: "Subscription", price: "-", monthly: vciResult.ebsMonthly });
+    }
+    if (vciResult.tlsMonthly > 0) {
+      vkeInfraItems.push({ name: "TLS", desc: "Log service", type: "PAYG", price: "-", monthly: vciResult.tlsMonthly });
+    }
+    if (vciResult.nasMonthly > 0) {
+      vkeInfraItems.push({ name: "FileNAS", desc: `${vciResult.infraConfig.nasSizeGiB} GiB`, type: "PAYG", price: "-", monthly: vciResult.nasMonthly });
+    }
+    if (vciResult.vmpMonthly > 0) {
+      vkeInfraItems.push({ name: "VMP", desc: "Monitoring", type: "PAYG", price: "-", monthly: vciResult.vmpMonthly });
+    }
+  }
+  const vkeInfraMonthly = vkeInfraItems.reduce((sum, item) => sum + item.monthly, 0);
+
+  // Others: EIP + Snapshot from ECS instances + all VKE infrastructure addons
+  const othersMonthly = ecsEipMonthly + ecsSnapshotMonthly + vkeInfraMonthly;
+  const grandTotalMonthly = ecsMonthly + vkeComputeMonthly + rdsMonthly + othersMonthly;
 
   const fmt = (n: number) => n.toFixed(2);
   const idr = (n: number) => fmt(n * kursValue);
-
-  // Build CSV export (template format)
-  const exportCSV = () => {
-    const rows: string[][] = [];
-
-    // ECS Section
-    rows.push(["=== Elastic Compute Services ==="]);
-    rows.push(["No", "Item", "Provider", "vCPU", "RAM (GB)", "System Disk (GB)", "IOPS", "Disk Type", "Data Disk (GB)", "IOPS", "Disk Type", "OS/Engine", "Region", "Qty", "Price/Hours (USD)", "Price/month (USD)", "Price/year (USD)", "IDR Monthly", "KURS"]);
-    let no = 1;
-    comparisons.forEach((c) => {
-      const inst = c.matchedByteplus;
-      rows.push([
-        String(no++), inst.instanceType, "BytePlus",
-        String(inst.vcpu), String(inst.memoryGB),
-        String(c.instanceAddOn.systemDiskSizeGB), "-", c.instanceAddOn.systemDiskType,
-        String(c.instanceAddOn.dataDiskSizeGB || 0), "-", c.instanceAddOn.dataDiskType,
-        c.instanceAddOn.osType, targetRegion, "1",
-        fmt(inst.pricePerHour), fmt(inst.pricePerMonth), fmt(inst.pricePerMonth * 12),
-        idr(inst.pricePerMonth), String(kursValue)
-      ]);
-    });
-    rows.push(["", "", "", "", "", "", "", "", "", "", "", "", "", "Total", "", fmt(ecsMonthly), fmt(ecsMonthly * 12), idr(ecsMonthly), ""]);
-    rows.push([]);
-
-    // Kubernetes/VKE Section
-    rows.push(["=== Kubernetes / VKE ==="]);
-    rows.push(["No", "Item", "K8s Version", "Cluster Spec", "Node Pool", "Instance Type", "Node vCPU", "Node RAM (GB)", "Number Nodes", "OS", "System Disk (GB)", "Disk Type", "Data Disk (GB)", "Disk Type", "Region", "Qty", "Price/Hours (USD)", "Price/month (USD)", "Price/year (USD)", "IDR Monthly", "KURS"]);
-    no = 1;
-    if (vciResult) {
-      if (vciResult.ecsNodeResults && vciResult.ecsNodeResults.length > 0) {
-        vciResult.ecsNodeResults.forEach((n) => {
-          rows.push([
-            String(no++), `VKE Node ${n.instanceType}`, "1.30", "Managed", "Managed Node Pool",
-            n.instanceType, String(n.vcpu), String(n.memoryGB), "1", "Linux", "100", "ESSD PL0", "0", "-", targetRegion, "1",
-            fmt(n.pricePerHour), fmt(n.pricePerMonth), fmt(n.pricePerMonth * 12),
-            idr(n.pricePerMonth), String(kursValue)
-          ]);
-        });
-      }
-      vciResult.workloads.forEach((w) => {
-        rows.push([
-          String(no++), `VCI ${w.workload.name}`, "1.30", "VCI Serverless", "-",
-          w.workload.family, String(w.workload.vcpu), String(w.workload.memoryGB), String(w.workload.replicas), "Container", "-", "-", "-", "-", targetRegion, "1",
-          fmt(w.hourlyPerInstance), fmt(w.totalMonthly), fmt(w.totalMonthly * 12),
-          idr(w.totalMonthly), String(kursValue)
-        ]);
-      });
-    }
-    rows.push(["", "", "", "", "", "", "", "", "", "", "", "", "", "", "Total", "", fmt(vkeMonthly), fmt(vkeMonthly * 12), idr(vkeMonthly), ""]);
-    rows.push([]);
-
-    // Database/RDS Section
-    rows.push(["=== Databases (RDS) ==="]);
-    rows.push(["No", "Item", "Provider", "Product Type", "Zone Type", "vCPU", "RAM (GB)", "Storage (GB)", "Engine Type", "Nodes", "Read-only", "Storage Type", "Region", "Qty", "Price/Hours (USD)", "Price/month (USD)", "Price/year (USD)", "IDR Monthly", "KURS"]);
-    no = 1;
-    if (rdsResult) {
-      rdsResult.instances.forEach((r) => {
-        rows.push([
-          String(no++), r.config.spec || "redis", "BytePlus",
-          r.config.engine === "redis" ? "Cache" : "RDS", "Multi Zone",
-          String(r.vcpu), String(r.memoryGB), String(r.config.storageGB),
-          r.config.engine, String(r.config.nodeCount), "-",
-          r.config.engine === "redis" ? "Included" : "ESSD PL1",
-          targetRegion, String(r.config.nodeCount),
-          r.config.billingMode === "payg" ? fmt(r.nodeMonthly / 720) : "-",
-          fmt(r.totalMonthly), fmt(r.totalYearly),
-          idr(r.totalMonthly), String(kursValue)
-        ]);
-      });
-    }
-    rows.push(["", "", "", "", "", "", "", "", "", "", "", "", "", "Total", "", fmt(rdsMonthly), fmt(rdsMonthly * 12), idr(rdsMonthly), ""]);
-    rows.push([]);
-
-    // Others (Infrastructure services)
-    rows.push(["=== Others (Infrastructure) ==="]);
-    rows.push(["No", "Item", "Provider", "Description", "Qty", "Type", "Price", "Price/month (USD)", "IDR Monthly", "KURS"]);
-    no = 1;
-    if (vciResult) {
-      // VKE Cluster
-      rows.push([String(no++), "VKE Cluster Mgmt", "BytePlus", "Control plane", "1", "PAYG", `$${(vciResult.vkeClusterMonthly/720).toFixed(4)}/hr`, fmt(vciResult.vkeClusterMonthly), idr(vciResult.vkeClusterMonthly), String(kursValue)]);
-      // NAT Gateway
-      if (vciResult.natGatewayMonthly > 0) rows.push([String(no++), "NAT Gateway", "BytePlus", "Pay-by-CU", "1", "PAYG", "-", fmt(vciResult.natGatewayMonthly), idr(vciResult.natGatewayMonthly), String(kursValue)]);
-      // CLB
-      if (vciResult.clbMonthly > 0) rows.push([String(no++), "CLB", "BytePlus", vciResult.infraConfig.clbSpec, "1", "PAYG", "-", fmt(vciResult.clbMonthly), idr(vciResult.clbMonthly), String(kursValue)]);
-      // EIP
-      if (vciResult.eipMonthly > 0) {
-        const eipDesc = vciResult.infraConfig.eipBillingMode === "traffic"
-          ? `PAYG ${vciResult.infraConfig.eipEgressGB}GB egress`
-          : `Subs ${vciResult.infraConfig.eipBandwidthMbps} Mbps`;
-        const eipType = vciResult.infraConfig.eipBillingMode === "traffic" ? "PAYG" : "Subscription";
-        rows.push([String(no++), "EIP", "BytePlus", eipDesc, "1", eipType, "-", fmt(vciResult.eipMonthly), idr(vciResult.eipMonthly), String(kursValue)]);
-      }
-      // Container Registry
-      if (vciResult.containerRegistryMonthly > 0) rows.push([String(no++), "Container Registry", "BytePlus", "CR Enterprise", "1", "PAYG", "-", fmt(vciResult.containerRegistryMonthly), idr(vciResult.containerRegistryMonthly), String(kursValue)]);
-      // EBS
-      if (vciResult.ebsMonthly > 0) rows.push([String(no++), "EBS", "BytePlus", `${vciResult.infraConfig.ebsType} ${vciResult.infraConfig.ebsSizeGB}GB`, "1", "Subs", "-", fmt(vciResult.ebsMonthly), idr(vciResult.ebsMonthly), String(kursValue)]);
-      // TLS
-      if (vciResult.tlsMonthly > 0) rows.push([String(no++), "TLS", "BytePlus", "Log service", "1", "PAYG", "-", fmt(vciResult.tlsMonthly), idr(vciResult.tlsMonthly), String(kursValue)]);
-      // NAS
-      if (vciResult.nasMonthly > 0) rows.push([String(no++), "FileNAS", "BytePlus", `${vciResult.infraConfig.nasSizeGiB} GiB`, "1", "PAYG", "-", fmt(vciResult.nasMonthly), idr(vciResult.nasMonthly), String(kursValue)]);
-      // VMP
-      if (vciResult.vmpMonthly > 0) rows.push([String(no++), "VMP", "BytePlus", "Monitoring", "1", "PAYG", "-", fmt(vciResult.vmpMonthly), idr(vciResult.vmpMonthly), String(kursValue)]);
-    }
-    rows.push(["", "", "", "", "", "", "Total", fmt(othersMonthly), idr(othersMonthly), ""]);
-    rows.push([]);
-
-    // Grand Total
-    rows.push(["=== GRAND TOTAL ==="]);
-    const grandMonthly = ecsMonthly + vkeMonthly + rdsMonthly;
-    rows.push(["Grand Total Monthly (USD)", fmt(grandMonthly)]);
-    rows.push(["Grand Total Monthly (IDR)", idr(grandMonthly)]);
-    rows.push(["Grand Total Yearly (USD)", fmt(grandMonthly * 12)]);
-    rows.push(["Grand Total Yearly (IDR)", idr(grandMonthly * 12)]);
-    rows.push(["KURS", String(kursValue)]);
-
-    const csv = rows.map((r) => r.map((c) => `"${c}"`).join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `byteplus-bom-template-${new Date().toISOString().split("T")[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
   // Excel export using original template
   const handleExcelExport = async () => {
@@ -204,6 +134,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs }: Prop
         vciResult,
         rdsResult,
         kurs: parsedKurs,
+        bomSelections,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Terjadi kesalahan saat mengekspor file Excel.";
@@ -262,15 +193,6 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs }: Prop
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
             )}
             {isExporting ? "Exporting..." : "Export Excel"}
-          </button>
-
-          {/* Export CSV Button */}
-          <button
-            onClick={exportCSV}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-green-600/20 text-green-400 border border-green-500/30 hover:bg-green-600/30 transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-            Export CSV
           </button>
         </div>
       </div>
@@ -469,9 +391,9 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs }: Prop
               <tfoot>
                 <tr className="border-t-2 border-[var(--border-color)] bg-white/[0.02]">
                   <td colSpan={15} className="px-2 py-3 font-semibold text-white text-xs">VKE Total</td>
-                  <td className="px-2 py-3 text-right font-semibold text-purple-400 text-xs">${fmt(vkeMonthly)}</td>
-                  <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">${fmt(vkeMonthly * 12)}</td>
-                  <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">Rp {idr(vkeMonthly)}</td>
+                  <td className="px-2 py-3 text-right font-semibold text-purple-400 text-xs">${fmt(vkeComputeMonthly)}</td>
+                  <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">${fmt(vkeComputeMonthly * 12)}</td>
+                  <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">Rp {idr(vkeComputeMonthly)}</td>
                   <td className="px-2 py-3"></td>
                 </tr>
               </tfoot>
@@ -551,174 +473,100 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs }: Prop
         </div>
       )}
 
-      {/* === Section 4: Others (Infrastructure) === */}
-      {vciResult && (
-        <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] overflow-hidden">
-          <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">INFRA</span>
-            <h3 className="text-lg font-semibold text-white">4. Others (Infrastructure Services)</h3>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr>
-                  <th className={thCls}>No</th>
-                  <th className={thCls}>Item</th>
-                  <th className={thCls}>Provider</th>
-                  <th className={thCls}>Description</th>
-                  <th className={thCls}>Qty</th>
-                  <th className={thCls}>Type</th>
-                  <th className={thCls}>Price</th>
-                  <th className={thCls}>Price/month (USD)</th>
-                  <th className={thCls}>IDR Monthly</th>
-                  <th className={thCls}>KURS</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-color)]">
-                {(() => {
-                  const rows: React.ReactNode[] = [];
-                  let no = 1;
-                  rows.push(
-                    <tr key="vke-cluster" className="hover:bg-white/[0.02] transition-colors">
-                      <td className={tdCls}>{no++}</td>
-                      <td className={`${tdCls} font-mono text-purple-400`}>VKE Cluster Mgmt</td>
-                      <td className={tdCls}>BytePlus</td>
-                      <td className={tdCls}>Control plane</td>
-                      <td className={tdCls}>1</td>
-                      <td className={tdCls}>PAYG</td>
-                      <td className={tdCls}>${(vciResult.vkeClusterMonthly / 720).toFixed(4)}/hr</td>
-                      <td className={tdRight}>${fmt(vciResult.vkeClusterMonthly)}</td>
-                      <td className={`${tdRight} text-green-400`}>Rp {idr(vciResult.vkeClusterMonthly)}</td>
-                      <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
-                    </tr>
-                  );
-                  if (vciResult.natGatewayMonthly > 0) rows.push(
-                    <tr key="nat" className="hover:bg-white/[0.02] transition-colors">
-                      <td className={tdCls}>{no++}</td>
-                      <td className={`${tdCls} font-mono`}>NAT Gateway</td>
-                      <td className={tdCls}>BytePlus</td>
-                      <td className={tdCls}>Pay-by-CU</td>
-                      <td className={tdCls}>1</td>
-                      <td className={tdCls}>PAYG</td>
-                      <td className={tdCls}>-</td>
-                      <td className={tdRight}>${fmt(vciResult.natGatewayMonthly)}</td>
-                      <td className={`${tdRight} text-green-400`}>Rp {idr(vciResult.natGatewayMonthly)}</td>
-                      <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
-                    </tr>
-                  );
-                  if (vciResult.clbMonthly > 0) rows.push(
-                    <tr key="clb" className="hover:bg-white/[0.02] transition-colors">
-                      <td className={tdCls}>{no++}</td>
-                      <td className={`${tdCls} font-mono`}>CLB</td>
-                      <td className={tdCls}>BytePlus</td>
-                      <td className={tdCls}>{vciResult.infraConfig.clbSpec}</td>
-                      <td className={tdCls}>1</td>
-                      <td className={tdCls}>PAYG</td>
-                      <td className={tdCls}>-</td>
-                      <td className={tdRight}>${fmt(vciResult.clbMonthly)}</td>
-                      <td className={`${tdRight} text-green-400`}>Rp {idr(vciResult.clbMonthly)}</td>
-                      <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
-                    </tr>
-                  );
-                  if (vciResult.eipMonthly > 0) rows.push(
-                    <tr key="eip" className="hover:bg-white/[0.02] transition-colors">
-                      <td className={tdCls}>{no++}</td>
-                      <td className={`${tdCls} font-mono`}>EIP</td>
-                      <td className={tdCls}>BytePlus</td>
-                      <td className={tdCls}>{vciResult.infraConfig.eipBillingMode === "traffic" ? `${vciResult.infraConfig.eipEgressGB} GB egress` : `${vciResult.infraConfig.eipBandwidthMbps} Mbps`}</td>
-                      <td className={tdCls}>1</td>
-                      <td className={tdCls}>PAYG</td>
-                      <td className={tdCls}>-</td>
-                      <td className={tdRight}>${fmt(vciResult.eipMonthly)}</td>
-                      <td className={`${tdRight} text-green-400`}>Rp {idr(vciResult.eipMonthly)}</td>
-                      <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
-                    </tr>
-                  );
-                  if (vciResult.containerRegistryMonthly > 0) rows.push(
-                    <tr key="cr" className="hover:bg-white/[0.02] transition-colors">
-                      <td className={tdCls}>{no++}</td>
-                      <td className={`${tdCls} font-mono`}>Container Registry</td>
-                      <td className={tdCls}>BytePlus</td>
-                      <td className={tdCls}>CR Enterprise</td>
-                      <td className={tdCls}>1</td>
-                      <td className={tdCls}>PAYG</td>
-                      <td className={tdCls}>-</td>
-                      <td className={tdRight}>${fmt(vciResult.containerRegistryMonthly)}</td>
-                      <td className={`${tdRight} text-green-400`}>Rp {idr(vciResult.containerRegistryMonthly)}</td>
-                      <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
-                    </tr>
-                  );
-                  if (vciResult.ebsMonthly > 0) rows.push(
-                    <tr key="ebs" className="hover:bg-white/[0.02] transition-colors">
-                      <td className={tdCls}>{no++}</td>
-                      <td className={`${tdCls} font-mono`}>EBS</td>
-                      <td className={tdCls}>BytePlus</td>
-                      <td className={tdCls}>{vciResult.infraConfig.ebsType} {vciResult.infraConfig.ebsSizeGB}GB</td>
-                      <td className={tdCls}>1</td>
-                      <td className={tdCls}>Subs</td>
-                      <td className={tdCls}>-</td>
-                      <td className={tdRight}>${fmt(vciResult.ebsMonthly)}</td>
-                      <td className={`${tdRight} text-green-400`}>Rp {idr(vciResult.ebsMonthly)}</td>
-                      <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
-                    </tr>
-                  );
-                  if (vciResult.tlsMonthly > 0) rows.push(
-                    <tr key="tls" className="hover:bg-white/[0.02] transition-colors">
-                      <td className={tdCls}>{no++}</td>
-                      <td className={`${tdCls} font-mono`}>TLS</td>
-                      <td className={tdCls}>BytePlus</td>
-                      <td className={tdCls}>Log service</td>
-                      <td className={tdCls}>1</td>
-                      <td className={tdCls}>PAYG</td>
-                      <td className={tdCls}>-</td>
-                      <td className={tdRight}>${fmt(vciResult.tlsMonthly)}</td>
-                      <td className={`${tdRight} text-green-400`}>Rp {idr(vciResult.tlsMonthly)}</td>
-                      <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
-                    </tr>
-                  );
-                  if (vciResult.nasMonthly > 0) rows.push(
-                    <tr key="nas" className="hover:bg-white/[0.02] transition-colors">
-                      <td className={tdCls}>{no++}</td>
-                      <td className={`${tdCls} font-mono`}>FileNAS</td>
-                      <td className={tdCls}>BytePlus</td>
-                      <td className={tdCls}>{vciResult.infraConfig.nasSizeGiB} GiB</td>
-                      <td className={tdCls}>1</td>
-                      <td className={tdCls}>PAYG</td>
-                      <td className={tdCls}>-</td>
-                      <td className={tdRight}>${fmt(vciResult.nasMonthly)}</td>
-                      <td className={`${tdRight} text-green-400`}>Rp {idr(vciResult.nasMonthly)}</td>
-                      <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
-                    </tr>
-                  );
-                  if (vciResult.vmpMonthly > 0) rows.push(
-                    <tr key="vmp" className="hover:bg-white/[0.02] transition-colors">
-                      <td className={tdCls}>{no++}</td>
-                      <td className={`${tdCls} font-mono`}>VMP</td>
-                      <td className={tdCls}>BytePlus</td>
-                      <td className={tdCls}>Monitoring</td>
-                      <td className={tdCls}>1</td>
-                      <td className={tdCls}>PAYG</td>
-                      <td className={tdCls}>-</td>
-                      <td className={tdRight}>${fmt(vciResult.vmpMonthly)}</td>
-                      <td className={`${tdRight} text-green-400`}>Rp {idr(vciResult.vmpMonthly)}</td>
-                      <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
-                    </tr>
-                  );
-                  return rows;
-                })()}
-              </tbody>
-              <tfoot>
-                <tr className="border-t-2 border-[var(--border-color)] bg-white/[0.02]">
-                  <td colSpan={7} className="px-2 py-3 font-semibold text-white text-xs">Others Total</td>
-                  <td className="px-2 py-3 text-right font-semibold text-cyan-400 text-xs">${fmt(othersMonthly)}</td>
-                  <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">Rp {idr(othersMonthly)}</td>
-                  <td className="px-2 py-3"></td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+      {/* === Section 4: Others (Infrastructure outside ECS, VKE, RDS) === */}
+      <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center gap-2">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">OTHERS</span>
+          <h3 className="text-lg font-semibold text-white">4. Others (Infrastructure Services)</h3>
         </div>
-      )}
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr>
+                <th className={thCls}>No</th>
+                <th className={thCls}>Item</th>
+                <th className={thCls}>Provider</th>
+                <th className={thCls}>Description</th>
+                <th className={thCls}>Qty</th>
+                <th className={thCls}>Type</th>
+                <th className={thCls}>Price</th>
+                <th className={thCls}>Price/month (USD)</th>
+                <th className={thCls}>IDR Monthly</th>
+                <th className={thCls}>KURS</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-color)]">
+              {(() => {
+                const rows: React.ReactNode[] = [];
+                let no = 1;
+                // ECS EIP
+                if (ecsEipMonthly > 0) rows.push(
+                  <tr key="ecs-eip" className="hover:bg-white/[0.02] transition-colors">
+                    <td className={tdCls}>{no++}</td>
+                    <td className={`${tdCls} font-mono`}>EIP</td>
+                    <td className={tdCls}>BytePlus</td>
+                    <td className={tdCls}>Elastic IP for ECS</td>
+                    <td className={tdCls}>1</td>
+                    <td className={tdCls}>PAYG</td>
+                    <td className={tdCls}>-</td>
+                    <td className={tdRight}>${fmt(ecsEipMonthly)}</td>
+                    <td className={`${tdRight} text-green-400`}>Rp {idr(ecsEipMonthly)}</td>
+                    <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
+                  </tr>
+                );
+                // ECS Snapshot
+                if (ecsSnapshotMonthly > 0) rows.push(
+                  <tr key="ecs-snapshot" className="hover:bg-white/[0.02] transition-colors">
+                    <td className={tdCls}>{no++}</td>
+                    <td className={`${tdCls} font-mono`}>Snapshot</td>
+                    <td className={tdCls}>BytePlus</td>
+                    <td className={tdCls}>ECS disk snapshot ($0.017/GiB/mo)</td>
+                    <td className={tdCls}>1</td>
+                    <td className={tdCls}>PAYG</td>
+                    <td className={tdCls}>$0.0000236/GiB/hr</td>
+                    <td className={tdRight}>${fmt(ecsSnapshotMonthly)}</td>
+                    <td className={`${tdRight} text-green-400`}>Rp {idr(ecsSnapshotMonthly)}</td>
+                    <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
+                  </tr>
+                );
+                // VKE Infrastructure addons
+                vkeInfraItems.forEach((item, idx) => {
+                  rows.push(
+                    <tr key={`vke-infra-${idx}`} className="hover:bg-white/[0.02] transition-colors">
+                      <td className={tdCls}>{no++}</td>
+                      <td className={`${tdCls} font-mono`}>{item.name}</td>
+                      <td className={tdCls}>BytePlus</td>
+                      <td className={tdCls}>{item.desc}</td>
+                      <td className={tdCls}>1</td>
+                      <td className={tdCls}>{item.type}</td>
+                      <td className={tdCls}>{item.price}</td>
+                      <td className={tdRight}>${fmt(item.monthly)}</td>
+                      <td className={`${tdRight} text-green-400`}>Rp {idr(item.monthly)}</td>
+                      <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
+                    </tr>
+                  );
+                });
+                if (rows.length === 0) rows.push(
+                  <tr key="empty">
+                    <td colSpan={10} className="px-2 py-8 text-center text-xs text-[var(--text-secondary)]">
+                      No additional infrastructure services. This section is reserved for services outside ECS, VKE, and RDS (e.g. EIP, Snapshot, KMS, VPN).
+                    </td>
+                  </tr>
+                );
+                return rows;
+              })()}
+            </tbody>
+            <tfoot>
+              <tr className="border-t-2 border-[var(--border-color)] bg-white/[0.02]">
+                <td colSpan={7} className="px-2 py-3 font-semibold text-white text-xs">Others Total</td>
+                <td className="px-2 py-3 text-right font-semibold text-cyan-400 text-xs">${fmt(othersMonthly)}</td>
+                <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">Rp {idr(othersMonthly)}</td>
+                <td className="px-2 py-3"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
 
       {/* === Summary Section === */}
       <div className="bg-[var(--bg-card)] rounded-xl border border-green-500/30 overflow-hidden">
@@ -749,11 +597,11 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs }: Prop
               {vciResult && (
                 <tr className="hover:bg-white/[0.02] transition-colors">
                   <td className={`${tdCls} font-medium text-white`}>Kubernetes / Microservices</td>
-                  <td className={tdRight}>${fmt(vkeMonthly)}</td>
-                  <td className={tdRight}>${fmt(vkeMonthly * 12)}</td>
-                  <td className={`${tdRight} text-green-400`}>{idr(vkeMonthly)}</td>
+                  <td className={tdRight}>${fmt(vkeComputeMonthly)}</td>
+                  <td className={tdRight}>${fmt(vkeComputeMonthly * 12)}</td>
+                  <td className={`${tdRight} text-green-400`}>{idr(vkeComputeMonthly)}</td>
                   <td className={tdRight}>-</td>
-                  <td className={`${tdRight} text-green-400`}>{idr(vkeMonthly * 12)}</td>
+                  <td className={`${tdRight} text-green-400`}>{idr(vkeComputeMonthly * 12)}</td>
                 </tr>
               )}
               {rdsResult && rdsResult.instances.length > 0 && (
@@ -766,7 +614,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs }: Prop
                   <td className={`${tdRight} text-green-400`}>{idr(rdsMonthly * 12)}</td>
                 </tr>
               )}
-              {vciResult && (
+              {othersMonthly > 0 && (
                 <tr className="hover:bg-white/[0.02] transition-colors">
                   <td className={`${tdCls} font-medium text-white`}>Others</td>
                   <td className={tdRight}>${fmt(othersMonthly)}</td>

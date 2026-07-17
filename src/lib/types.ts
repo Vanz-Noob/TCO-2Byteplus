@@ -1,7 +1,7 @@
 import type { VCIInstanceFamily, RDSEngine, RDSBillingMode } from "./additional-pricing";
 
 export type CloudProvider = "aws" | "gcp" | "azure";
-export type VolumeType = "ESSD_PL0" | "ESSD_PL1" | "ESSD_PL2" | "ESSD_FlexPL" | "TSSD_TL0" | "PTSSD";
+export type VolumeType = "ESSD_PL0" | "ESSD_FlexPL" | "TSSD_TL0";
 export type OSType = "Linux" | "Windows" | "RHEL" | "SUSE";
 export type EIPBillingMode = "bandwidth" | "traffic";
 export type ProcessorPreference = "intel" | "amd" | "any";
@@ -40,16 +40,17 @@ export interface ByteplusMatch {
 
 // Per-instance add-on configuration
 export interface InstanceAddOnConfig {
-  osType: OSType;            // default: Linux (free)
-  processorPreference: ProcessorPreference;  // default: any
+  osType: OSType;
+  processorPreference: ProcessorPreference;
   systemDiskType: VolumeType;
-  systemDiskSizeGB: number;  // default 40
+  systemDiskSizeGB: number;
   dataDiskType: VolumeType;
   dataDiskSizeGB: number;
   dataDiskCount: number;
-  eipEnabled: boolean;       // default: true (1 EIP per ECS)
-  eipMode: EIPBillingMode;   // default: traffic
-  eipBandwidthMbps: number;  // default: 200
+  eipEnabled: boolean;       // default: false
+  eipMode: EIPBillingMode;   // "bandwidth" = pay-by-bandwidth, "traffic" = pay-by-data-transfer
+  eipBandwidthMbps: number;  // Max bandwidth (Mbps)
+  eipEgressGB: number;       // Monthly egress data (GB) for traffic mode
   snapshotEnabled: boolean;
   snapshotSizeGB: number;
 }
@@ -61,12 +62,13 @@ export const DEFAULT_ADDONS: InstanceAddOnConfig = {
   processorPreference: "any",
   systemDiskType: "ESSD_PL0",
   systemDiskSizeGB: 40,
-  dataDiskType: "ESSD_PL1",
+  dataDiskType: "ESSD_PL0",
   dataDiskSizeGB: 0,
   dataDiskCount: 0,
   eipEnabled: false,
   eipMode: "traffic",
   eipBandwidthMbps: 200,
+  eipEgressGB: 50,
   snapshotEnabled: false,
   snapshotSizeGB: 0,
 };
@@ -139,9 +141,20 @@ export interface BOMSelection {
   instanceType: string;  // Byteplus instance type (e.g., "ecs.g3i.large")
   count: number;
   billingType?: "payg" | "subscription";  // PAYG or Subscription (default: payg)
+  diskEnabled?: boolean;    // Disk on/off (default: false - no disk)
+  systemDiskType?: VolumeType;
   systemDiskSizeGB?: number;
+  dataDiskType?: VolumeType;
   dataDiskSizeGB?: number;
   dataDiskCount?: number;
+  snapshotEnabled?: boolean;
+  snapshotSizeGB?: number;
+  // EIP granular settings
+  eipEnabled?: boolean;         // EIP on/off for this instance
+  eipBillingMode?: "payg" | "subscription";  // PAYG or Subscription
+  eipMetering?: "traffic" | "bandwidth";  // Pay-by-data-transfer or Pay-by-bandwidth
+  eipBandwidthMbps?: number;    // Max bandwidth (1-1000 Mbps)
+  eipEgressGB?: number;        // Monthly egress (GB) for traffic mode
   osType?: OSType;
 }
 
@@ -229,7 +242,7 @@ export const DEFAULT_VKE_INFRA: VKEInfraConfig = {
   crStorageGiB: 50,
   crPublicTrafficGB: 0,
   ebsEnabled: false,
-  ebsType: "ESSD_PL1",
+  ebsType: "ESSD_PL0",
   ebsSizeGB: 100,
   tlsEnabled: false,
   tlsWriteGB: 10,

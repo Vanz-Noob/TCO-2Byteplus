@@ -1,7 +1,58 @@
 import { InstanceSpec, ByteplusMatch, TCOComparison, TCOResult, CloudProvider, InstanceAddOnConfig, AddOnCosts, ProcessorPreference, ObjectStorageConfig, DEFAULT_TOS_CONFIG, BOMSelection, OSType, VCIWorkload, VKEInfraConfig, VCIWorkloadResult, VCIResult, RDSInstanceConfig, RDSResult, RDSInstanceResult } from "./types";
 import { byteplusCatalog, getPricingForRegion } from "./byteplus-catalog";
-import { calculateVolumeCost, calculateOSCost, calculateEIPCost, calculateSnapshotCost, calculateTOSCost, calculateVCICost, natGatewayPricing, clbPricing, containerRegistryPricing, vkeClusterPricing, tlsPricing, fileNasPricing, vmpPricing, calculateEIPCost as calcEIP, calculateRDSCost, rdsMySQLSpecs, rdsPostgreSQLSpecs, rdsSQLServerSpecs, rdsRedisSpecs, eipIpConfigFeePerHour } from "./additional-pricing";
-import { getCatalog } from "./catalog";
+import { calculateVolumeCost, calculateOSCost, calculateEIPCost, calculateSnapshotCost, calculateTOSCost, calculateVCICost, natGatewayPricing, clbPricing, containerRegistryPricing, vkeClusterPricing, tlsPricing, fileNasPricing, vmpPricing, calculateEIPCost as calcEIP, calculateRDSCost, eipIpConfigFeePerHour, eipTrafficPerGB, eipBandwidthPaygTiers, eipBandwidthSubsTiers } from "./additional-pricing";
+
+// Calculate EIP cost with granular tiered pricing
+// Source: https://docs.byteplus.com/id/docs/eip/Pay-as-you-go
+// Source: https://docs.byteplus.com/id/docs/eip/Subscription
+// Supports: Pay-by-data-transfer (PAYG) and Pay-by-bandwidth (PAYG + Subscription)
+function calculateEIPCostGranular(addOns: InstanceAddOnConfig): { monthly: number } {
+  const hoursPerMonth = 744; // 24 * 31
+  const bandwidth = addOns.eipBandwidthMbps || 200;
+  const egress = addOns.eipEgressGB || 0;
+
+  if (addOns.eipMode === "traffic") {
+    // Pay-by-data-transfer (PAYG): IP config fee + egress traffic fee
+    // IP config fee: $0.006/hour
+    // Data transfer fee: $0.09/GB
+    const ipConfigMonthly = eipIpConfigFeePerHour * hoursPerMonth;
+    const egressMonthly = eipTrafficPerGB * egress;
+    return { monthly: ipConfigMonthly + egressMonthly };
+  } else {
+    // Pay-by-bandwidth
+    const isSubscription = (addOns as any).eipBillingMode === "subscription" || false;
+
+    if (isSubscription) {
+      // Subscription (Asia Pacific): tiered monthly pricing
+      // 1-5 Mbps: $23/Mbps/month, >5 Mbps: $100/Mbps/month
+      const tier1Max = eipBandwidthSubsTiers.tier1Max; // 5
+      let monthly = 0;
+      if (bandwidth <= tier1Max) {
+        // 1-5 Mbps: flat rate
+        monthly = eipBandwidthSubsTiers.tier1PerMbpsPerMonth * bandwidth;
+      } else {
+        // >5 Mbps: tier1 (5 Mbps) + tier3 (bandwidth - 5)
+        monthly = eipBandwidthSubsTiers.tier1PerMbpsPerMonth * tier1Max
+          + eipBandwidthSubsTiers.tier3PerMbpsPerMonth * (bandwidth - tier1Max);
+      }
+      return { monthly };
+    } else {
+      // PAYG: tiered hourly pricing
+      // 1-5 Mbps: $0.063/Mbps/hr, >5 Mbps: $0.25/Mbps/hr
+      const tier1Max = eipBandwidthPaygTiers.tier1Max; // 5
+      let hourly = 0;
+      if (bandwidth <= tier1Max) {
+        hourly = eipBandwidthPaygTiers.tier1PerMbpsPerHour * bandwidth;
+      } else {
+        hourly = eipBandwidthPaygTiers.tier1PerMbpsPerHour * tier1Max
+          + eipBandwidthPaygTiers.tier2PerMbpsPerHour * (bandwidth - tier1Max);
+      }
+      return { monthly: hourly * hoursPerMonth };
+    }
+  }
+  // Fallback to old calculation
+  return calcEIP(addOns.eipMode, bandwidth, "subscription");
+}
 
 // Category mapping: source category -> preferred Byteplus category prefixes
 const categoryMapping: Record<string, string[]> = {
@@ -128,7 +179,7 @@ function calculateAddOnCosts(vcpu: number, addOns: InstanceAddOnConfig): AddOnCo
     : { monthly: 0 };
   const os = calculateOSCost(addOns.osType, vcpu, "subscription");
   const eip = addOns.eipEnabled
-    ? calculateEIPCost(addOns.eipMode, addOns.eipBandwidthMbps, "subscription")
+    ? calculateEIPCostGranular(addOns)
     : { monthly: 0 };
   const snapshot = addOns.snapshotEnabled && addOns.snapshotSizeGB > 0
     ? calculateSnapshotCost(addOns.snapshotSizeGB)
@@ -147,13 +198,25 @@ function calculateAddOnCosts(vcpu: number, addOns: InstanceAddOnConfig): AddOnCo
 }
 
 // Build per-instance add-on config: merge global defaults with per-instance OS, processor, and disk sizes
-function buildInstanceAddOn(defaultAddOns: InstanceAddOnConfig, source: InstanceSpec): InstanceAddOnConfig {
+function buildInstanceAddOn(defaultAddOns: InstanceAddOnConfig, source: InstanceSpec, diskEnabled?: boolean, snapshotEnabled?: boolean, snapshotSizeGB?: number, systemDiskType?: string, dataDiskType?: string, eipEnabled?: boolean, eipBillingMode?: string, eipMetering?: string, eipBandwidthMbps?: number, eipEgressGB?: number): InstanceAddOnConfig {
+  // Disk enabled: use per-instance if specified, otherwise check if defaultAddOns has disk > 0
+  const useDisk = diskEnabled !== undefined ? diskEnabled : (defaultAddOns.systemDiskSizeGB > 0);
   return {
     ...defaultAddOns,
     osType: source.os || defaultAddOns.osType,
-    systemDiskSizeGB: source.systemDiskSizeGB ?? defaultAddOns.systemDiskSizeGB,
-    dataDiskSizeGB: source.dataDiskSizeGB ?? defaultAddOns.dataDiskSizeGB,
-    dataDiskCount: source.dataDiskCount ?? defaultAddOns.dataDiskCount,
+    systemDiskType: (useDisk && systemDiskType ? systemDiskType : defaultAddOns.systemDiskType) as any,
+    systemDiskSizeGB: useDisk ? (source.systemDiskSizeGB ?? defaultAddOns.systemDiskSizeGB) : 0,
+    dataDiskType: (useDisk && dataDiskType ? dataDiskType : defaultAddOns.dataDiskType) as any,
+    dataDiskSizeGB: useDisk ? (source.dataDiskSizeGB ?? defaultAddOns.dataDiskSizeGB) : 0,
+    dataDiskCount: useDisk ? (source.dataDiskCount ?? defaultAddOns.dataDiskCount) : 0,
+    eipEnabled: eipEnabled ?? defaultAddOns.eipEnabled,
+    eipMode: (eipMetering as any) ?? defaultAddOns.eipMode,
+    eipBandwidthMbps: eipBandwidthMbps ?? defaultAddOns.eipBandwidthMbps,
+    eipEgressGB: eipEgressGB ?? defaultAddOns.eipEgressGB,
+    snapshotEnabled: snapshotEnabled ?? defaultAddOns.snapshotEnabled,
+    snapshotSizeGB: (snapshotEnabled ?? defaultAddOns.snapshotEnabled) ? (snapshotSizeGB ?? defaultAddOns.snapshotSizeGB) : 0,
+    // Pass through billing mode for EIP calc
+    ...((eipBillingMode ? { eipBillingMode: eipBillingMode as any } : {})),
   };
 }
 
@@ -340,6 +403,7 @@ export function generateByteplusBOM(
     const monthlyRate = isSubs ? pricing.monthly : pricing.postpaid * 744;
 
     // Create a dummy source spec (price = Byteplus price, so savings = 0)
+    // Use addOns (defaultAddOns) for disk settings since they're managed in Add-on Settings
     const source: InstanceSpec = {
       provider: "aws",
       instanceType: sel.instanceType,
@@ -348,10 +412,10 @@ export function generateByteplusBOM(
       pricePerHour: hourlyRate,
       pricePerMonth: monthlyRate,
       category: bpInst.category,
-      os: (sel.osType as OSType) || "Linux",
-      systemDiskSizeGB: sel.systemDiskSizeGB,
-      dataDiskSizeGB: sel.dataDiskSizeGB,
-      dataDiskCount: sel.dataDiskCount,
+      os: (sel.osType as OSType) || defaultAddOns.osType,
+      systemDiskSizeGB: sel.systemDiskSizeGB ?? defaultAddOns.systemDiskSizeGB,
+      dataDiskSizeGB: sel.dataDiskSizeGB ?? defaultAddOns.dataDiskSizeGB,
+      dataDiskCount: sel.dataDiskCount ?? defaultAddOns.dataDiskCount,
     };
 
     // Create the Byteplus match directly (no matching algorithm needed)
@@ -369,9 +433,8 @@ export function generateByteplusBOM(
     };
 
     for (let i = 0; i < sel.count; i++) {
-      const instanceAddOn = buildInstanceAddOn(defaultAddOns, source);
+      const instanceAddOn = buildInstanceAddOn(defaultAddOns, source, sel.diskEnabled, sel.snapshotEnabled, sel.snapshotSizeGB, sel.systemDiskType, sel.dataDiskType, sel.eipEnabled, sel.eipBillingMode, sel.eipMetering, sel.eipBandwidthMbps, sel.eipEgressGB);
       const addOnCosts = calculateAddOnCosts(match.vcpu, instanceAddOn);
-      const byteplusTotalMonthly = match.pricePerMonth + addOnCosts.totalAddOnsMonthly;
 
       comparisons.push({
         sourceInstance: source,

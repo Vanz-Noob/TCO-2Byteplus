@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 
-const client = new OpenAI({
-  apiKey: process.env.ARK_API_KEY,
-  baseURL: process.env.ARK_BASE_URL,
-});
+// Lazy-init the OpenAI client to avoid crash during `next build` when ARK_API_KEY is not set.
+// The client is only created on first request, not at module load time.
+let _client: OpenAI | null = null;
+function getClient(): OpenAI {
+  if (!_client) {
+    _client = new OpenAI({
+      apiKey: process.env.ARK_API_KEY,
+      baseURL: process.env.ARK_BASE_URL,
+    });
+  }
+  return _client;
+}
 
 const SYSTEM_PROMPT = `You are a cloud infrastructure expert that helps users map their cloud compute requirements to specific instance types. Your job is to analyze the user's description and extract structured instance configuration.
 
@@ -114,7 +122,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });
     }
 
-    const completion = await client.chat.completions.create({
+    const completion = await getClient().chat.completions.create({
       model: process.env.ARK_MODEL || "deepseek-v4-pro-260425",
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
