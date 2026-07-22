@@ -5,6 +5,7 @@ import { TCOResult as TCOResultType, VCIResult, RDSResult, BOMSelection } from "
 import { volumePricing } from "@/lib/additional-pricing";
 import { exportBOMToExcel } from "@/lib/excel-export";
 import { exportQuotationToExcel } from "@/lib/quotation-export";
+import BOMFlowchart from "./BOMFlowchart";
 
 interface Props {
   result: TCOResultType;
@@ -21,6 +22,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
   const [kursInput, setKursInput] = useState<string>((kurs ?? 17000).toString());
   const [kursError, setKursError] = useState<string>("");
   const [isExporting, setIsExporting] = useState(false);
+  const [viewMode, setViewMode] = useState<"table" | "flowchart">("table");
 
   const parsedKurs = (() => {
     const val = parseFloat(kursInput);
@@ -238,6 +240,22 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
         </div>
       </div>
 
+      {/* View Mode Toggle: Table vs Flowchart */}
+      <div className="flex gap-2">
+        <button
+          onClick={() => setViewMode("table")}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${viewMode === "table" ? "bg-indigo-600 text-white" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:text-white"}`}
+        >
+          Table View
+        </button>
+        <button
+          onClick={() => setViewMode("flowchart")}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${viewMode === "flowchart" ? "bg-purple-600 text-white" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:text-white"}`}
+        >
+          Flowchart View
+        </button>
+      </div>
+
       {/* KURS Error Banner */}
       {kursError && (
         <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 flex items-center gap-2">
@@ -250,6 +268,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
       )}
 
       {/* Summary Cards */}
+      {viewMode === "table" && (
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] p-5">
           <p className="text-xs text-[var(--text-secondary)] mb-1">Total Monthly</p>
@@ -267,7 +286,16 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
           <p className="text-xs text-[var(--text-secondary)] mt-1">IDR per USD {kursError && <span className="text-red-400">(invalid)</span>}</p>
         </div>
       </div>
+      )}
 
+      {/* === Flowchart View === */}
+      {viewMode === "flowchart" && (
+        <BOMFlowchart result={result} vciResult={vciResult} rdsResult={rdsResult} bomSelections={bomSelections} />
+      )}
+
+      {/* === Table sections (only shown in table view) === */}
+      {viewMode === "table" && (
+      <>
       {/* === Section 1: Elastic Compute Services (ECS) === */}
       <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] overflow-hidden">
         <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center gap-2">
@@ -695,6 +723,8 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
           </div>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }
