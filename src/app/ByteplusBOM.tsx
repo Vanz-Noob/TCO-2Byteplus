@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TCOResult as TCOResultType, VCIResult, RDSResult, BOMSelection } from "@/lib/types";
 import { volumePricing } from "@/lib/additional-pricing";
 import { exportBOMToExcel } from "@/lib/excel-export";
+import { exportQuotationToExcel } from "@/lib/quotation-export";
 
 interface Props {
   result: TCOResultType;
@@ -146,6 +147,31 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
     }
   };
 
+  // Quotation export using BytePlus Quotation template
+  const handleQuotationExport = async () => {
+    // Validate KURS before export
+    if (!validateKurs(kursInput)) {
+      return;
+    }
+
+    setIsExporting(true);
+    try {
+      await exportQuotationToExcel({
+        result,
+        vciResult,
+        rdsResult,
+        kurs: parsedKurs,
+        bomSelections,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Terjadi kesalahan saat mengekspor file Quotation.";
+      setKursError(msg);
+      setTimeout(() => setKursError(""), 5000);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const thCls = "px-2 py-2 text-left text-[10px] font-medium text-[var(--text-secondary)] uppercase tracking-wider whitespace-nowrap border-b border-[var(--border-color)]";
   const tdCls = "px-2 py-2 text-[10px] text-[var(--text-secondary)] whitespace-nowrap";
   const tdRight = "px-2 py-2 text-[10px] text-right text-[var(--text-secondary)] whitespace-nowrap";
@@ -193,6 +219,21 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
             )}
             {isExporting ? "Exporting..." : "Export Excel"}
+          </button>
+
+          {/* Export Quotation Button */}
+          <button
+            onClick={handleQuotationExport}
+            disabled={isExporting || !!kursError}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-blue-600/20 text-blue-400 border border-blue-500/30 hover:bg-blue-600/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            title="Export ke format Quotation BytePlus"
+          >
+            {isExporting ? (
+              <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+            ) : (
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            )}
+            {isExporting ? "Exporting..." : "Export Quotation"}
           </button>
         </div>
       </div>

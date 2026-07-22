@@ -37,3 +37,4 @@ Thumbs.db
 
 # Python scripts (used for CSV parsing, not needed in runtime)
 *.py
+public/*
