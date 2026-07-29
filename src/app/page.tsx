@@ -3,10 +3,10 @@
 import { useState, useRef } from "react";
 import { parseConfigText } from "@/lib/parser";
 import { calculateTCO, generateByteplusBOM, findAllByteplusMatches, calculateVCI, calculateRDS, ByteplusCandidate } from "@/lib/calculator";
-import { TCOResult as TCOResultType, CloudProvider, InstanceSpec, InstanceAddOnConfig, DEFAULT_ADDONS, VolumeType, OSType, EIPBillingMode, FollowUpQuestion, ProcessorPreference, ObjectStorageConfig, DEFAULT_TOS_CONFIG, TOSStorageClass, BOMSelection, VCIWorkload, VKEInfraConfig, DEFAULT_VKE_INFRA, VCIResult, RDSInstanceConfig, RDSResult, DEFAULT_RDS_INSTANCE } from "@/lib/types";
+import { TCOResult as TCOResultType, CloudProvider, InstanceSpec, InstanceAddOnConfig, DEFAULT_ADDONS, VolumeType, OSType, EIPBillingMode, FollowUpQuestion, ProcessorPreference, ObjectStorageConfig, DEFAULT_TOS_CONFIG, TOSStorageClass, BOMSelection, VCIWorkload, VKEInfraConfig, DEFAULT_VKE_INFRA, VCIResult, RDSInstanceConfig, RDSResult, DEFAULT_RDS_INSTANCE, InfraServiceConfig } from "@/lib/types";
 import { getAvailableRegions, byteplusCatalog, getPricingForRegion } from "@/lib/byteplus-catalog";
 import { getCatalog } from "@/lib/catalog";
-import { volumePricing, osPricing, eipPricing, tosPricing, vciPricing, natGatewayPricing, clbPricing, containerRegistryPricing, vkeClusterPricing, tlsPricing, fileNasPricing, vmpPricing, VCIInstanceFamily, rdsMySQLSpecs, rdsPostgreSQLSpecs, rdsSQLServerSpecs } from "@/lib/additional-pricing";
+import { volumePricing, osPricing, eipPricing, tosPricing, vciPricing, natGatewayPricing, clbPricing, containerRegistryPricing, vkeClusterPricing, tlsPricing, fileNasPricing, vmpPricing, VCIInstanceFamily, rdsMySQLSpecs, rdsPostgreSQLSpecs, rdsSQLServerSpecs, ADDONS_PRICING, calcAllAddons } from "@/lib/additional-pricing";
 import TCOResultView from "./TCOResultView";
 
 type InputMode = "manual" | "ai" | "bom";
@@ -77,10 +77,37 @@ export default function Home() {
   const [vciResult, setVciResult] = useState<VCIResult | null>(null);
   const [rdsInstances, setRdsInstances] = useState<RDSInstanceConfig[]>([]);
   const [rdsResult, setRdsResult] = useState<RDSResult | null>(null);
-  const [bomSubMode, setBomSubMode] = useState<"ecs" | "vke" | "rds">("ecs");
+  const [bomSubMode, setBomSubMode] = useState<"ecs" | "vke" | "rds" | "addons">("ecs");
   const [vciWorkloads, setVciWorkloads] = useState<VCIWorkload[]>([]);
   const [vkeInfra, setVkeInfra] = useState<VKEInfraConfig>({ ...DEFAULT_VKE_INFRA });
   const [kurs] = useState<number>(17000); // IDR per USD
+
+  // Infrastructure Services (Others section)
+  const [infraServices, setInfraServices] = useState<InfraServiceConfig>({
+    natGateway: { enabled: false, billingMode: "payg", newConnPerSec: 1000, concurrentConn: 10000, dataGB: 10 },
+    vpnGateway: { enabled: false, bandwidthMbps: 10, enableIPsec: true, enableSSL: false, billingMode: "payg" },
+    ipsecVPN: { enabled: false, dataGB: 100 },
+    nlb: { enabled: false, packageType: "small1" },
+    clb: { enabled: false, billingMode: "payg", lcuCount: 10 },
+    alb: { enabled: false, lcuCount: 5 },
+  });
+
+  // Add-ons selection (EBS, FileNAS, TOS, NAT, VPN, LoadBalancer)
+  const [addonsSelection, setAddonsSelection] = useState<{
+    ebs: { enabled: boolean; billingMode: "payg" | "subs"; sizeGB: number; spec: "PL0" | "PL1" | "PL2" | "FlexPL" };
+    filenas: { enabled: boolean; billingMode: "payg" | "subs"; sizeGB: number; spec: "Extreme" };
+    tos: { enabled: boolean; billingMode: "payg" | "subs"; storageGB: number; egressGB: number; storageClass: "Standard" | "Infrequent" | "Archive" };
+    nat: { enabled: boolean; billingMode: "payg" | "subs"; newConnPerSec: number; concurrentConn: number; dataGB: number; spec: "small" | "medium" | "large" };
+    vpn: { enabled: boolean; billingMode: "payg" | "subs"; bandwidthMbps: number; enableIPsec: boolean; enableSSL: boolean };
+    lb: { enabled: boolean; billingMode: "payg" | "subs"; type: "nlb" | "clb" | "alb"; lcuCount: number; spec: "small1" | "small2" | "medium" | "large" };
+  }>({
+    ebs: { enabled: false, billingMode: "payg", sizeGB: 100, spec: "PL0" },
+    filenas: { enabled: false, billingMode: "payg", sizeGB: 100, spec: "Extreme" },
+    tos: { enabled: false, billingMode: "payg", storageGB: 500, egressGB: 50, storageClass: "Standard" },
+    nat: { enabled: false, billingMode: "payg", newConnPerSec: 1000, concurrentConn: 10000, dataGB: 10, spec: "small" },
+    vpn: { enabled: false, billingMode: "payg", bandwidthMbps: 10, enableIPsec: true, enableSSL: false },
+    lb: { enabled: false, billingMode: "payg", type: "clb", lcuCount: 10, spec: "small1" },
+  });
 
   const resolveAndCalculate = (provider: CloudProvider, instances: { instanceType: string; count: number; category: string; os?: string; systemDiskSizeGB?: number; dataDiskSizeGB?: number; dataDiskCount?: number }[], useAddOns?: InstanceAddOnConfig) => {
     const catalog = getCatalog(provider);
@@ -231,9 +258,11 @@ export default function Home() {
       ? vciWorkloads.length > 0
       : vkeInfra.vkeNodeSelections.length > 0;
     const hasRDS = rdsInstances.length > 0;
+    const hasAddons = Object.values(addonsSelection).some((a: any) => a.enabled);
+    const hasInfraServices = Object.values(infraServices).some((s: any) => s.enabled);
 
-    if (!hasECS && !hasVKE && !hasRDS) {
-      setError("Pilih minimal 1 instance ECS, VKE workload, atau RDS database untuk generate BOM.");
+    if (!hasECS && !hasVKE && !hasRDS && !hasAddons && !hasInfraServices) {
+      setError("Pilih minimal 1 instance ECS, VKE workload, RDS database, atau infrastruktur addon untuk generate BOM.");
       return;
     }
 
@@ -484,6 +513,9 @@ export default function Home() {
               <button onClick={() => { setBomSubMode("rds"); setError(null); }} className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${bomSubMode === "rds" ? "bg-amber-600/20 text-amber-400 border-amber-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)] hover:text-white"}`}>
                 Database (RDS)
               </button>
+              <button onClick={() => { setBomSubMode("addons"); setError(null); }} className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${bomSubMode === "addons" ? "bg-cyan-600/20 text-cyan-400 border-cyan-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)] hover:text-white"}`}>
+                Add-ons
+              </button>
             </div>
 
             {/* === BOM: ECS Sub-mode === */}
@@ -639,10 +671,11 @@ export default function Home() {
                     const inst = byteplusCatalog.find((i) => i.instanceType === sel.instanceType);
                     const pricing = inst ? getPricingForRegion(inst, targetRegion) : null;
                     const isSubs = sel.billingType === "subscription";
-                    const monthlyPrice = isSubs ? (pricing?.monthly || 0) : (pricing?.postpaid || 0) * 744;
+                    const paygHours = isSubs ? 744 : (sel.customHoursPerMonth && sel.customHoursPerMonth > 0 ? sel.customHoursPerMonth : 744);
+                    const monthlyPrice = isSubs ? (pricing?.monthly || 0) : (pricing?.postpaid || 0) * paygHours;
                     const hourlyPrice = isSubs ? (pricing?.monthly || 0) / 744 : (pricing?.postpaid || 0);
                     return (
-                      <div key={idx} className="flex items-center gap-3 bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50">
+                      <div key={idx} className="flex items-center gap-3 bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50 flex-wrap">
                         <button onClick={() => { setBomSelections(bomSelections.filter((_, i) => i !== idx)); }} className="text-red-400 hover:text-red-300 transition-colors shrink-0" title="Remove">
                           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                         </button>
@@ -653,6 +686,13 @@ export default function Home() {
                           <button onClick={() => { const next = [...bomSelections]; next[idx] = { ...sel, billingType: "payg" }; setBomSelections(next); }} className={`px-2 py-1 rounded text-[10px] font-medium border transition-colors ${!isSubs ? "bg-orange-600/20 text-orange-400 border-orange-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>PAYG</button>
                           <button onClick={() => { const next = [...bomSelections]; next[idx] = { ...sel, billingType: "subscription" }; setBomSelections(next); }} className={`px-2 py-1 rounded text-[10px] font-medium border transition-colors ${isSubs ? "bg-blue-600/20 text-blue-400 border-blue-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>SUBS</button>
                         </div>
+                        {/* PAYG Custom Hours Input (only for PAYG billing) */}
+                        {!isSubs && (
+                          <div className="flex items-center gap-1" title="Jumlah jam penggunaan per bulan (default 744 = 24h × 31d)">
+                            <input type="number" min={1} max={744} value={paygHours} onChange={(e) => { const next = [...bomSelections]; next[idx] = { ...sel, customHoursPerMonth: Math.min(744, Math.max(1, parseInt(e.target.value) || 744)) }; setBomSelections(next); }} className="w-16 bg-[var(--bg-card)] border border-orange-500/30 rounded px-2 py-1 text-xs text-orange-400 text-center font-mono" />
+                            <span className="text-[10px] text-[var(--text-secondary)]">hrs/mo</span>
+                          </div>
+                        )}
                         <div className="flex items-center gap-1">
                           <input type="number" min={1} max={100} value={sel.count} onChange={(e) => { const next = [...bomSelections]; next[idx] = { ...sel, count: parseInt(e.target.value) || 1 }; setBomSelections(next); }} className="w-14 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
                           <span className="text-[10px] text-[var(--text-secondary)]">qty</span>
@@ -664,7 +704,7 @@ export default function Home() {
                           <option value="SUSE">SUSE</option>
                         </select>
                         <span className="text-xs text-green-400 font-medium">${(monthlyPrice * sel.count).toFixed(2)}/mo</span>
-                        <span className="text-[10px] text-[var(--text-secondary)]">${hourlyPrice.toFixed(4)}/hr</span>
+                        <span className="text-[10px] text-[var(--text-secondary)]">${hourlyPrice.toFixed(4)}/hr{!isSubs && paygHours !== 744 ? ` ×${paygHours}h` : ""}</span>
                       </div>
                     );
                   })}
@@ -759,6 +799,99 @@ export default function Home() {
                         <span className="text-[10px] text-[var(--text-secondary)]">GiB</span>
                       </div>
                     )}
+                  </div>
+                </div>
+              </details>
+
+              {/* Infrastructure Services Sizing */}
+              <details className="mt-4">
+                <summary className="text-xs font-medium text-[var(--text-secondary)] cursor-pointer hover:text-white">Infrastructure Services (NAT Gateway, VPN, NLB, CLB, ALB)</summary>
+                <div className="mt-3 space-y-3">
+                  {/* NAT Gateway */}
+                  <div className="flex items-center gap-3 bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50 flex-wrap">
+                    <input type="checkbox" checked={infraServices.natGateway.enabled} onChange={(e) => setInfraServices({ ...infraServices, natGateway: { ...infraServices.natGateway, enabled: e.target.checked } })} className="w-4 h-4 accent-indigo-500" />
+                    <span className="text-xs font-medium text-white">NAT Gateway</span>
+                    <select value={infraServices.natGateway.billingMode} onChange={(e) => setInfraServices({ ...infraServices, natGateway: { ...infraServices.natGateway, billingMode: e.target.value as any } })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                      <option value="payg">Pay-by-CU</option>
+                      <option value="subscription">Subscription</option>
+                    </select>
+                    {infraServices.natGateway.billingMode === "payg" ? (
+                      <>
+                        <input type="number" min={1} placeholder="CPS" value={infraServices.natGateway.newConnPerSec} onChange={(e) => setInfraServices({ ...infraServices, natGateway: { ...infraServices.natGateway, newConnPerSec: parseInt(e.target.value) || 1000 } })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                        <span className="text-[10px] text-[var(--text-secondary)]">conn/sec</span>
+                        <input type="number" min={1} placeholder="Concurrent" value={infraServices.natGateway.concurrentConn} onChange={(e) => setInfraServices({ ...infraServices, natGateway: { ...infraServices.natGateway, concurrentConn: parseInt(e.target.value) || 10000 } })} className="w-24 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                        <span className="text-[10px] text-[var(--text-secondary)]">max conn</span>
+                        <input type="number" min={1} placeholder="Data GB" value={infraServices.natGateway.dataGB} onChange={(e) => setInfraServices({ ...infraServices, natGateway: { ...infraServices.natGateway, dataGB: parseInt(e.target.value) || 10 } })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                        <span className="text-[10px] text-[var(--text-secondary)]">GB</span>
+                      </>
+                    ) : (
+                      <select value={infraServices.natGateway.spec} onChange={(e) => setInfraServices({ ...infraServices, natGateway: { ...infraServices.natGateway, spec: e.target.value as any } })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                        <option value="small">Small ($145.45/mo)</option>
+                        <option value="medium">Medium ($290.90/mo)</option>
+                        <option value="large">Large ($581.80/mo)</option>
+                      </select>
+                    )}
+                  </div>
+
+                  {/* VPN Gateway */}
+                  <div className="flex items-center gap-3 bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50 flex-wrap">
+                    <input type="checkbox" checked={infraServices.vpnGateway.enabled} onChange={(e) => setInfraServices({ ...infraServices, vpnGateway: { ...infraServices.vpnGateway, enabled: e.target.checked } })} className="w-4 h-4 accent-indigo-500" />
+                    <span className="text-xs font-medium text-white">VPN Gateway</span>
+                    <input type="number" min={1} value={infraServices.vpnGateway.bandwidthMbps} onChange={(e) => setInfraServices({ ...infraServices, vpnGateway: { ...infraServices.vpnGateway, bandwidthMbps: parseInt(e.target.value) || 10 } })} className="w-16 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                    <span className="text-[10px] text-[var(--text-secondary)]">Mbps</span>
+                    <label className="flex items-center gap-1 text-[10px] text-[var(--text-secondary)]"><input type="checkbox" checked={infraServices.vpnGateway.enableIPsec} onChange={(e) => setInfraServices({ ...infraServices, vpnGateway: { ...infraServices.vpnGateway, enableIPsec: e.target.checked } })} className="w-3 h-3" /> IPsec</label>
+                    <label className="flex items-center gap-1 text-[10px] text-[var(--text-secondary)]"><input type="checkbox" checked={infraServices.vpnGateway.enableSSL} onChange={(e) => setInfraServices({ ...infraServices, vpnGateway: { ...infraServices.vpnGateway, enableSSL: e.target.checked } })} className="w-3 h-3" /> SSL</label>
+                  </div>
+
+                  {/* IPSec VPN */}
+                  <div className="flex items-center gap-3 bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50 flex-wrap">
+                    <input type="checkbox" checked={infraServices.ipsecVPN.enabled} onChange={(e) => setInfraServices({ ...infraServices, ipsecVPN: { ...infraServices.ipsecVPN, enabled: e.target.checked } })} className="w-4 h-4 accent-indigo-500" />
+                    <span className="text-xs font-medium text-white">IPSec VPN (via TR)</span>
+                    <input type="number" min={1} value={infraServices.ipsecVPN.dataGB} onChange={(e) => setInfraServices({ ...infraServices, ipsecVPN: { ...infraServices.ipsecVPN, dataGB: parseInt(e.target.value) || 100 } })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                    <span className="text-[10px] text-[var(--text-secondary)]">GB data/mo</span>
+                  </div>
+
+                  {/* NLB */}
+                  <div className="flex items-center gap-3 bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50 flex-wrap">
+                    <input type="checkbox" checked={infraServices.nlb.enabled} onChange={(e) => setInfraServices({ ...infraServices, nlb: { ...infraServices.nlb, enabled: e.target.checked } })} className="w-4 h-4 accent-indigo-500" />
+                    <span className="text-xs font-medium text-white">NLB</span>
+                    <select value={infraServices.nlb.packageType} onChange={(e) => setInfraServices({ ...infraServices, nlb: { ...infraServices.nlb, packageType: e.target.value as any } })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                      <option value="small1">Small I (5K LCU, $24.50)</option>
+                      <option value="small2">Small II (10K LCU, $49)</option>
+                      <option value="medium">Medium (50K LCU, $240)</option>
+                      <option value="large">Large (100K LCU, $475)</option>
+                    </select>
+                  </div>
+
+                  {/* CLB */}
+                  <div className="flex items-center gap-3 bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50 flex-wrap">
+                    <input type="checkbox" checked={infraServices.clb.enabled} onChange={(e) => setInfraServices({ ...infraServices, clb: { ...infraServices.clb, enabled: e.target.checked } })} className="w-4 h-4 accent-indigo-500" />
+                    <span className="text-xs font-medium text-white">CLB</span>
+                    <select value={infraServices.clb.billingMode} onChange={(e) => setInfraServices({ ...infraServices, clb: { ...infraServices.clb, billingMode: e.target.value as any } })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                      <option value="payg">Pay-by-CU</option>
+                      <option value="subscription">Subscription</option>
+                    </select>
+                    {infraServices.clb.billingMode === "payg" ? (
+                      <>
+                        <input type="number" min={1} value={infraServices.clb.lcuCount} onChange={(e) => setInfraServices({ ...infraServices, clb: { ...infraServices.clb, lcuCount: parseInt(e.target.value) || 10 } })} className="w-16 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                        <span className="text-[10px] text-[var(--text-secondary)]">LCU/hr</span>
+                      </>
+                    ) : (
+                      <select value={infraServices.clb.spec} onChange={(e) => setInfraServices({ ...infraServices, clb: { ...infraServices.clb, spec: e.target.value as any } })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                        <option value="small1">Small I ($54/mo)</option>
+                        <option value="small2">Small II ($108/mo)</option>
+                        <option value="medium">Medium ($324/mo)</option>
+                        <option value="large">Large ($648/mo)</option>
+                      </select>
+                    )}
+                  </div>
+
+                  {/* ALB */}
+                  <div className="flex items-center gap-3 bg-[var(--bg-primary)] rounded-lg p-3 border border-[var(--border-color)]/50 flex-wrap">
+                    <input type="checkbox" checked={infraServices.alb.enabled} onChange={(e) => setInfraServices({ ...infraServices, alb: { ...infraServices.alb, enabled: e.target.checked } })} className="w-4 h-4 accent-indigo-500" />
+                    <span className="text-xs font-medium text-white">ALB</span>
+                    <input type="number" min={1} value={infraServices.alb.lcuCount} onChange={(e) => setInfraServices({ ...infraServices, alb: { ...infraServices.alb, lcuCount: parseInt(e.target.value) || 5 } })} className="w-16 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                    <span className="text-[10px] text-[var(--text-secondary)]">LCU/hr</span>
                   </div>
                 </div>
               </details>
@@ -1251,6 +1384,243 @@ export default function Home() {
                 </div>
               </div>
             )}
+
+            {/* === BOM: Add-ons Sub-mode === */}
+            {bomSubMode === "addons" && (
+              <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] p-6 space-y-6">
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Add-ons</span>
+                  <h3 className="text-lg font-semibold text-white">Infrastructure Add-ons</h3>
+                </div>
+
+                {/* Multi-select tags */}
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { key: "ebs", label: "EBS (Block Storage)" },
+                    { key: "filenas", label: "FileNAS" },
+                    { key: "tos", label: "TOS (Object Storage)" },
+                    { key: "nat", label: "NAT Gateway" },
+                    { key: "vpn", label: "VPN Gateway" },
+                    { key: "lb", label: "LoadBalancer" },
+                  ].map((item) => {
+                    const enabled = (addonsSelection as any)[item.key].enabled;
+                    return (
+                      <button
+                        key={item.key}
+                        onClick={() => setAddonsSelection({ ...addonsSelection, [item.key]: { ...(addonsSelection as any)[item.key], enabled: !enabled } })}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${enabled ? "bg-cyan-600/20 text-cyan-400 border-cyan-500/30" : "bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-color)] hover:text-white"}`}
+                      >
+                        {enabled ? "✓ " : ""}{item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Configuration for each enabled add-on */}
+                {addonsSelection.ebs.enabled && (
+                  <div className="bg-[var(--bg-primary)] rounded-lg p-4 border border-cyan-500/20 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-cyan-400">EBS (Elastic Block Storage)</span>
+                      <div className="flex gap-1">
+                        <button onClick={() => setAddonsSelection({ ...addonsSelection, ebs: { ...addonsSelection.ebs, billingMode: "payg" } })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addonsSelection.ebs.billingMode === "payg" ? "bg-orange-600/20 text-orange-400 border-orange-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>PAYG</button>
+                        <button onClick={() => setAddonsSelection({ ...addonsSelection, ebs: { ...addonsSelection.ebs, billingMode: "subs" } })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addonsSelection.ebs.billingMode === "subs" ? "bg-blue-600/20 text-blue-400 border-blue-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>SUBS</button>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <select value={addonsSelection.ebs.spec} onChange={(e) => setAddonsSelection({ ...addonsSelection, ebs: { ...addonsSelection.ebs, spec: e.target.value as any } })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                        <option value="PL0">ESSD PL0</option>
+                        <option value="PL1">ESSD PL1</option>
+                        <option value="PL2">ESSD PL2</option>
+                        <option value="FlexPL">FlexPL</option>
+                      </select>
+                      <input type="number" min={1} value={addonsSelection.ebs.sizeGB} onChange={(e) => setAddonsSelection({ ...addonsSelection, ebs: { ...addonsSelection.ebs, sizeGB: parseInt(e.target.value) || 100 } })} className="w-24 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                      <span className="text-[10px] text-[var(--text-secondary)]">GB</span>
+                      <span className="text-[10px] text-slate-500">
+                        {addonsSelection.ebs.billingMode === "payg"
+                          ? `$${(ADDONS_PRICING.ebs.paygPerGBHour as any)[addonsSelection.ebs.spec].toFixed(7)}/GB/hr`
+                          : `$${(ADDONS_PRICING.ebs.subsPerGBMonth as any)[addonsSelection.ebs.spec].toFixed(5)}/GB/mo`}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {addonsSelection.filenas.enabled && (
+                  <div className="bg-[var(--bg-primary)] rounded-lg p-4 border border-cyan-500/20 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-cyan-400">FileNAS (File Storage)</span>
+                      <div className="flex gap-1">
+                        <button onClick={() => setAddonsSelection({ ...addonsSelection, filenas: { ...addonsSelection.filenas, billingMode: "payg" } })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addonsSelection.filenas.billingMode === "payg" ? "bg-orange-600/20 text-orange-400 border-orange-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>PAYG</button>
+                        <button onClick={() => setAddonsSelection({ ...addonsSelection, filenas: { ...addonsSelection.filenas, billingMode: "subs" } })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addonsSelection.filenas.billingMode === "subs" ? "bg-blue-600/20 text-blue-400 border-blue-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>SUBS</button>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <select value={addonsSelection.filenas.spec} onChange={(e) => setAddonsSelection({ ...addonsSelection, filenas: { ...addonsSelection.filenas, spec: e.target.value as any } })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                        <option value="Extreme">Extreme</option>
+                      </select>
+                      <input type="number" min={1} value={addonsSelection.filenas.sizeGB} onChange={(e) => setAddonsSelection({ ...addonsSelection, filenas: { ...addonsSelection.filenas, sizeGB: parseInt(e.target.value) || 100 } })} className="w-24 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                      <span className="text-[10px] text-[var(--text-secondary)]">GB</span>
+                    </div>
+                  </div>
+                )}
+
+                {addonsSelection.tos.enabled && (
+                  <div className="bg-[var(--bg-primary)] rounded-lg p-4 border border-cyan-500/20 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-cyan-400">TOS (Object Storage)</span>
+                      <div className="flex gap-1">
+                        <button onClick={() => setAddonsSelection({ ...addonsSelection, tos: { ...addonsSelection.tos, billingMode: "payg" } })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addonsSelection.tos.billingMode === "payg" ? "bg-orange-600/20 text-orange-400 border-orange-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>PAYG</button>
+                        <button onClick={() => setAddonsSelection({ ...addonsSelection, tos: { ...addonsSelection.tos, billingMode: "subs" } })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addonsSelection.tos.billingMode === "subs" ? "bg-blue-600/20 text-blue-400 border-blue-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>SUBS</button>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <select value={addonsSelection.tos.storageClass} onChange={(e) => setAddonsSelection({ ...addonsSelection, tos: { ...addonsSelection.tos, storageClass: e.target.value as any } })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                        <option value="Standard">Standard</option>
+                        <option value="Infrequent">Infrequent Access</option>
+                        <option value="Archive">Archive</option>
+                      </select>
+                      <input type="number" min={1} value={addonsSelection.tos.storageGB} onChange={(e) => setAddonsSelection({ ...addonsSelection, tos: { ...addonsSelection.tos, storageGB: parseInt(e.target.value) || 500 } })} className="w-24 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                      <span className="text-[10px] text-[var(--text-secondary)]">GB storage</span>
+                      <input type="number" min={0} value={addonsSelection.tos.egressGB} onChange={(e) => setAddonsSelection({ ...addonsSelection, tos: { ...addonsSelection.tos, egressGB: parseInt(e.target.value) || 50 } })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                      <span className="text-[10px] text-[var(--text-secondary)]">GB egress</span>
+                    </div>
+                  </div>
+                )}
+
+                {addonsSelection.nat.enabled && (
+                  <div className="bg-[var(--bg-primary)] rounded-lg p-4 border border-cyan-500/20 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-cyan-400">NAT Gateway</span>
+                      <div className="flex gap-1">
+                        <button onClick={() => setAddonsSelection({ ...addonsSelection, nat: { ...addonsSelection.nat, billingMode: "payg" } })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addonsSelection.nat.billingMode === "payg" ? "bg-orange-600/20 text-orange-400 border-orange-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>PAYG</button>
+                        <button onClick={() => setAddonsSelection({ ...addonsSelection, nat: { ...addonsSelection.nat, billingMode: "subs" } })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addonsSelection.nat.billingMode === "subs" ? "bg-blue-600/20 text-blue-400 border-blue-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>SUBS</button>
+                      </div>
+                    </div>
+                    {addonsSelection.nat.billingMode === "payg" ? (
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <input type="number" min={1} value={addonsSelection.nat.newConnPerSec} onChange={(e) => setAddonsSelection({ ...addonsSelection, nat: { ...addonsSelection.nat, newConnPerSec: parseInt(e.target.value) || 1000 } })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                        <span className="text-[10px] text-[var(--text-secondary)]">conn/sec</span>
+                        <input type="number" min={1} value={addonsSelection.nat.concurrentConn} onChange={(e) => setAddonsSelection({ ...addonsSelection, nat: { ...addonsSelection.nat, concurrentConn: parseInt(e.target.value) || 10000 } })} className="w-24 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                        <span className="text-[10px] text-[var(--text-secondary)]">max conn</span>
+                        <input type="number" min={1} value={addonsSelection.nat.dataGB} onChange={(e) => setAddonsSelection({ ...addonsSelection, nat: { ...addonsSelection.nat, dataGB: parseInt(e.target.value) || 10 } })} className="w-20 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                        <span className="text-[10px] text-[var(--text-secondary)]">GB</span>
+                      </div>
+                    ) : (
+                      <select value={addonsSelection.nat.spec} onChange={(e) => setAddonsSelection({ ...addonsSelection, nat: { ...addonsSelection.nat, spec: e.target.value as any } })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                        <option value="small">Small ($145.45/mo)</option>
+                        <option value="medium">Medium ($290.90/mo)</option>
+                        <option value="large">Large ($581.80/mo)</option>
+                      </select>
+                    )}
+                  </div>
+                )}
+
+                {addonsSelection.vpn.enabled && (
+                  <div className="bg-[var(--bg-primary)] rounded-lg p-4 border border-cyan-500/20 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-cyan-400">VPN Gateway</span>
+                      <div className="flex gap-1">
+                        <button onClick={() => setAddonsSelection({ ...addonsSelection, vpn: { ...addonsSelection.vpn, billingMode: "payg" } })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addonsSelection.vpn.billingMode === "payg" ? "bg-orange-600/20 text-orange-400 border-orange-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>PAYG</button>
+                        <button onClick={() => setAddonsSelection({ ...addonsSelection, vpn: { ...addonsSelection.vpn, billingMode: "subs" } })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addonsSelection.vpn.billingMode === "subs" ? "bg-blue-600/20 text-blue-400 border-blue-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>SUBS</button>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <input type="number" min={1} value={addonsSelection.vpn.bandwidthMbps} onChange={(e) => setAddonsSelection({ ...addonsSelection, vpn: { ...addonsSelection.vpn, bandwidthMbps: parseInt(e.target.value) || 10 } })} className="w-16 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                      <span className="text-[10px] text-[var(--text-secondary)]">Mbps</span>
+                      <label className="flex items-center gap-1 text-[10px] text-[var(--text-secondary)]"><input type="checkbox" checked={addonsSelection.vpn.enableIPsec} onChange={(e) => setAddonsSelection({ ...addonsSelection, vpn: { ...addonsSelection.vpn, enableIPsec: e.target.checked } })} className="w-3 h-3" /> IPsec</label>
+                      <label className="flex items-center gap-1 text-[10px] text-[var(--text-secondary)]"><input type="checkbox" checked={addonsSelection.vpn.enableSSL} onChange={(e) => setAddonsSelection({ ...addonsSelection, vpn: { ...addonsSelection.vpn, enableSSL: e.target.checked } })} className="w-3 h-3" /> SSL</label>
+                    </div>
+                  </div>
+                )}
+
+                {addonsSelection.lb.enabled && (
+                  <div className="bg-[var(--bg-primary)] rounded-lg p-4 border border-cyan-500/20 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-cyan-400">LoadBalancer</span>
+                    </div>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <select value={addonsSelection.lb.type} onChange={(e) => setAddonsSelection({ ...addonsSelection, lb: { ...addonsSelection.lb, type: e.target.value as any } })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                        <option value="nlb">NLB</option>
+                        <option value="clb">CLB</option>
+                        <option value="alb">ALB</option>
+                      </select>
+                      {addonsSelection.lb.type === "nlb" ? (
+                        <select value={addonsSelection.lb.spec} onChange={(e) => setAddonsSelection({ ...addonsSelection, lb: { ...addonsSelection.lb, spec: e.target.value as any } })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                          <option value="small1">Small I (5K LCU, $24.50)</option>
+                          <option value="small2">Small II (10K LCU, $49)</option>
+                          <option value="medium">Medium (50K LCU, $240)</option>
+                          <option value="large">Large (100K LCU, $475)</option>
+                        </select>
+                      ) : addonsSelection.lb.type === "clb" ? (
+                        <>
+                          <button onClick={() => setAddonsSelection({ ...addonsSelection, lb: { ...addonsSelection.lb, billingMode: "payg" } })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addonsSelection.lb.billingMode === "payg" ? "bg-orange-600/20 text-orange-400 border-orange-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>PAYG</button>
+                          <button onClick={() => setAddonsSelection({ ...addonsSelection, lb: { ...addonsSelection.lb, billingMode: "subs" } })} className={`px-2 py-1 rounded text-[10px] font-medium border ${addonsSelection.lb.billingMode === "subs" ? "bg-blue-600/20 text-blue-400 border-blue-500/30" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)]"}`}>SUBS</button>
+                          {addonsSelection.lb.billingMode === "payg" ? (
+                            <>
+                              <input type="number" min={1} value={addonsSelection.lb.lcuCount} onChange={(e) => setAddonsSelection({ ...addonsSelection, lb: { ...addonsSelection.lb, lcuCount: parseInt(e.target.value) || 10 } })} className="w-16 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                              <span className="text-[10px] text-[var(--text-secondary)]">LCU/hr</span>
+                            </>
+                          ) : (
+                            <select value={addonsSelection.lb.spec} onChange={(e) => setAddonsSelection({ ...addonsSelection, lb: { ...addonsSelection.lb, spec: e.target.value as any } })} className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white">
+                              <option value="small1">Small I ($54/mo)</option>
+                              <option value="small2">Small II ($108/mo)</option>
+                              <option value="medium">Medium ($324/mo)</option>
+                              <option value="large">Large ($648/mo)</option>
+                            </select>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <input type="number" min={1} value={addonsSelection.lb.lcuCount} onChange={(e) => setAddonsSelection({ ...addonsSelection, lb: { ...addonsSelection.lb, lcuCount: parseInt(e.target.value) || 5 } })} className="w-16 bg-[var(--bg-card)] border border-[var(--border-color)] rounded px-2 py-1 text-xs text-white text-center" />
+                          <span className="text-[10px] text-[var(--text-secondary)]">LCU/hr</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Real-time Cost Breakdown Table */}
+                {(() => {
+                  const costs = calcAllAddons(addonsSelection);
+                  const total = costs.reduce((sum, c) => sum + c.monthly, 0);
+                  if (costs.length === 0) return <p className="text-xs text-[var(--text-secondary)] text-center py-4">No add-ons selected. Click the tags above to add services.</p>;
+                  return (
+                    <div className="mt-4">
+                      <h4 className="text-sm font-medium text-white mb-2">Cost Breakdown</h4>
+                      <div className="overflow-x-auto">
+                        <table className="w-full">
+                          <thead>
+                            <tr>
+                              <th className="px-3 py-2 text-left text-[10px] font-medium text-[var(--text-secondary)] uppercase border-b border-[var(--border-color)]">Add-on</th>
+                              <th className="px-3 py-2 text-left text-[10px] font-medium text-[var(--text-secondary)] uppercase border-b border-[var(--border-color)]">Billing</th>
+                              <th className="px-3 py-2 text-left text-[10px] font-medium text-[var(--text-secondary)] uppercase border-b border-[var(--border-color)]">Usage</th>
+                              <th className="px-3 py-2 text-left text-[10px] font-medium text-[var(--text-secondary)] uppercase border-b border-[var(--border-color)]">Unit Price</th>
+                              <th className="px-3 py-2 text-right text-[10px] font-medium text-[var(--text-secondary)] uppercase border-b border-[var(--border-color)]">Subtotal/mo</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[var(--border-color)]">
+                            {costs.map((c, i) => (
+                              <tr key={i} className="hover:bg-white/[0.02]">
+                                <td className="px-3 py-2 text-xs text-cyan-400 font-medium">{c.name}</td>
+                                <td className="px-3 py-2 text-xs text-[var(--text-secondary)]">{c.billingMode}</td>
+                                <td className="px-3 py-2 text-[10px] text-[var(--text-secondary)]">{c.usage}</td>
+                                <td className="px-3 py-2 text-[10px] text-[var(--text-secondary)]">{c.unitPrice}</td>
+                                <td className="px-3 py-2 text-xs text-green-400 font-medium text-right">${c.monthly.toFixed(2)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                          <tfoot>
+                            <tr className="border-t-2 border-[var(--border-color)] bg-white/[0.02]">
+                              <td colSpan={4} className="px-3 py-3 font-bold text-white text-sm">Total Add-ons (Monthly)</td>
+                              <td className="px-3 py-3 text-right font-bold text-green-400 text-lg">${total.toFixed(2)}</td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
           </div>
         )}
 
@@ -1477,7 +1847,7 @@ export default function Home() {
           </div>
         )}
 
-        {result && <TCOResultView result={result} initialViewMode={inputMode === "bom" ? "bom" : "comparison"} vciResult={vciResult} rdsResult={rdsResult} kurs={kurs} bomSelections={inputMode === "bom" ? bomSelections : undefined} />}
+        {result && <TCOResultView result={result} initialViewMode={inputMode === "bom" ? "bom" : "comparison"} vciResult={vciResult} rdsResult={rdsResult} kurs={kurs} bomSelections={inputMode === "bom" ? bomSelections : undefined} infraServices={inputMode === "bom" ? infraServices : undefined} addonsSelection={inputMode === "bom" ? addonsSelection : undefined} />}
       </main>
 
       {/* Not Understood Modal */}

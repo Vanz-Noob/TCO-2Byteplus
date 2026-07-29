@@ -20,12 +20,14 @@ import "reactflow/dist/style.css";
 import { toPng, toJpeg } from "html-to-image";
 import jsPDF from "jspdf";
 import type { TCOResult as TCOResultType, VCIResult, RDSResult, BOMSelection } from "@/lib/types";
+import { calcAllAddons } from "@/lib/additional-pricing";
 
 interface Props {
   result: TCOResultType;
   vciResult?: VCIResult | null;
   rdsResult?: RDSResult | null;
   bomSelections?: BOMSelection[];
+  addonsSelection?: any;
 }
 
 // ============================================================
@@ -111,7 +113,8 @@ function buildFlowchartData(
   result: TCOResultType,
   vciResult?: VCIResult | null,
   rdsResult?: RDSResult | null,
-  bomSelections?: BOMSelection[]
+  bomSelections?: BOMSelection[],
+  addonsSelection?: any
 ): { nodes: Node<BOMNodeData>[]; edges: Edge[] } {
   const nodes: Node<BOMNodeData>[] = [];
   const edges: Edge[] = [];
@@ -255,8 +258,14 @@ function buildFlowchartData(
   // === Others items ===
   const ecsEipMonthly = result.comparisons.reduce((s, c) => s + (c.addOnCosts.eipMonthly || 0), 0);
   const ecsSnapshotMonthly = result.comparisons.reduce((s, c) => s + (c.addOnCosts.snapshotMonthly || 0), 0);
+  const ecsSystemDiskMonthly = result.comparisons.reduce((s, c) => s + (c.addOnCosts.systemDiskMonthly || 0), 0);
+  const ecsDataDiskMonthly = result.comparisons.reduce((s, c) => s + (c.addOnCosts.dataDiskMonthly || 0), 0);
+  const ecsOSMonthly = result.comparisons.reduce((s, c) => s + (c.addOnCosts.osMonthly || 0), 0);
   const othersItems: { label: string; specs: string; price: number; qty?: number }[] = [];
 
+  if (ecsSystemDiskMonthly > 0) othersItems.push({ label: "System Disk", specs: `${result.defaultAddOns?.systemDiskType || "ESSD_PL0"} | ${result.defaultAddOns?.systemDiskSizeGB || 40}GB × ${result.comparisons.length} inst`, price: ecsSystemDiskMonthly, qty: result.comparisons.length });
+  if (ecsDataDiskMonthly > 0) othersItems.push({ label: "Data Disk", specs: `${result.defaultAddOns?.dataDiskType || "ESSD_PL0"} | ${result.defaultAddOns?.dataDiskSizeGB || 0}GB × ${result.defaultAddOns?.dataDiskCount || 0}`, price: ecsDataDiskMonthly });
+  if (ecsOSMonthly > 0) othersItems.push({ label: "OS License", specs: `${result.defaultAddOns?.osType || "Linux"} | ${result.comparisons.length} instance`, price: ecsOSMonthly, qty: result.comparisons.length });
   if (ecsEipMonthly > 0) othersItems.push({ label: "EIP", specs: `${result.comparisons.length} IP | ${result.defaultAddOns?.eipEgressGB || 50}GB egress`, price: ecsEipMonthly, qty: result.comparisons.length });
   if (ecsSnapshotMonthly > 0) othersItems.push({ label: "Snapshot", specs: "ECS disk snapshot", price: ecsSnapshotMonthly });
 
@@ -270,6 +279,14 @@ function buildFlowchartData(
     if (vciResult.tlsMonthly > 0) othersItems.push({ label: "TLS", specs: "Log service", price: vciResult.tlsMonthly });
     if (vciResult.nasMonthly > 0) othersItems.push({ label: "FileNAS", specs: `${vciResult.infraConfig.nasSizeGiB} GiB`, price: vciResult.nasMonthly });
     if (vciResult.vmpMonthly > 0) othersItems.push({ label: "VMP", specs: "Monitoring", price: vciResult.vmpMonthly });
+  }
+
+  // Standalone addon selections (EBS, FileNAS, TOS, NAT, VPN, LB)
+  if (addonsSelection) {
+    const addonCosts = calcAllAddons(addonsSelection);
+    for (const a of addonCosts) {
+      if (a.monthly > 0) othersItems.push({ label: a.name, specs: a.usage, price: a.monthly });
+    }
   }
 
   for (let i = 0; i < othersItems.length; i++) {
@@ -298,13 +315,13 @@ function buildFlowchartData(
 // Main BOMFlowchart Component
 // ============================================================
 
-function FlowchartInner({ result, vciResult, rdsResult, bomSelections }: Props) {
+function FlowchartInner({ result, vciResult, rdsResult, bomSelections, addonsSelection }: Props) {
   const flowRef = useRef<HTMLDivElement>(null);
   const [selectedNode, setSelectedNode] = useState<Node<BOMNodeData> | null>(null);
 
   const { nodes: initialNodes, edges: initialEdges } = useMemo(
-    () => buildFlowchartData(result, vciResult, rdsResult, bomSelections),
-    [result, vciResult, rdsResult, bomSelections]
+    () => buildFlowchartData(result, vciResult, rdsResult, bomSelections, addonsSelection),
+    [result, vciResult, rdsResult, bomSelections, addonsSelection]
   );
 
   const [nodes, setNodes, onNodesChange] = useNodesState<BOMNodeData>(initialNodes);

@@ -156,6 +156,46 @@ export interface BOMSelection {
   eipBandwidthMbps?: number;    // Max bandwidth (1-1000 Mbps)
   eipEgressGB?: number;        // Monthly egress (GB) for traffic mode
   osType?: OSType;
+  /** Custom PAYG hours per month (default: 744 = 24h×31d). Only applies when billingType="payg". */
+  customHoursPerMonth?: number;
+}
+
+/** Standalone infrastructure service sizing config (Others section) */
+export interface InfraServiceConfig {
+  natGateway: {
+    enabled: boolean;
+    billingMode: "payg" | "subscription";
+    spec?: "small" | "medium" | "large"; // for subscription
+    newConnPerSec?: number;   // for PAYG CU calculation
+    concurrentConn?: number;  // for PAYG CU calculation
+    dataGB?: number;          // for PAYG CU calculation
+  };
+  vpnGateway: {
+    enabled: boolean;
+    bandwidthMbps: number;
+    enableIPsec: boolean;
+    enableSSL: boolean;
+    sslMaxConnections?: number;
+    billingMode: "payg" | "subscription";
+  };
+  ipsecVPN: {
+    enabled: boolean;
+    dataGB: number;
+  };
+  nlb: {
+    enabled: boolean;
+    packageType: "small1" | "small2" | "medium" | "large";
+  };
+  clb: {
+    enabled: boolean;
+    billingMode: "payg" | "subscription";
+    spec?: "small1" | "small2" | "medium" | "large"; // for subscription
+    lcuCount?: number; // for PAYG
+  };
+  alb: {
+    enabled: boolean;
+    lcuCount: number; // estimated LCU per hour
+  };
 }
 
 // ==================== VKE / VCI (CONTAINER) TYPES ====================

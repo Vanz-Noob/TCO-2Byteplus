@@ -1,4 +1,6 @@
-// Byteplus ECS additional pricing catalog (Disk, OS/Image, EIP, Snapshot)
+import type { InfraServiceConfig } from "./types";
+
+// Byteplus ECS additional pricing catalog (Disk, OS, EIP, Snapshot)
 // Prices in USD, based on official Byteplus pricing page
 // Source: https://www.byteplus.com/en/pricing?product=volume&tab=1 (updated 2026-07-09)
 
@@ -106,9 +108,9 @@ export interface EIPPricing {
 }
 
 // EIP pricing for Jakarta region
-// Source: Byteplus EIP pricing page (Asia Pacific - Jakarta)
+// Source: https://www.byteplus.com/en/pricing?product=EIP&tab=1 (Asia Pacific - Jakarta)
 // Pay-by-bandwidth (PAYG): $0.006/Mbps/hr (1-5Mbps), $0.02/Mbps/hr (>5Mbps)
-// Pay-by-data-transfer (PAYG): $0.09/GB
+// Pay-by-data-transfer (PAYG): $0.081/GB
 // Subscription (monthly): $2.85/Mbps/month (1-5Mbps), $11.45/Mbps/month (>5Mbps)
 export const eipPricing: EIPPricing[] = [
   {
@@ -120,7 +122,7 @@ export const eipPricing: EIPPricing[] = [
   {
     mode: "traffic",
     label: "Pay-by-data-transfer",
-    paygPerUnitPerHour: 0.09,  // USD per GB egress
+    paygPerUnitPerHour: 0.081,  // USD per GB egress (Jakarta)
     subscriptionPerMbpsPerMonth: 0,
   },
 ];
@@ -144,7 +146,7 @@ export const eipBandwidthSubsTiers = {
 // Pay-by-data-transfer constants - Jakarta:
 // IP config fee: $0.006/hr but WAIVED when EIP is associated with ECS (quota <= 1000)
 export const eipIpConfigFeePerHour = 0.006; // USD/hour (waived if associated with ECS)
-export const eipTrafficPerGB = 0.09;        // USD per GB egress
+export const eipTrafficPerGB = 0.081;       // USD per GB egress (Jakarta)
 export const eipDefaultEgressGB = 50;        // Default egress 50 GB/mo
 export const eipDefaultBandwidthMbps = 200;  // Default bandwidth 200 Mbps
 
@@ -419,9 +421,10 @@ export const tlsPricing = {
 
 // FileNAS - persistent storage for containers
 // Source: https://docs.byteplus.com/en/docs/nas/Billing-overview
+// FileNAS only supports PAYG. Only Extreme tier available at $0.46/GiB/month.
 export const fileNasPricing = {
   label: "FileNAS",
-  perGiBPerMonth: 0.02917,         // USD per GiB/month (General purpose NAS)
+  perGiBPerMonth: 0.46,           // USD per GiB/month (Extreme tier, PAYG only)
   description: "Persistent file storage for containers. Mounted on container during workload creation.",
   docUrl: "https://docs.byteplus.com/en/docs/nas/Billing-overview",
 };
@@ -742,4 +745,309 @@ export function calculateRDSCost(input: RDSCalculationInput): RDSCalculationResu
     docUrl,
     label,
   };
+}
+
+// ==================== Infrastructure Services Pricing ====================
+
+export const INFRA_SERVICE_PRICING = {
+  natGateway: {
+    instanceHourly: 0.1955,
+    cuUnitPrice: 0.1955,
+    // CU coefficients
+    newConnPerCU: 1000,
+    concurrentConnPerCU: 10000,
+    dataPerCU: 1, // GB
+    // Subscription specs (monthly)
+    specs: {
+      small: 145.45,
+      medium: 290.90,
+      large: 581.80,
+    },
+  },
+  vpnGateway: {
+    ipsecInstanceHourly: 0.42,
+    sslInstanceHourly: 0.42,
+    sslSpecFeeHourly: 0.10,
+    bandwidthHourlyPerMbps: 0.159, // $1.59 for 10Mbps → $0.159 per Mbps
+  },
+  ipsecVPN: {
+    instanceHourly: 0.328,
+    dataFeePerGB: 0.80,
+  },
+  nlb: {
+    packages: {
+      small1: { lcu: 5000, price: 24.50 },
+      small2: { lcu: 10000, price: 49.00 },
+      medium: { lcu: 50000, price: 240.00 },
+      large: { lcu: 100000, price: 475.00 },
+    },
+  },
+  clb: {
+    instanceHourly: 0.006,
+    lcuUnitPrice: 0.006,
+    specs: {
+      small1: 54.00,
+      small2: 108.00,
+      medium: 324.00,
+      large: 648.00,
+    },
+  },
+  alb: {
+    instanceHourly: 0.007,
+    lcuUnitPrice: 0.007,
+  },
+} as const;
+
+/** Calculate monthly cost for infrastructure services */
+export function calcInfraServiceMonthly(config: InfraServiceConfig): { name: string; monthly: number; desc: string }[] {
+  const results: { name: string; monthly: number; desc: string }[] = [];
+  const HOURS = 744;
+
+  // NAT Gateway
+  if (config.natGateway.enabled) {
+    let monthly: number;
+    let desc: string;
+    if (config.natGateway.billingMode === "subscription" && config.natGateway.spec) {
+      monthly = INFRA_SERVICE_PRICING.natGateway.specs[config.natGateway.spec];
+      desc = `NAT Gateway (Subscription, ${config.natGateway.spec})`;
+    } else {
+      const instanceFee = INFRA_SERVICE_PRICING.natGateway.instanceHourly * HOURS;
+      const newConnCU = (config.natGateway.newConnPerSec || 1000) / INFRA_SERVICE_PRICING.natGateway.newConnPerCU;
+      const concurrentCU = (config.natGateway.concurrentConn || 10000) / INFRA_SERVICE_PRICING.natGateway.concurrentConnPerCU;
+      const dataCU = (config.natGateway.dataGB || 10) / INFRA_SERVICE_PRICING.natGateway.dataPerCU;
+      const cuCount = Math.max(newConnCU, concurrentCU, dataCU);
+      const cuFee = INFRA_SERVICE_PRICING.natGateway.cuUnitPrice * cuCount * (HOURS / 1); // CU is per hour
+      monthly = instanceFee + cuFee;
+      desc = `NAT Gateway (Pay-by-CU, ${config.natGateway.newConnPerSec || 1000} CPS, ${(config.natGateway.concurrentConn || 10000).toLocaleString()} conn, ${config.natGateway.dataGB || 10}GB)`;
+    }
+    results.push({ name: "NAT Gateway", monthly, desc });
+  }
+
+  // VPN Gateway
+  if (config.vpnGateway.enabled) {
+    const ipsec = config.vpnGateway.enableIPsec ? INFRA_SERVICE_PRICING.vpnGateway.ipsecInstanceHourly : 0;
+    const ssl = config.vpnGateway.enableSSL ? INFRA_SERVICE_PRICING.vpnGateway.sslInstanceHourly : 0;
+    const sslSpec = config.vpnGateway.enableSSL ? INFRA_SERVICE_PRICING.vpnGateway.sslSpecFeeHourly : 0;
+    const bandwidth = INFRA_SERVICE_PRICING.vpnGateway.bandwidthHourlyPerMbps * config.vpnGateway.bandwidthMbps;
+    const monthly = (ipsec + ssl + sslSpec + bandwidth) * HOURS;
+    const desc = `VPN Gateway (${config.vpnGateway.bandwidthMbps}Mbps${config.vpnGateway.enableIPsec ? ", IPsec" : ""}${config.vpnGateway.enableSSL ? ", SSL" : ""})`;
+    results.push({ name: "VPN Gateway", monthly, desc });
+  }
+
+  // IPSec VPN (via TR)
+  if (config.ipsecVPN.enabled) {
+    const instanceFee = INFRA_SERVICE_PRICING.ipsecVPN.instanceHourly * HOURS;
+    const dataFee = INFRA_SERVICE_PRICING.ipsecVPN.dataFeePerGB * config.ipsecVPN.dataGB;
+    const monthly = instanceFee + dataFee;
+    const desc = `IPSec VPN (${config.ipsecVPN.dataGB}GB data)`;
+    results.push({ name: "IPSec VPN", monthly, desc });
+  }
+
+  // NLB
+  if (config.nlb.enabled) {
+    const pkg = INFRA_SERVICE_PRICING.nlb.packages[config.nlb.packageType];
+    results.push({ name: "NLB", monthly: pkg.price, desc: `NLB (${pkg.lcu.toLocaleString()} LCU, ${config.nlb.packageType})` });
+  }
+
+  // CLB
+  if (config.clb.enabled) {
+    let monthly: number;
+    let desc: string;
+    if (config.clb.billingMode === "subscription" && config.clb.spec) {
+      monthly = INFRA_SERVICE_PRICING.clb.specs[config.clb.spec];
+      desc = `CLB (Subscription, ${config.clb.spec})`;
+    } else {
+      const instanceFee = INFRA_SERVICE_PRICING.clb.instanceHourly * HOURS;
+      const lcuFee = INFRA_SERVICE_PRICING.clb.lcuUnitPrice * (config.clb.lcuCount || 10);
+      monthly = instanceFee + lcuFee;
+      desc = `CLB (Pay-by-CU, ${config.clb.lcuCount || 10} LCU/hr)`;
+    }
+    results.push({ name: "CLB", monthly, desc });
+  }
+
+  // ALB
+  if (config.alb.enabled) {
+    const instanceFee = INFRA_SERVICE_PRICING.alb.instanceHourly * HOURS;
+    const lcuFee = INFRA_SERVICE_PRICING.alb.lcuUnitPrice * config.alb.lcuCount * HOURS;
+    const monthly = instanceFee + lcuFee;
+    const desc = `ALB (${config.alb.lcuCount} LCU/hr)`;
+    results.push({ name: "ALB", monthly, desc });
+  }
+
+  return results;
+}
+
+// ==================== Add-ons Pricing (from BytePlus docs) ====================
+
+export const ADDONS_PRICING = {
+  ebs: {
+    // ESSD PL0: $0.000182/GiB/hr → $0.0762/GiB/mo (official Jakarta pricing)
+    // ESSD PL1: ~2x PL0 (standard ESSD tier ratio)
+    // ESSD PL2: ~3x PL0 (standard ESSD tier ratio)
+    // FlexPL: $0.000362/GiB/hr → $0.1519/GiB/mo
+    paygPerGBHour: { PL0: 0.000182, PL1: 0.000364, PL2: 0.000546, FlexPL: 0.000362 },
+    subsPerGBMonth: { PL0: 0.0762, PL1: 0.1524, PL2: 0.2286, FlexPL: 0.1519 },
+  },
+  filenas: {
+    // FileNAS only supports PAYG, only Extreme tier: $0.46/GiB/month
+    // Source: https://docs.byteplus.com/en/docs/nas/Billing-overview
+    paygPerGBHour: { Extreme: 0.000639 },
+    subsPerGBMonth: { Extreme: 0.46 },
+  },
+  tos: {
+    // Standard: $0.0170/GB/mo storage, $0.0800/GB egress (official Jakarta pricing)
+    // Infrequent: $0.0150/GB/mo storage, $0.0800/GB egress
+    // Archive: $0.0045/GB/mo storage, $0.0800/GB egress
+    // Source: https://www.byteplus.com/en/pricing?product=TOS&tab=1
+    paygStoragePerGB: { Standard: 0.0170, Infrequent: 0.0150, Archive: 0.0045 },
+    paygEgressPerGB: 0.0800,
+    subsStoragePerGB: { Standard: 0.0170, Infrequent: 0.0150, Archive: 0.0045 },
+    subsEgressPerGB: 0.0800,
+  },
+  nat: {
+    // Pay-by-CU: instance $0.1955/hr, CU $0.1955/CU
+    instanceHourly: 0.1955,
+    cuUnitPrice: 0.1955,
+    newConnPerCU: 1000,
+    concurrentConnPerCU: 10000,
+    dataPerCU: 1,
+    // Subscription specs (monthly)
+    subsSpecs: { small: 145.45, medium: 290.90, large: 581.80 },
+  },
+  vpn: {
+    // PAYG: IPsec $0.42/hr, SSL $0.42/hr, SSL spec $0.10/hr, bandwidth $0.159/hr/Mbps
+    ipsecHourly: 0.42,
+    sslHourly: 0.42,
+    sslSpecHourly: 0.10,
+    bandwidthHourlyPerMbps: 0.159,
+    // Subscription (monthly, 10Mbps example): IPsec $250/mo, bandwidth $525/mo
+    subsIpsecMonthly: 250.00,
+    subsBandwidthMonthlyPerMbps: 52.50,
+  },
+  lb: {
+    nlb: {
+      // Resource packages (monthly)
+      packages: { small1: { lcu: 5000, price: 24.50 }, small2: { lcu: 10000, price: 49.00 }, medium: { lcu: 50000, price: 240.00 }, large: { lcu: 100000, price: 475.00 } },
+    },
+    clb: {
+      // PAYG: instance $0.006/hr, LCU $0.006/LCU
+      instanceHourly: 0.006,
+      lcuUnitPrice: 0.006,
+      // Subscription specs (monthly)
+      subsSpecs: { small1: 54.00, small2: 108.00, medium: 324.00, large: 648.00 },
+    },
+    alb: {
+      // PAYG: instance $0.007/hr, LCU $0.007/LCU/hr
+      instanceHourly: 0.007,
+      lcuUnitPrice: 0.007,
+    },
+  },
+} as const;
+
+/** Calculate monthly cost for a single add-on */
+export function calcAddonCost(addon: string, config: any): { name: string; billingMode: string; usage: string; unitPrice: string; monthly: number } {
+  const HOURS = 744;
+
+  switch (addon) {
+    case "ebs": {
+      const spec = config.spec;
+      if (config.billingMode === "subs") {
+        const price = ADDONS_PRICING.ebs.subsPerGBMonth[spec as keyof typeof ADDONS_PRICING.ebs.subsPerGBMonth];
+        return { name: "EBS", billingMode: "Subscription", usage: `${config.sizeGB} GB (${spec})`, unitPrice: `$${price.toFixed(5)}/GB/mo`, monthly: price * config.sizeGB };
+      } else {
+        const price = ADDONS_PRICING.ebs.paygPerGBHour[spec as keyof typeof ADDONS_PRICING.ebs.paygPerGBHour];
+        return { name: "EBS", billingMode: "PAYG", usage: `${config.sizeGB} GB (${spec})`, unitPrice: `$${price.toFixed(7)}/GB/hr`, monthly: price * config.sizeGB * HOURS };
+      }
+    }
+    case "filenas": {
+      const spec = config.spec;
+      if (config.billingMode === "subs") {
+        const price = ADDONS_PRICING.filenas.subsPerGBMonth[spec as keyof typeof ADDONS_PRICING.filenas.subsPerGBMonth];
+        return { name: "FileNAS", billingMode: "Subscription", usage: `${config.sizeGB} GB (${spec})`, unitPrice: `$${price.toFixed(5)}/GB/mo`, monthly: price * config.sizeGB };
+      } else {
+        const price = ADDONS_PRICING.filenas.paygPerGBHour[spec as keyof typeof ADDONS_PRICING.filenas.paygPerGBHour];
+        return { name: "FileNAS", billingMode: "PAYG", usage: `${config.sizeGB} GB (${spec})`, unitPrice: `$${price.toFixed(6)}/GB/hr`, monthly: price * config.sizeGB * HOURS };
+      }
+    }
+    case "tos": {
+      const cls = config.storageClass;
+      if (config.billingMode === "subs") {
+        const storagePrice = ADDONS_PRICING.tos.subsStoragePerGB[cls as keyof typeof ADDONS_PRICING.tos.subsStoragePerGB];
+        const egressPrice = ADDONS_PRICING.tos.subsEgressPerGB;
+        return { name: "TOS", billingMode: "Subscription", usage: `${config.storageGB} GB storage, ${config.egressGB} GB egress (${cls})`, unitPrice: `$${storagePrice.toFixed(4)}/GB storage + $${egressPrice.toFixed(4)}/GB egress`, monthly: storagePrice * config.storageGB + egressPrice * config.egressGB };
+      } else {
+        const storagePrice = ADDONS_PRICING.tos.paygStoragePerGB[cls as keyof typeof ADDONS_PRICING.tos.paygStoragePerGB];
+        const egressPrice = ADDONS_PRICING.tos.paygEgressPerGB;
+        return { name: "TOS", billingMode: "PAYG", usage: `${config.storageGB} GB storage, ${config.egressGB} GB egress (${cls})`, unitPrice: `$${storagePrice.toFixed(4)}/GB storage + $${egressPrice.toFixed(4)}/GB egress`, monthly: storagePrice * config.storageGB + egressPrice * config.egressGB };
+      }
+    }
+    case "nat": {
+      if (config.billingMode === "subs") {
+        const price = ADDONS_PRICING.nat.subsSpecs[config.spec as keyof typeof ADDONS_PRICING.nat.subsSpecs];
+        return { name: "NAT Gateway", billingMode: "Subscription", usage: `Spec: ${config.spec}`, unitPrice: `$${price.toFixed(2)}/mo`, monthly: price };
+      } else {
+        const instanceFee = ADDONS_PRICING.nat.instanceHourly * HOURS;
+        const newConnCU = config.newConnPerSec / ADDONS_PRICING.nat.newConnPerCU;
+        const concurrentCU = config.concurrentConn / ADDONS_PRICING.nat.concurrentConnPerCU;
+        const dataCU = config.dataGB / ADDONS_PRICING.nat.dataPerCU;
+        const cuCount = Math.max(newConnCU, concurrentCU, dataCU);
+        const cuFee = ADDONS_PRICING.nat.cuUnitPrice * cuCount;
+        return { name: "NAT Gateway", billingMode: "PAYG", usage: `${config.newConnPerSec} CPS, ${config.concurrentConn} conn, ${config.dataGB}GB`, unitPrice: `$${ADDONS_PRICING.nat.instanceHourly}/hr + $${ADDONS_PRICING.nat.cuUnitPrice}/CU`, monthly: instanceFee + cuFee };
+      }
+    }
+    case "vpn": {
+      if (config.billingMode === "subs") {
+        const ipsec = config.enableIPsec ? ADDONS_PRICING.vpn.subsIpsecMonthly : 0;
+        const bandwidth = ADDONS_PRICING.vpn.subsBandwidthMonthlyPerMbps * config.bandwidthMbps;
+        return { name: "VPN Gateway", billingMode: "Subscription", usage: `${config.bandwidthMbps}Mbps${config.enableIPsec ? ", IPsec" : ""}${config.enableSSL ? ", SSL" : ""}`, unitPrice: `$${ADDONS_PRICING.vpn.subsIpsecMonthly}/mo IPsec + $${ADDONS_PRICING.vpn.subsBandwidthMonthlyPerMbps}/Mbps/mo`, monthly: ipsec + bandwidth };
+      } else {
+        const ipsec = config.enableIPsec ? ADDONS_PRICING.vpn.ipsecHourly : 0;
+        const ssl = config.enableSSL ? ADDONS_PRICING.vpn.sslHourly + ADDONS_PRICING.vpn.sslSpecHourly : 0;
+        const bandwidth = ADDONS_PRICING.vpn.bandwidthHourlyPerMbps * config.bandwidthMbps;
+        return { name: "VPN Gateway", billingMode: "PAYG", usage: `${config.bandwidthMbps}Mbps${config.enableIPsec ? ", IPsec" : ""}${config.enableSSL ? ", SSL" : ""}`, unitPrice: `$${ADDONS_PRICING.vpn.ipsecHourly}/hr IPsec + $${ADDONS_PRICING.vpn.bandwidthHourlyPerMbps}/Mbps/hr`, monthly: (ipsec + ssl + bandwidth) * HOURS };
+      }
+    }
+    case "lb": {
+      const type = config.type;
+      if (type === "nlb") {
+        const pkg = ADDONS_PRICING.lb.nlb.packages[config.spec as keyof typeof ADDONS_PRICING.lb.nlb.packages];
+        return { name: "NLB", billingMode: "Package", usage: `${pkg.lcu.toLocaleString()} LCU`, unitPrice: `$${pkg.price.toFixed(2)}/mo`, monthly: pkg.price };
+      } else if (type === "clb") {
+        if (config.billingMode === "subs") {
+          const price = ADDONS_PRICING.lb.clb.subsSpecs[config.spec as keyof typeof ADDONS_PRICING.lb.clb.subsSpecs];
+          return { name: "CLB", billingMode: "Subscription", usage: `Spec: ${config.spec}`, unitPrice: `$${price.toFixed(2)}/mo`, monthly: price };
+        } else {
+          const instanceFee = ADDONS_PRICING.lb.clb.instanceHourly * HOURS;
+          const lcuFee = ADDONS_PRICING.lb.clb.lcuUnitPrice * config.lcuCount;
+          return { name: "CLB", billingMode: "PAYG", usage: `${config.lcuCount} LCU/hr`, unitPrice: `$${ADDONS_PRICING.lb.clb.instanceHourly}/hr + $${ADDONS_PRICING.lb.clb.lcuUnitPrice}/LCU`, monthly: instanceFee + lcuFee };
+        }
+      } else {
+        // ALB
+        const instanceFee = ADDONS_PRICING.lb.alb.instanceHourly * HOURS;
+        const lcuFee = ADDONS_PRICING.lb.alb.lcuUnitPrice * config.lcuCount * HOURS;
+        return { name: "ALB", billingMode: "PAYG", usage: `${config.lcuCount} LCU/hr`, unitPrice: `$${ADDONS_PRICING.lb.alb.instanceHourly}/hr + $${ADDONS_PRICING.lb.alb.lcuUnitPrice}/LCU/hr`, monthly: instanceFee + lcuFee };
+      }
+    }
+    default:
+      return { name: addon, billingMode: "", usage: "", unitPrice: "", monthly: 0 };
+  }
+}
+
+/** Calculate all selected add-ons costs */
+export function calcAllAddons(selection: any): { name: string; billingMode: string; usage: string; unitPrice: string; monthly: number }[] {
+  const results: { name: string; billingMode: string; usage: string; unitPrice: string; monthly: number }[] = [];
+  const addonMap = [
+    { key: "ebs", config: selection.ebs },
+    { key: "filenas", config: selection.filenas },
+    { key: "tos", config: selection.tos },
+    { key: "nat", config: selection.nat },
+    { key: "vpn", config: selection.vpn },
+    { key: "lb", config: selection.lb },
+  ];
+  for (const { key, config } of addonMap) {
+    if (config.enabled) {
+      results.push(calcAddonCost(key, config));
+    }
+  }
+  return results;
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import ExcelJS from "exceljs";
-import type { TCOResult, VCIResult, RDSResult, BOMSelection } from "./types";
+import type { TCOResult, VCIResult, RDSResult, BOMSelection, InfraServiceConfig } from "./types";
+import { calcInfraServiceMonthly, calcAllAddons } from "./additional-pricing";
 
 export interface ExportQuotationParams {
   result: TCOResult;
@@ -13,6 +14,10 @@ export interface ExportQuotationParams {
   customerName?: string;
   customerAddress?: string;
   customerEmail?: string;
+  /** Standalone infrastructure services (NAT Gateway, VPN, NLB, CLB, ALB) */
+  infraServices?: InfraServiceConfig;
+  /** Standalone addon selections (EBS, FileNAS, TOS, NAT, VPN, LB) */
+  addonsSelection?: any;
 }
 
 /** A single line item in the quotation */
@@ -50,9 +55,11 @@ function validateQuotationParams(params: ExportQuotationParams): void {
     (params.vciResult.ecsNodeResults && params.vciResult.ecsNodeResults.length > 0)
   );
   const hasRDS = params.rdsResult && params.rdsResult.instances && params.rdsResult.instances.length > 0;
+  const hasAddons = params.addonsSelection && Object.values(params.addonsSelection).some((a: any) => a.enabled);
+  const hasInfraServices = params.infraServices && Object.values(params.infraServices).some((s: any) => s.enabled);
 
-  if (!hasECS && !hasVKE && !hasRDS) {
-    throw new Error("Tidak ada data untuk di-export. Pilih minimal 1 instance ECS, VKE workload, atau RDS database.");
+  if (!hasECS && !hasVKE && !hasRDS && !hasAddons && !hasInfraServices) {
+    throw new Error("Tidak ada data untuk di-export. Pilih minimal 1 instance ECS, VKE workload, RDS database, atau infrastruktur addon.");
   }
 
   if (hasECS) {
@@ -184,6 +191,7 @@ export async function exportQuotationToExcel(params: ExportQuotationParams): Pro
     const sel = params.bomSelections?.find(s => s.instanceType === inst.instanceType);
     const qty = sel?.count || 1;
     const isSubs = sel?.billingType === "subscription";
+    const hoursMo = isSubs ? 744 : (sel?.customHoursPerMonth && sel.customHoursPerMonth > 0 ? sel.customHoursPerMonth : 744);
     return {
       name: `ECS (${inst.instanceType})`,
       description: `BytePlus Elastic Compute Service, ${inst.instanceType}`,
@@ -194,7 +202,8 @@ export async function exportQuotationToExcel(params: ExportQuotationParams): Pro
         `OS: ${c.instanceAddOn.osType || "Linux"}`,
         `Region: ${result.targetRegion}`,
         `System Disk: ${c.instanceAddOn.systemDiskType} ${c.instanceAddOn.systemDiskSizeGB}GB`,
-        isSubs ? "Subscription" : "Pay as you go",
+        `Usage: ${hoursMo} hours/month${hoursMo !== 744 ? " (custom)" : ""}`,
+        isSubs ? "Subscription" : `Pay as you go (${hoursMo}h/mo)`,
       ],
     };
   });
@@ -287,6 +296,32 @@ export async function exportQuotationToExcel(params: ExportQuotationParams): Pro
       othersItems.push(item);
     }
   }
+  // Standalone infrastructure services (NAT Gateway, VPN, NLB, CLB, ALB)
+  if (params.infraServices) {
+    const infraItems = calcInfraServiceMonthly(params.infraServices);
+    for (const item of infraItems) {
+      othersItems.push({
+        name: item.name,
+        description: `BytePlus ${item.name}`,
+        priceUsd: item.monthly,
+        qty: 1,
+        specLines: [item.desc, "Pay as you go"],
+      });
+    }
+  }
+  // Standalone addon selections (EBS, FileNAS, TOS, NAT, VPN, LB)
+  if (params.addonsSelection) {
+    const addonItems = calcAllAddons(params.addonsSelection);
+    for (const item of addonItems) {
+      othersItems.push({
+        name: item.name,
+        description: `BytePlus ${item.name}`,
+        priceUsd: item.monthly,
+        qty: 1,
+        specLines: [item.usage, item.billingMode],
+      });
+    }
+  }
 
   // === Step 7: Fill Subscription data (R18-R23, 6 rows) ===
   // Each item uses multiple rows:
@@ -329,6 +364,15 @@ export async function exportQuotationToExcel(params: ExportQuotationParams): Pro
   }
   const subEndRow = currentSubRow - 1;
 
+  // Clear unused subscription data rows when no subItems (template may have sample data)
+  if (subItems.length === 0) {
+    for (let r = subStartRow; r < subStartRow + subMaxRows; r++) {
+      for (const col of ["B", "C", "E", "F"]) {
+        ws.getCell(`${col}${r}`).value = null;
+      }
+    }
+  }
+
   // === Step 8: Fill Others data (multi-row per item, shifted by inserted rows) ===
   const othersShift = Math.max(0, subRowsNeeded - subMaxRows);
   const othersStartRow = 27 + othersShift;
@@ -362,6 +406,15 @@ export async function exportQuotationToExcel(params: ExportQuotationParams): Pro
   }
   const othersEndRow = currentOthersRow - 1;
 
+  // Clear unused others data rows when no othersItems (template may have sample data)
+  if (othersItems.length === 0) {
+    for (let r = othersStartRow; r < othersStartRow + othersMaxRows; r++) {
+      for (const col of ["B", "C", "E", "F"]) {
+        ws.getCell(`${col}${r}`).value = null;
+      }
+    }
+  }
+
   // === Step 9: Update Total, Discount, Grand Total formulas ===
   // Calculate how many rows were inserted (shift from original template position R33)
   const totalInsertedRows = Math.max(0, subRowsNeeded - subMaxRows) + Math.max(0, othersRowsNeeded - othersMaxRows);
@@ -369,8 +422,21 @@ export async function exportQuotationToExcel(params: ExportQuotationParams): Pro
   const discountRow = totalRow + 1;
   const grandTotalRow = discountRow + 1;
 
-  // Update Total formula: SUM(E{subStart}:F{subEnd},E{othersStart}:F{othersEnd})
-  ws.getCell(`E${totalRow}`).value = { formula: `SUM(E${subStartRow}:F${subEndRow},E${othersStartRow}:F${othersEndRow})` };
+  // Update Total formula: SUM of subscription + others ranges
+  // Handle cases where one section is empty (subEndRow < subStartRow or othersEndRow < othersStartRow)
+  const subRange = subEndRow >= subStartRow ? `E${subStartRow}:F${subEndRow}` : null;
+  const othersRange = othersEndRow >= othersStartRow ? `E${othersStartRow}:F${othersEndRow}` : null;
+  let sumFormula: string;
+  if (subRange && othersRange) {
+    sumFormula = `SUM(${subRange},${othersRange})`;
+  } else if (subRange) {
+    sumFormula = `SUM(${subRange})`;
+  } else if (othersRange) {
+    sumFormula = `SUM(${othersRange})`;
+  } else {
+    sumFormula = "0";
+  }
+  ws.getCell(`E${totalRow}`).value = { formula: sumFormula };
   // Update Grand Total formula: (1-E{discountRow})*E{totalRow}
   ws.getCell(`E${grandTotalRow}`).value = { formula: `(1-E${discountRow})*E${totalRow}` };
 

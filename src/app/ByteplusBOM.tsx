@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { TCOResult as TCOResultType, VCIResult, RDSResult, BOMSelection } from "@/lib/types";
-import { volumePricing } from "@/lib/additional-pricing";
+import { TCOResult as TCOResultType, VCIResult, RDSResult, BOMSelection, InfraServiceConfig } from "@/lib/types";
+import { volumePricing, calcInfraServiceMonthly, calcAllAddons } from "@/lib/additional-pricing";
 import { exportBOMToExcel } from "@/lib/excel-export";
 import { exportQuotationToExcel } from "@/lib/quotation-export";
 import BOMFlowchart from "./BOMFlowchart";
@@ -13,9 +13,11 @@ interface Props {
   rdsResult?: RDSResult | null;
   kurs?: number;
   bomSelections?: BOMSelection[];
+  infraServices?: InfraServiceConfig;
+  addonsSelection?: any;
 }
 
-export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSelections }: Props) {
+export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSelections, infraServices, addonsSelection }: Props) {
   const { comparisons, targetRegion } = result;
 
   // Editable KURS state
@@ -116,8 +118,16 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
   }
   const vkeInfraMonthly = vkeInfraItems.reduce((sum, item) => sum + item.monthly, 0);
 
-  // Others: EIP + Snapshot from ECS instances + all VKE infrastructure addons
-  const othersMonthly = ecsEipMonthly + ecsSnapshotMonthly + vkeInfraMonthly;
+  // Standalone infrastructure services (NAT Gateway, VPN, NLB, CLB, ALB)
+  const infraServiceItems = infraServices ? calcInfraServiceMonthly(infraServices) : [];
+  const infraServicesMonthly = infraServiceItems.reduce((sum, item) => sum + item.monthly, 0);
+
+  // Standalone addon selections (EBS, FileNAS, TOS, NAT, VPN, LB)
+  const addonItems = addonsSelection ? calcAllAddons(addonsSelection) : [];
+  const addonsMonthly = addonItems.reduce((sum, item) => sum + item.monthly, 0);
+
+  // Others: EIP + Snapshot from ECS instances + all VKE infrastructure addons + standalone infra services + standalone addons
+  const othersMonthly = ecsEipMonthly + ecsSnapshotMonthly + vkeInfraMonthly + infraServicesMonthly + addonsMonthly;
   const grandTotalMonthly = ecsMonthly + vkeComputeMonthly + rdsMonthly + othersMonthly;
 
   const fmt = (n: number) => n.toFixed(2);
@@ -138,6 +148,8 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
         rdsResult,
         kurs: parsedKurs,
         bomSelections,
+        infraServices,
+        addonsSelection,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Terjadi kesalahan saat mengekspor file Excel.";
@@ -164,6 +176,8 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
         rdsResult,
         kurs: parsedKurs,
         bomSelections,
+        infraServices,
+        addonsSelection,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Terjadi kesalahan saat mengekspor file Quotation.";
@@ -290,7 +304,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
 
       {/* === Flowchart View === */}
       {viewMode === "flowchart" && (
-        <BOMFlowchart result={result} vciResult={vciResult} rdsResult={rdsResult} bomSelections={bomSelections} />
+        <BOMFlowchart result={result} vciResult={vciResult} rdsResult={rdsResult} bomSelections={bomSelections} addonsSelection={addonsSelection} />
       )}
 
       {/* === Table sections (only shown in table view) === */}
@@ -320,6 +334,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
                 <th className={thCls}>OS/Engine</th>
                 <th className={thCls}>Region</th>
                 <th className={thCls}>Qty</th>
+                <th className={thCls}>Hours/mo</th>
                 <th className={thCls}>Price/Hours (USD)</th>
                 <th className={thCls}>Price/month (USD)</th>
                 <th className={thCls}>Price/year (USD)</th>
@@ -330,6 +345,9 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
             <tbody className="divide-y divide-[var(--border-color)]">
               {comparisons.map((c, idx) => {
                 const inst = c.matchedByteplus;
+                const sel = bomSelections?.find(s => s.instanceType === inst.instanceType);
+                const isSubs = sel?.billingType === "subscription";
+                const hoursMo = isSubs ? 744 : (sel?.customHoursPerMonth && sel.customHoursPerMonth > 0 ? sel.customHoursPerMonth : 744);
                 return (
                   <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
                     <td className={tdCls}>{idx + 1}</td>
@@ -346,6 +364,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
                     <td className={tdCls}>{c.instanceAddOn.osType || "Linux"}</td>
                     <td className={tdCls}>{targetRegion}</td>
                     <td className={tdCls}>1</td>
+                    <td className={`${tdCls} ${!isSubs && hoursMo !== 744 ? "text-orange-400 font-medium" : ""}`}>{hoursMo}{isSubs ? "" : hoursMo === 744 ? "" : "h"}</td>
                     <td className={tdRight}>${fmt(inst.pricePerHour)}</td>
                     <td className={tdRight}>${fmt(inst.pricePerMonth)}</td>
                     <td className={tdRight}>${fmt(inst.pricePerMonth * 12)}</td>
@@ -357,7 +376,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-[var(--border-color)] bg-white/[0.02]">
-                <td colSpan={14} className="px-2 py-3 font-semibold text-white text-xs">ECS Total</td>
+                <td colSpan={15} className="px-2 py-3 font-semibold text-white text-xs">ECS Total</td>
                 <td className="px-2 py-3 text-right font-semibold text-indigo-400 text-xs">${fmt(ecsMonthly)}</td>
                 <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">${fmt(ecsMonthly * 12)}</td>
                 <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">Rp {idr(ecsMonthly)}</td>
@@ -609,6 +628,40 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
                       <td className={tdCls}>1</td>
                       <td className={tdCls}>{item.type}</td>
                       <td className={tdCls}>{item.price}</td>
+                      <td className={tdRight}>${fmt(item.monthly)}</td>
+                      <td className={`${tdRight} text-green-400`}>Rp {idr(item.monthly)}</td>
+                      <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
+                    </tr>
+                  );
+                });
+                // Standalone infrastructure services (NAT Gateway, VPN, NLB, CLB, ALB)
+                infraServiceItems.forEach((item, idx) => {
+                  rows.push(
+                    <tr key={`infra-svc-${idx}`} className="hover:bg-white/[0.02] transition-colors">
+                      <td className={tdCls}>{no++}</td>
+                      <td className={`${tdCls} font-mono`}>{item.name}</td>
+                      <td className={tdCls}>BytePlus</td>
+                      <td className={tdCls}>{item.desc}</td>
+                      <td className={tdCls}>1</td>
+                      <td className={tdCls}>PAYG</td>
+                      <td className={tdCls}>-</td>
+                      <td className={tdRight}>${fmt(item.monthly)}</td>
+                      <td className={`${tdRight} text-green-400`}>Rp {idr(item.monthly)}</td>
+                      <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>
+                    </tr>
+                  );
+                });
+                // Standalone addon selections (EBS, FileNAS, TOS, NAT, VPN, LB)
+                addonItems.forEach((item, idx) => {
+                  rows.push(
+                    <tr key={`addon-${idx}`} className="hover:bg-white/[0.02] transition-colors">
+                      <td className={tdCls}>{no++}</td>
+                      <td className={`${tdCls} font-mono`}>{item.name}</td>
+                      <td className={tdCls}>BytePlus</td>
+                      <td className={tdCls}>{item.usage}</td>
+                      <td className={tdCls}>1</td>
+                      <td className={tdCls}>{item.billingMode}</td>
+                      <td className={tdCls}>{item.unitPrice}</td>
                       <td className={tdRight}>${fmt(item.monthly)}</td>
                       <td className={`${tdRight} text-green-400`}>Rp {idr(item.monthly)}</td>
                       <td className={tdCls}>Rp {kursValue.toLocaleString()}</td>

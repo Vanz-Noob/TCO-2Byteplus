@@ -397,10 +397,12 @@ export function generateByteplusBOM(
     const pricing = getPricingForRegion(bpInst, targetRegion);
     if (!pricing) continue;
 
-    // Determine billing type: PAYG (postpaid x 744 hrs) or Subscription (monthly)
+    // Determine billing type: PAYG (postpaid × hours) or Subscription (monthly)
+    // For PAYG, default is 744 hours (24h × 31d). User can customize via customHoursPerMonth.
     const isSubs = sel.billingType === "subscription";
+    const paygHours = isSubs ? 744 : (sel.customHoursPerMonth && sel.customHoursPerMonth > 0 ? sel.customHoursPerMonth : 744);
     const hourlyRate = isSubs ? pricing.monthly / 744 : pricing.postpaid;
-    const monthlyRate = isSubs ? pricing.monthly : pricing.postpaid * 744;
+    const monthlyRate = isSubs ? pricing.monthly : pricing.postpaid * paygHours;
 
     // Create a dummy source spec (price = Byteplus price, so savings = 0)
     // Use addOns (defaultAddOns) for disk settings since they're managed in Add-on Settings

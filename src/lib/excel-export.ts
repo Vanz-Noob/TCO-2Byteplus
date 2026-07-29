@@ -1,7 +1,8 @@
 "use client";
 
 import ExcelJS from "exceljs";
-import type { TCOResult, VCIResult, RDSResult, BOMSelection } from "./types";
+import type { TCOResult, VCIResult, RDSResult, BOMSelection, InfraServiceConfig } from "./types";
+import { calcInfraServiceMonthly, calcAllAddons } from "./additional-pricing";
 
 export interface ExportBOMParams {
   result: TCOResult;
@@ -12,6 +13,10 @@ export interface ExportBOMParams {
   bomSelections?: BOMSelection[];
   /** When true, RDS and VKE sections are left empty for manual fill (default: true) */
   leaveRdsVkeEmpty?: boolean;
+  /** Standalone infrastructure services (NAT Gateway, VPN, NLB, CLB, ALB) */
+  infraServices?: InfraServiceConfig;
+  /** Standalone addon selections (EBS, FileNAS, TOS, NAT, VPN, LB) */
+  addonsSelection?: any;
 }
 
 // Template row constants (from BOM-Template V2.xlsx analysis)
@@ -286,8 +291,8 @@ function fillSheet(ws: ExcelJS.Worksheet, params: ExportBOMParams, leaveRdsVkeEm
   }
 
   // === Step 6: Fill Others (Infrastructure) data (ALWAYS auto-filled from VKE infra) ===
-  if (vciResult) {
-    fillOthersData(ws, vciResult);
+  if (vciResult || params.infraServices || params.addonsSelection) {
+      fillOthersData(ws, vciResult, params.infraServices, params.addonsSelection);
   } else {
     setSectionTotal(ws, "I", ROW.OTHERS_TOTAL, 0);
     setSectionTotal(ws, "J", ROW.OTHERS_TOTAL, 0);
@@ -467,8 +472,20 @@ function fillVKEData(ws: ExcelJS.Worksheet, vciResult: VCIResult, targetRegion: 
 }
 
 /** Fill Others (Infrastructure) data rows */
-function fillOthersData(ws: ExcelJS.Worksheet, vciResult: VCIResult) {
+function fillOthersData(ws: ExcelJS.Worksheet, vciResult: VCIResult | null | undefined, infraServices?: InfraServiceConfig, addonsSelection?: any) {
   const items = buildInfraItems(vciResult);
+  if (infraServices) {
+    const infraSvcItems = calcInfraServiceMonthly(infraServices);
+    for (const item of infraSvcItems) {
+      items.push({ name: item.name, desc: item.desc, type: "PAYG", price: "-", monthly: item.monthly });
+    }
+  }
+  if (addonsSelection) {
+    const addonItems = calcAllAddons(addonsSelection);
+    for (const item of addonItems) {
+      items.push({ name: item.name, desc: item.usage, type: item.billingMode, price: item.unitPrice, monthly: item.monthly });
+    }
+  }
   let row = ROW.OTHERS_DATA_START;
   let no = 1;
 
@@ -500,8 +517,10 @@ function fillOthersData(ws: ExcelJS.Worksheet, vciResult: VCIResult) {
 }
 
 /** Build infrastructure items list from VCI result */
-function buildInfraItems(vciResult: VCIResult) {
+function buildInfraItems(vciResult: VCIResult | null | undefined) {
   const items: Array<{ name: string; desc: string; type: string; price: string; monthly: number }> = [];
+
+  if (!vciResult) return items;
 
   items.push({
     name: "VKE Cluster Mgmt",
@@ -578,13 +597,16 @@ function fillProductionSheet(ws: ExcelJS.Worksheet, params: ExportBOMParams, _le
     const inst = c.matchedByteplus;
     const sel = params.bomSelections?.find(s => s.instanceType === inst.instanceType);
     const count = sel?.count || 1;
+    const isSubs = sel?.billingType === "subscription";
+    const hoursMo = isSubs ? 744 : (sel?.customHoursPerMonth && sel.customHoursPerMonth > 0 ? sel.customHoursPerMonth : 744);
+    const hoursNote = isSubs ? "" : (hoursMo !== 744 ? ` | Usage: ${hoursMo}h/mo` : "");
     return {
       name: inst.instanceType,
-      spec: `- Instance Type: ${inst.instanceType} (${inst.vcpu}Core ${inst.memoryGB}GB RAM)`,
+      spec: `- Instance Type: ${inst.instanceType} (${inst.vcpu}Core ${inst.memoryGB}GB RAM)${hoursNote}`,
       qty: count,
       paygHourly: inst.pricePerHour,
       subsMonthly: inst.pricePerMonth,
-      remarks: sel?.billingType === "subscription" ? "Subscription" : "PAYG",
+      remarks: isSubs ? "Subscription" : `PAYG (${hoursMo}h/mo)`,
     };
   });
 
@@ -670,6 +692,34 @@ function fillProductionSheet(ws: ExcelJS.Worksheet, params: ExportBOMParams, _le
         paygHourly: item.monthly / 744,
         subsMonthly: 0,
         remarks: item.type,
+      });
+    }
+  }
+  // Standalone infrastructure services (NAT Gateway, VPN, NLB, CLB, ALB)
+  if (params.infraServices) {
+    const infraItems = calcInfraServiceMonthly(params.infraServices);
+    for (const item of infraItems) {
+      othersRows.push({
+        name: item.name,
+        spec: item.desc,
+        qty: 1,
+        paygHourly: item.monthly / 744,
+        subsMonthly: 0,
+        remarks: "PAYG",
+      });
+    }
+  }
+  // Standalone addon selections (EBS, FileNAS, TOS, NAT, VPN, LB)
+  if (params.addonsSelection) {
+    const addonItems = calcAllAddons(params.addonsSelection);
+    for (const item of addonItems) {
+      othersRows.push({
+        name: item.name,
+        spec: item.usage,
+        qty: 1,
+        paygHourly: item.monthly / 744,
+        subsMonthly: 0,
+        remarks: item.billingMode,
       });
     }
   }
@@ -771,4 +821,184 @@ function fillProductionSheet(ws: ExcelJS.Worksheet, params: ExportBOMParams, _le
   ws.getCell("L6").value = { formula: `((L2-L4)/L2)` };
   // L7 = Saving Yearly SUBS
   ws.getCell("L7").value = { formula: `((L3-L5)/L3)` };
+
+  // === Step 5: Apply table formatting (merge, borders, protection) ===
+  // After spliceRows, existing merges are at old positions — must re-apply at shifted positions.
+  applyTableFormatting(ws, computeSubRow, k8sSubRow, dbSubRow, othersSubRow);
+}
+
+// ============================================================
+// Table Formatting: Merge, Protection, Borders
+// ============================================================
+
+/** Standard thin border for all cells in data rows */
+const THIN_BORDER = {
+  top: { style: "thin" as const, color: { argb: "FF000000" } },
+  bottom: { style: "thin" as const, color: { argb: "FF000000" } },
+  left: { style: "thin" as const, color: { argb: "FF000000" } },
+  right: { style: "thin" as const, color: { argb: "FF000000" } },
+};
+
+/** Safely unmerge then re-merge a range (handles shifted positions after spliceRows) */
+function reMerge(ws: ExcelJS.Worksheet, range: string): void {
+  try { ws.unMergeCells(range); } catch { /* not merged */ }
+  try { ws.mergeCells(range); } catch { /* merge conflict */ }
+}
+
+/**
+ * Apply formatting to all 4 tables (compute, kubernetes, database, others) in the Production sheet:
+ *
+ * 1. Re-merge all header, subtotal, and yearly rows (A:F) at correct positions after row insertion.
+ * 2. Lock merged cells and enable sheet protection.
+ * 3. Apply all-border to data rows + 10 buffer empty rows (for user-added rows).
+ *
+ * Section structure (each table):
+ *   titleRow:     Section title (B:I merged) + "No" column (A:title:A:header2 vertical merge)
+ *   headerRow1:   Column group headers (E:F, G:H merged) + vertical merges (B, C, D, I)
+ *   headerRow2:   Sub-column headers (individual cells)
+ *   dataStart:    First data row
+ *   subRow:       Subtotal row (A:F merged)
+ *   yearlyRow:    Yearly row (A:F merged)
+ *
+ * Pattern: titleRow = prevSubRow + 3, dataStart = prevSubRow + 6
+ *          (3 header rows: title, headerRow1, headerRow2; then data; gap row before next title)
+ */
+function applyTableFormatting(
+  ws: ExcelJS.Worksheet,
+  computeSubRow: number,
+  k8sSubRow: number,
+  dbSubRow: number,
+  othersSubRow: number
+): void {
+  // === 5a. Clear ALL existing merges (spliceRows left them at old positions) ===
+  const existingMerges = [...(ws.model.merges || [])];
+  for (const range of existingMerges) {
+    try { ws.unMergeCells(range); } catch { /* ignore */ }
+  }
+
+  // === 5b. Define section positions based on returned subtotal rows ===
+  // Pattern: title = prevSub + 3, headerRow1 = prevSub + 4, headerRow2 = prevSub + 5, dataStart = prevSub + 6
+  // Compute starts at R3 (title), R6 (data) — before any insertion, so fixed
+  const sections = [
+    {
+      name: "compute",
+      title: 3,
+      headerRow1: 4,
+      headerRow2: 5,
+      dataStart: 6,
+      sub: computeSubRow,
+      yearly: computeSubRow + 1,
+    },
+    {
+      name: "kubernetes",
+      title: computeSubRow + 3,
+      headerRow1: computeSubRow + 4,
+      headerRow2: computeSubRow + 5,
+      dataStart: computeSubRow + 6,
+      sub: k8sSubRow,
+      yearly: k8sSubRow + 1,
+    },
+    {
+      name: "database",
+      title: k8sSubRow + 3,
+      headerRow1: k8sSubRow + 4,
+      headerRow2: k8sSubRow + 5,
+      dataStart: k8sSubRow + 6,
+      sub: dbSubRow,
+      yearly: dbSubRow + 1,
+    },
+    {
+      name: "others",
+      title: dbSubRow + 3,
+      headerRow1: dbSubRow + 4,
+      headerRow2: dbSubRow + 5,
+      dataStart: dbSubRow + 6,
+      sub: othersSubRow,
+      yearly: othersSubRow + 1,
+    },
+  ];
+
+  // === 5c. Re-apply all merges at correct positions ===
+  // Main title row (R1)
+  reMerge(ws, "A1:I1");
+
+  for (const s of sections) {
+    // Section title row: B:I (section name), A:title:A:header2 ("No" vertical)
+    reMerge(ws, `B${s.title}:I${s.title}`);
+    reMerge(ws, `A${s.title}:A${s.headerRow2}`);
+    // Column header row 1: E:F (Subscription Type), G:H (Total Monthly Price)
+    reMerge(ws, `E${s.headerRow1}:F${s.headerRow1}`);
+    reMerge(ws, `G${s.headerRow1}:H${s.headerRow1}`);
+    // Column header verticals: B, C, D, I (headerRow1:headerRow2)
+    reMerge(ws, `B${s.headerRow1}:B${s.headerRow2}`);
+    reMerge(ws, `C${s.headerRow1}:C${s.headerRow2}`);
+    reMerge(ws, `D${s.headerRow1}:D${s.headerRow2}`);
+    reMerge(ws, `I${s.headerRow1}:I${s.headerRow2}`);
+    // Subtotal row: A:F merged
+    reMerge(ws, `A${s.sub}:F${s.sub}`);
+    // Yearly row: A:F merged
+    reMerge(ws, `A${s.yearly}:F${s.yearly}`);
+  }
+
+  // === 5d. Apply all-border to data rows + 10 buffer empty rows ===
+  // Pre-formatting empty rows ensures user-added rows already have borders.
+  const BUFFER_ROWS = 10;
+  const MAX_COL = 9; // Columns A through I
+
+  for (const s of sections) {
+    for (let r = s.dataStart; r <= s.yearly + BUFFER_ROWS; r++) {
+      for (let c = 1; c <= MAX_COL; c++) {
+        const cell = ws.getCell(r, c);
+        cell.border = {
+          top: { ...THIN_BORDER.top },
+          bottom: { ...THIN_BORDER.bottom },
+          left: { ...THIN_BORDER.left },
+          right: { ...THIN_BORDER.right },
+        };
+      }
+    }
+  }
+
+  // === 5e. Cell protection: lock merged cells, unlock data cells ===
+  // Lock: R1 (title), section title, header rows, subtotal, yearly
+  const lockRows = new Set<number>([1]); // R1
+  for (const s of sections) {
+    lockRows.add(s.title);
+    lockRows.add(s.headerRow1);
+    lockRows.add(s.headerRow2);
+    lockRows.add(s.sub);
+    lockRows.add(s.yearly);
+  }
+  for (const r of lockRows) {
+    for (let c = 1; c <= MAX_COL; c++) {
+      ws.getCell(r, c).protection = { locked: true };
+    }
+  }
+
+  // Unlock: all data rows + buffer rows (excluding locked rows)
+  for (const s of sections) {
+    for (let r = s.dataStart; r <= s.yearly + BUFFER_ROWS; r++) {
+      if (lockRows.has(r)) continue;
+      for (let c = 1; c <= MAX_COL; c++) {
+        ws.getCell(r, c).protection = { locked: false };
+      }
+    }
+  }
+
+  // === 5f. Enable sheet protection ===
+  // Allows: selecting cells, inserting rows, sorting, auto-filter
+  // Prevents: formatting cells/columns/rows (preserves borders), deleting rows/columns
+  ws.protect("", {
+    selectLockedCells: true,
+    selectUnlockedCells: true,
+    formatCells: false,
+    formatColumns: false,
+    formatRows: false,
+    insertRows: true,
+    insertColumns: false,
+    deleteRows: false,
+    deleteColumns: false,
+    sort: true,
+    autoFilter: true,
+  });
 }
