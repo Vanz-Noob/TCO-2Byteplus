@@ -197,7 +197,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
       {/* Header + Export */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h2 className="text-lg font-bold text-white">Bill of Materials - Byteplus Cloud</h2>
+          <h2 className="text-lg font-bold text-[var(--text-primary)]">Bill of Materials - Byteplus Cloud</h2>
           <p className="text-xs text-[var(--text-secondary)]">
             Region: {targetRegion} | {comparisons.length} ECS resource(s)
             {vciResult ? ` + ${vciResult.workloads.length} VKE workload(s)` : ""}
@@ -214,7 +214,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
                 value={kursInput}
                 onChange={(e) => handleKursChange(e.target.value)}
                 placeholder="17000"
-                className={`w-24 bg-[var(--bg-primary)] border rounded px-2 py-1 text-xs text-white text-right font-mono focus:outline-none focus:ring-2 transition-colors ${kursError ? "border-red-500/50 focus:ring-red-500/30" : "border-[var(--border-color)] focus:ring-indigo-500/50"}`}
+                className={`w-24 bg-[var(--bg-primary)] border rounded px-2 py-1 text-xs text-[var(--text-primary)] text-right font-mono focus:outline-none focus:ring-2 transition-colors ${kursError ? "border-red-500/50 focus:ring-red-500/30" : "border-[var(--border-color)] focus:ring-indigo-500/50"}`}
               />
               {kursError && (
                 <span className="text-[10px] text-red-400 mt-1 absolute translate-y-8 right-0 whitespace-nowrap bg-[var(--bg-primary)] px-2 py-1 rounded border border-red-500/30 z-10">{kursError}</span>
@@ -258,13 +258,13 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
       <div className="flex gap-2">
         <button
           onClick={() => setViewMode("table")}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${viewMode === "table" ? "bg-indigo-600 text-white" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:text-white"}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${viewMode === "table" ? "bg-indigo-600 text-white" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:text-[var(--text-primary)]"}`}
         >
           Table View
         </button>
         <button
           onClick={() => setViewMode("flowchart")}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${viewMode === "flowchart" ? "bg-purple-600 text-white" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:text-white"}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${viewMode === "flowchart" ? "bg-purple-600 text-white" : "bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:text-[var(--text-primary)]"}`}
         >
           Flowchart View
         </button>
@@ -314,7 +314,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
       <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] overflow-hidden">
         <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center gap-2">
           <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">ECS</span>
-          <h3 className="text-lg font-semibold text-white">1. Elastic Compute Services</h3>
+          <h3 className="text-lg font-semibold text-[var(--text-primary)]">1. Elastic Compute Services</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
@@ -376,7 +376,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-[var(--border-color)] bg-white/[0.02]">
-                <td colSpan={15} className="px-2 py-3 font-semibold text-white text-xs">ECS Total</td>
+                <td colSpan={15} className="px-2 py-3 font-semibold text-[var(--text-primary)] text-xs">ECS Total</td>
                 <td className="px-2 py-3 text-right font-semibold text-indigo-400 text-xs">${fmt(ecsMonthly)}</td>
                 <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">${fmt(ecsMonthly * 12)}</td>
                 <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">Rp {idr(ecsMonthly)}</td>
@@ -392,7 +392,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
         <div className="bg-[var(--bg-card)] rounded-xl border border-purple-500/30 overflow-hidden">
           <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center gap-2">
             <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20">VKE</span>
-            <h3 className="text-lg font-semibold text-white">2. Kubernetes / VKE</h3>
+            <h3 className="text-lg font-semibold text-[var(--text-primary)]">2. Kubernetes / VKE</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -478,7 +478,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
               </tbody>
               <tfoot>
                 <tr className="border-t-2 border-[var(--border-color)] bg-white/[0.02]">
-                  <td colSpan={15} className="px-2 py-3 font-semibold text-white text-xs">VKE Total</td>
+                  <td colSpan={15} className="px-2 py-3 font-semibold text-[var(--text-primary)] text-xs">VKE Total</td>
                   <td className="px-2 py-3 text-right font-semibold text-purple-400 text-xs">${fmt(vkeComputeMonthly)}</td>
                   <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">${fmt(vkeComputeMonthly * 12)}</td>
                   <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">Rp {idr(vkeComputeMonthly)}</td>
@@ -495,7 +495,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
         <div className="bg-[var(--bg-card)] rounded-xl border border-amber-500/30 overflow-hidden">
           <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center gap-2">
             <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">RDS</span>
-            <h3 className="text-lg font-semibold text-white">3. Databases (MongoDB/RDS)</h3>
+            <h3 className="text-lg font-semibold text-[var(--text-primary)]">3. Databases (MongoDB/RDS)</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -549,7 +549,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
               </tbody>
               <tfoot>
                 <tr className="border-t-2 border-[var(--border-color)] bg-white/[0.02]">
-                  <td colSpan={14} className="px-2 py-3 font-semibold text-white text-xs">RDS Total</td>
+                  <td colSpan={14} className="px-2 py-3 font-semibold text-[var(--text-primary)] text-xs">RDS Total</td>
                   <td className="px-2 py-3 text-right font-semibold text-amber-400 text-xs">${fmt(rdsMonthly)}</td>
                   <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">${fmt(rdsMonthly * 12)}</td>
                   <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">Rp {idr(rdsMonthly)}</td>
@@ -565,7 +565,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
       <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] overflow-hidden">
         <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center gap-2">
           <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">OTHERS</span>
-          <h3 className="text-lg font-semibold text-white">4. Others (Infrastructure Services)</h3>
+          <h3 className="text-lg font-semibold text-[var(--text-primary)]">4. Others (Infrastructure Services)</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
@@ -680,7 +680,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-[var(--border-color)] bg-white/[0.02]">
-                <td colSpan={7} className="px-2 py-3 font-semibold text-white text-xs">Others Total</td>
+                <td colSpan={7} className="px-2 py-3 font-semibold text-[var(--text-primary)] text-xs">Others Total</td>
                 <td className="px-2 py-3 text-right font-semibold text-cyan-400 text-xs">${fmt(othersMonthly)}</td>
                 <td className="px-2 py-3 text-right font-semibold text-green-400 text-xs">Rp {idr(othersMonthly)}</td>
                 <td className="px-2 py-3"></td>
@@ -693,7 +693,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
       {/* === Summary Section === */}
       <div className="bg-[var(--bg-card)] rounded-xl border border-green-500/30 overflow-hidden">
         <div className="px-6 py-4 border-b border-[var(--border-color)]">
-          <h3 className="text-lg font-semibold text-white">Summary</h3>
+          <h3 className="text-lg font-semibold text-[var(--text-primary)]">Summary</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
@@ -709,7 +709,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
             </thead>
             <tbody className="divide-y divide-[var(--border-color)]">
               <tr className="hover:bg-white/[0.02] transition-colors">
-                <td className={`${tdCls} font-medium text-white`}>Compute (ECS)</td>
+                <td className={`${tdCls} font-medium text-[var(--text-primary)]`}>Compute (ECS)</td>
                 <td className={tdRight}>${fmt(ecsMonthly)}</td>
                 <td className={tdRight}>${fmt(ecsMonthly * 12)}</td>
                 <td className={`${tdRight} text-green-400`}>{idr(ecsMonthly)}</td>
@@ -718,7 +718,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
               </tr>
               {vciResult && (
                 <tr className="hover:bg-white/[0.02] transition-colors">
-                  <td className={`${tdCls} font-medium text-white`}>Kubernetes / Microservices</td>
+                  <td className={`${tdCls} font-medium text-[var(--text-primary)]`}>Kubernetes / Microservices</td>
                   <td className={tdRight}>${fmt(vkeComputeMonthly)}</td>
                   <td className={tdRight}>${fmt(vkeComputeMonthly * 12)}</td>
                   <td className={`${tdRight} text-green-400`}>{idr(vkeComputeMonthly)}</td>
@@ -728,7 +728,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
               )}
               {rdsResult && rdsResult.instances.length > 0 && (
                 <tr className="hover:bg-white/[0.02] transition-colors">
-                  <td className={`${tdCls} font-medium text-white`}>Databases</td>
+                  <td className={`${tdCls} font-medium text-[var(--text-primary)]`}>Databases</td>
                   <td className={tdRight}>${fmt(rdsMonthly)}</td>
                   <td className={tdRight}>${fmt(rdsMonthly * 12)}</td>
                   <td className={`${tdRight} text-green-400`}>{idr(rdsMonthly)}</td>
@@ -738,7 +738,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
               )}
               {othersMonthly > 0 && (
                 <tr className="hover:bg-white/[0.02] transition-colors">
-                  <td className={`${tdCls} font-medium text-white`}>Others</td>
+                  <td className={`${tdCls} font-medium text-[var(--text-primary)]`}>Others</td>
                   <td className={tdRight}>${fmt(othersMonthly)}</td>
                   <td className={tdRight}>${fmt(othersMonthly * 12)}</td>
                   <td className={`${tdRight} text-green-400`}>{idr(othersMonthly)}</td>
@@ -749,7 +749,7 @@ export default function ByteplusBOM({ result, vciResult, rdsResult, kurs, bomSel
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-[var(--border-color)] bg-gradient-to-r from-green-500/10 to-emerald-500/10">
-                <td className="px-4 py-4 font-bold text-white text-sm">Grand Total</td>
+                <td className="px-4 py-4 font-bold text-[var(--text-primary)] text-sm">Grand Total</td>
                 <td className="px-4 py-4 text-right font-bold text-green-400 text-lg">${fmt(grandTotalMonthly)}</td>
                 <td className="px-4 py-4 text-right font-bold text-green-400 text-lg">${fmt(grandTotalMonthly * 12)}</td>
                 <td className="px-4 py-4 text-right font-bold text-green-400 text-lg">{idr(grandTotalMonthly)}</td>

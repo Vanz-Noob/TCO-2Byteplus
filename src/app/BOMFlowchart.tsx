@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef, useMemo, memo } from "react";
+import { useState, useCallback, useRef, useMemo, useEffect, memo } from "react";
 import ReactFlow, {
   Background,
   Controls,
@@ -12,9 +12,15 @@ import ReactFlow, {
   type Edge,
   type Connection,
   type NodeProps,
+  type Edge as EdgeType,
   Handle,
   Position,
   ReactFlowProvider,
+  ConnectionMode,
+  MarkerType,
+  BaseEdge,
+  EdgeLabelRenderer,
+  getBezierPath,
 } from "reactflow";
 import "reactflow/dist/style.css";
 import { toPng, toJpeg } from "html-to-image";
@@ -31,7 +37,7 @@ interface Props {
 }
 
 // ============================================================
-// BOM Node Types & Custom Components
+// Types & Constants
 // ============================================================
 
 interface BOMNodeData {
@@ -60,7 +66,100 @@ const CATEGORY_LABELS: Record<string, string> = {
   others: "Others (Infrastructure)",
 };
 
-// Custom BOM Node Component
+// Architecture connection rules: source → allowed targets
+const VALID_CONNECTIONS: Record<string, string[]> = {
+  root: ["ecs", "vke", "rds", "others"],
+  ecs: ["rds", "others"],
+  vke: ["rds", "others"],
+  rds: [],
+  others: [],
+};
+
+// Connection type labels for architecture edges
+const ARCH_EDGE_LABELS: Record<string, string> = {
+  "ecs-rds": "DB Access",
+  "vke-rds": "DB Access",
+  "ecs-others": "Uses Infra",
+  "vke-others": "Uses Infra",
+};
+
+// localStorage key
+const STORAGE_KEY = "bom-flowchart-edits";
+
+// ============================================================
+// Connection Validation
+// ============================================================
+
+/** Extract node type from node ID (e.g., "ecs-0" → "ecs", "cat-vke" → "vke") */
+function getNodeTypeFromId(id: string): string {
+  if (id === "bom-root") return "root";
+  if (id.startsWith("cat-")) return id.replace("cat-", "");
+  if (id.startsWith("ecs")) return "ecs";
+  if (id.startsWith("vke")) return "vke";
+  if (id.startsWith("rds")) return "rds";
+  if (id.startsWith("others")) return "others";
+  return "others";
+}
+
+/** Validate that a connection makes architectural sense */
+function isValidConnection(sourceId: string, targetId: string): boolean {
+  const sourceType = getNodeTypeFromId(sourceId);
+  const targetType = getNodeTypeFromId(targetId);
+  if (sourceType === targetType) return false; // No same-category connections
+  const allowed = VALID_CONNECTIONS[sourceType] || [];
+  return allowed.includes(targetType);
+}
+
+// ============================================================
+// Custom Edge with Delete Button
+// ============================================================
+
+const CustomEdge = ({
+  id,
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  style = {},
+  markerEnd,
+  data,
+  selected,
+}: any) => {
+  const [edgePath, labelX, labelY] = getBezierPath({
+    sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition,
+  });
+
+  return (
+    <>
+      <BaseEdge id={id} path={edgePath} style={style} markerEnd={markerEnd} />
+      <EdgeLabelRenderer>
+        <div
+          style={{
+            position: "absolute",
+            transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+            pointerEvents: "all",
+          }}
+          className="nodrag nopan"
+        >
+          {data?.label && (
+            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] whitespace-nowrap">
+              {data.label}
+            </span>
+          )}
+        </div>
+      </EdgeLabelRenderer>
+    </>
+  );
+};
+
+const edgeTypes = { custom: CustomEdge };
+
+// ============================================================
+// Custom Node Component
+// ============================================================
+
 const BOMNode = memo(({ data, selected }: NodeProps<BOMNodeData>) => {
   const color = CATEGORY_COLORS[data.nodeType] || "#475569";
   return (
@@ -68,16 +167,17 @@ const BOMNode = memo(({ data, selected }: NodeProps<BOMNodeData>) => {
       className="rounded-lg border-2 px-3 py-2 shadow-lg transition-all min-w-[180px] max-w-[260px]"
       style={{
         borderColor: selected ? "#22d3ee" : color,
-        backgroundColor: "#1e293b",
+        backgroundColor: "var(--bg-card)",
         borderWidth: selected ? "3px" : "2px",
       }}
     >
       <Handle type="target" position={Position.Top} style={{ background: color, width: 10, height: 10 }} />
+      <Handle type="target" position={Position.Left} style={{ background: color, width: 8, height: 8 }} />
 
       {/* Node header */}
       <div className="flex items-center gap-2 mb-1">
         <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: color }} />
-        <span className="text-[11px] font-bold text-white truncate">{data.label}</span>
+        <span className="text-[11px] font-bold text-[var(--text-primary)] truncate">{data.label}</span>
       </div>
 
       {/* Category badge */}
@@ -87,22 +187,22 @@ const BOMNode = memo(({ data, selected }: NodeProps<BOMNodeData>) => {
 
       {/* Specs */}
       {data.specs && (
-        <div className="text-[9px] text-slate-400 leading-tight mb-1">{data.specs}</div>
+        <div className="text-[9px] text-[var(--text-secondary)] leading-tight mb-1">{data.specs}</div>
       )}
 
       {/* Footer: qty + price */}
-      <div className="flex items-center justify-between text-[9px] text-slate-300 border-t border-slate-700 pt-1 mt-1">
+      <div className="flex items-center justify-between text-[9px] text-[var(--text-secondary)] border-t border-[var(--border-color)] pt-1 mt-1">
         {data.qty && data.qty > 1 && <span>Qty: {data.qty}</span>}
         {data.price != null && <span className="text-green-400 font-medium">${data.price.toFixed(2)}</span>}
       </div>
 
       <Handle type="source" position={Position.Bottom} style={{ background: color, width: 10, height: 10 }} />
+      <Handle type="source" position={Position.Right} style={{ background: color, width: 8, height: 8 }} />
     </div>
   );
 });
 
 BOMNode.displayName = "BOMNode";
-
 const nodeTypes = { bomNode: BOMNode };
 
 // ============================================================
@@ -119,12 +219,16 @@ function buildFlowchartData(
   const nodes: Node<BOMNodeData>[] = [];
   const edges: Edge[] = [];
 
-  // Root node (center top)
+  const hasECS = result.comparisons.length > 0;
+  const hasVKE = (vciResult?.workloads?.length || 0) > 0 || (vciResult?.ecsNodeResults?.length || 0) > 0;
+  const hasRDS = (rdsResult?.instances?.length || 0) > 0;
+
+  // === Root node ===
   const rootId = "bom-root";
   nodes.push({
     id: rootId,
     type: "bomNode",
-    position: { x: 400, y: 0 },
+    position: { x: 450, y: 0 },
     data: {
       label: `BOM: ${result.targetRegion}`,
       category: "root",
@@ -133,36 +237,57 @@ function buildFlowchartData(
     },
   });
 
-  // === Category nodes ===
-  const categories: { id: string; label: string; nodeType: BOMNodeData["nodeType"]; x: number; y: number }[] = [
-    { id: "cat-ecs", label: "Elastic Compute Services", nodeType: "ecs", x: 100, y: 150 },
-    { id: "cat-vke", label: "Kubernetes / VKE", nodeType: "vke", x: 350, y: 150 },
-    { id: "cat-rds", label: "Databases (RDS)", nodeType: "rds", x: 600, y: 150 },
-    { id: "cat-others", label: "Others (Infrastructure)", nodeType: "others", x: 850, y: 150 },
-  ];
+  // === Category nodes (only show categories that have items) ===
+  const activeCats: { id: string; label: string; nodeType: BOMNodeData["nodeType"]; x: number }[] = [];
+  const colWidth = 280;
+  let colIdx = 0;
 
-  for (const cat of categories) {
+  if (hasECS) {
+    activeCats.push({ id: "cat-ecs", label: "Elastic Compute Services", nodeType: "ecs", x: colIdx * colWidth });
+    colIdx++;
+  }
+  if (hasVKE) {
+    activeCats.push({ id: "cat-vke", label: "Kubernetes / VKE", nodeType: "vke", x: colIdx * colWidth });
+    colIdx++;
+  }
+  if (hasRDS) {
+    activeCats.push({ id: "cat-rds", label: "Databases (RDS)", nodeType: "rds", x: colIdx * colWidth });
+    colIdx++;
+  }
+  // Always show Others category (has infra items)
+  activeCats.push({ id: "cat-others", label: "Others (Infrastructure)", nodeType: "others", x: colIdx * colWidth });
+  colIdx++;
+
+  // Center the categories
+  const totalWidth = (colIdx - 1) * colWidth;
+  const startX = 450 - totalWidth / 2;
+
+  for (const cat of activeCats) {
     nodes.push({
       id: cat.id,
       type: "bomNode",
-      position: { x: cat.x, y: cat.y },
+      position: { x: startX + cat.x, y: 120 },
       data: { label: cat.label, category: cat.nodeType, nodeType: cat.nodeType },
     });
+    // Hierarchy edge: root → category
     edges.push({
-      id: `e-${rootId}-${cat.id}`,
+      id: `h-${rootId}-${cat.id}`,
       source: rootId,
       target: cat.id,
+      type: "custom",
       animated: true,
-      style: { stroke: CATEGORY_COLORS[cat.nodeType], strokeWidth: 2 },
+      style: { stroke: CATEGORY_COLORS[cat.nodeType], strokeWidth: 2, strokeDasharray: "5 3" },
+      data: { label: "contains" },
     });
   }
 
-  let itemY = 300;
-  const itemSpacing = 120;
+  // === Item nodes ===
+  let itemY = 280;
+  const itemSpacing = 110;
 
-  // === ECS items ===
-  const ecsItems = result.comparisons;
-  if (ecsItems.length > 0) {
+  // ECS items
+  if (hasECS) {
+    const ecsItems = result.comparisons;
     for (let i = 0; i < ecsItems.length; i++) {
       const c = ecsItems[i];
       const inst = c.matchedByteplus;
@@ -172,7 +297,7 @@ function buildFlowchartData(
       nodes.push({
         id: nodeId,
         type: "bomNode",
-        position: { x: 50 + (i % 2) * 200, y: itemY + Math.floor(i / 2) * itemSpacing },
+        position: { x: startX + 0 * colWidth + (i % 2) * 180, y: itemY + Math.floor(i / 2) * itemSpacing },
         data: {
           label: inst.instanceType,
           category: "ECS",
@@ -182,80 +307,63 @@ function buildFlowchartData(
           specs: `${inst.vcpu} Core, ${inst.memoryGB}GB RAM | ${c.instanceAddOn.osType || "Linux"}`,
         },
       });
-      edges.push({ id: `e-cat-ecs-${nodeId}`, source: "cat-ecs", target: nodeId, style: { stroke: CATEGORY_COLORS.ecs, strokeWidth: 1.5 } });
+      edges.push({
+        id: `h-cat-ecs-${nodeId}`, source: "cat-ecs", target: nodeId,
+        type: "custom", style: { stroke: CATEGORY_COLORS.ecs, strokeWidth: 1.5 },
+      });
     }
     itemY += Math.ceil(ecsItems.length / 2) * itemSpacing + 20;
   }
 
-  // === VKE items ===
-  let vkeCount = 0;
-  if (vciResult) {
-    if (vciResult.ecsNodeResults) {
+  // VKE items
+  if (hasVKE) {
+    let vkeCount = 0;
+    const vkeCol = hasECS ? 1 : 0;
+    if (vciResult?.ecsNodeResults) {
       for (const n of vciResult.ecsNodeResults) {
         const nodeId = `vke-node-${vkeCount}`;
         nodes.push({
-          id: nodeId,
-          type: "bomNode",
-          position: { x: 300 + (vkeCount % 2) * 180, y: itemY },
-          data: {
-            label: `VKE Node ${n.instanceType}`,
-            category: "VKE",
-            nodeType: "vke",
-            price: n.pricePerMonth,
-            specs: `${n.vcpu} Core, ${n.memoryGB}GB`,
-          },
+          id: nodeId, type: "bomNode",
+          position: { x: startX + vkeCol * colWidth + (vkeCount % 2) * 160, y: itemY },
+          data: { label: `VKE Node ${n.instanceType}`, category: "VKE", nodeType: "vke", price: n.pricePerMonth, specs: `${n.vcpu} Core, ${n.memoryGB}GB` },
         });
-        edges.push({ id: `e-cat-vke-${nodeId}`, source: "cat-vke", target: nodeId, style: { stroke: CATEGORY_COLORS.vke, strokeWidth: 1.5 } });
+        edges.push({ id: `h-cat-vke-${nodeId}`, source: "cat-vke", target: nodeId, type: "custom", style: { stroke: CATEGORY_COLORS.vke, strokeWidth: 1.5 } });
         vkeCount++;
       }
       itemY += Math.ceil(vkeCount / 2) * itemSpacing + 20;
     }
-    const wlCount = 0;
-    for (let i = 0; i < vciResult.workloads.length; i++) {
-      const w = vciResult.workloads[i];
-      const nodeId = `vke-wl-${i}`;
-      nodes.push({
-        id: nodeId,
-        type: "bomNode",
-        position: { x: 300 + (i % 2) * 180, y: itemY },
-        data: {
-          label: `VCI ${w.workload.name}`,
-          category: "VKE",
-          nodeType: "vke",
-          qty: w.workload.replicas,
-          price: w.totalMonthly,
-          specs: `${w.workload.vcpu} vCPU, ${w.workload.memoryGB}GB | ${w.workload.family}`,
-        },
-      });
-      edges.push({ id: `e-cat-vke-${nodeId}`, source: "cat-vke", target: nodeId, style: { stroke: CATEGORY_COLORS.vke, strokeWidth: 1.5 } });
+    if (vciResult) {
+      for (let i = 0; i < vciResult.workloads.length; i++) {
+        const w = vciResult.workloads[i];
+        const nodeId = `vke-wl-${i}`;
+        nodes.push({
+          id: nodeId, type: "bomNode",
+          position: { x: startX + vkeCol * colWidth + (i % 2) * 160, y: itemY },
+          data: { label: `VCI ${w.workload.name}`, category: "VKE", nodeType: "vke", qty: w.workload.replicas, price: w.totalMonthly, specs: `${w.workload.vcpu} vCPU, ${w.workload.memoryGB}GB | ${w.workload.family}` },
+        });
+        edges.push({ id: `h-cat-vke-${nodeId}`, source: "cat-vke", target: nodeId, type: "custom", style: { stroke: CATEGORY_COLORS.vke, strokeWidth: 1.5 } });
+      }
+      if (vciResult.workloads.length > 0) itemY += Math.ceil(vciResult.workloads.length / 2) * itemSpacing + 20;
     }
-    if (vciResult.workloads.length > 0) itemY += Math.ceil(vciResult.workloads.length / 2) * itemSpacing + 20;
   }
 
-  // === RDS items ===
-  if (rdsResult) {
-    for (let i = 0; i < rdsResult.instances.length; i++) {
-      const r = rdsResult.instances[i];
+  // RDS items
+  if (hasRDS) {
+    const rdsCol = (hasECS ? 1 : 0) + (hasVKE ? 1 : 0);
+    for (let i = 0; i < rdsResult!.instances.length; i++) {
+      const r = rdsResult!.instances[i];
       const nodeId = `rds-${i}`;
       nodes.push({
-        id: nodeId,
-        type: "bomNode",
-        position: { x: 550 + (i % 2) * 180, y: itemY },
-        data: {
-          label: r.config.spec || "redis",
-          category: "RDS",
-          nodeType: "rds",
-          qty: r.config.nodeCount,
-          price: r.totalMonthly,
-          specs: `${r.config.engine} | ${r.vcpu}C/${r.memoryGB}G | ${r.config.storageGB}GB`,
-        },
+        id: nodeId, type: "bomNode",
+        position: { x: startX + rdsCol * colWidth + (i % 2) * 160, y: itemY },
+        data: { label: r.config.spec || "redis", category: "RDS", nodeType: "rds", qty: r.config.nodeCount, price: r.totalMonthly, specs: `${r.config.engine} | ${r.vcpu}C/${r.memoryGB}G | ${r.config.storageGB}GB` },
       });
-      edges.push({ id: `e-cat-rds-${nodeId}`, source: "cat-rds", target: nodeId, style: { stroke: CATEGORY_COLORS.rds, strokeWidth: 1.5 } });
+      edges.push({ id: `h-cat-rds-${nodeId}`, source: "cat-rds", target: nodeId, type: "custom", style: { stroke: CATEGORY_COLORS.rds, strokeWidth: 1.5 } });
     }
-    itemY += Math.ceil(rdsResult.instances.length / 2) * itemSpacing + 20;
+    itemY += Math.ceil(rdsResult!.instances.length / 2) * itemSpacing + 20;
   }
 
-  // === Others items ===
+  // Others items
   const ecsEipMonthly = result.comparisons.reduce((s, c) => s + (c.addOnCosts.eipMonthly || 0), 0);
   const ecsSnapshotMonthly = result.comparisons.reduce((s, c) => s + (c.addOnCosts.snapshotMonthly || 0), 0);
   const ecsSystemDiskMonthly = result.comparisons.reduce((s, c) => s + (c.addOnCosts.systemDiskMonthly || 0), 0);
@@ -263,9 +371,9 @@ function buildFlowchartData(
   const ecsOSMonthly = result.comparisons.reduce((s, c) => s + (c.addOnCosts.osMonthly || 0), 0);
   const othersItems: { label: string; specs: string; price: number; qty?: number }[] = [];
 
-  if (ecsSystemDiskMonthly > 0) othersItems.push({ label: "System Disk", specs: `${result.defaultAddOns?.systemDiskType || "ESSD_PL0"} | ${result.defaultAddOns?.systemDiskSizeGB || 40}GB × ${result.comparisons.length} inst`, price: ecsSystemDiskMonthly, qty: result.comparisons.length });
-  if (ecsDataDiskMonthly > 0) othersItems.push({ label: "Data Disk", specs: `${result.defaultAddOns?.dataDiskType || "ESSD_PL0"} | ${result.defaultAddOns?.dataDiskSizeGB || 0}GB × ${result.defaultAddOns?.dataDiskCount || 0}`, price: ecsDataDiskMonthly });
-  if (ecsOSMonthly > 0) othersItems.push({ label: "OS License", specs: `${result.defaultAddOns?.osType || "Linux"} | ${result.comparisons.length} instance`, price: ecsOSMonthly, qty: result.comparisons.length });
+  if (ecsSystemDiskMonthly > 0) othersItems.push({ label: "System Disk", specs: `${result.defaultAddOns?.systemDiskType || "ESSD_PL0"} | ${result.defaultAddOns?.systemDiskSizeGB || 40}GB`, price: ecsSystemDiskMonthly, qty: result.comparisons.length });
+  if (ecsDataDiskMonthly > 0) othersItems.push({ label: "Data Disk", specs: `${result.defaultAddOns?.dataDiskType || "ESSD_PL0"} | ${result.defaultAddOns?.dataDiskSizeGB || 0}GB`, price: ecsDataDiskMonthly });
+  if (ecsOSMonthly > 0) othersItems.push({ label: "OS License", specs: `${result.defaultAddOns?.osType || "Linux"}`, price: ecsOSMonthly, qty: result.comparisons.length });
   if (ecsEipMonthly > 0) othersItems.push({ label: "EIP", specs: `${result.comparisons.length} IP | ${result.defaultAddOns?.eipEgressGB || 50}GB egress`, price: ecsEipMonthly, qty: result.comparisons.length });
   if (ecsSnapshotMonthly > 0) othersItems.push({ label: "Snapshot", specs: "ECS disk snapshot", price: ecsSnapshotMonthly });
 
@@ -281,7 +389,6 @@ function buildFlowchartData(
     if (vciResult.vmpMonthly > 0) othersItems.push({ label: "VMP", specs: "Monitoring", price: vciResult.vmpMonthly });
   }
 
-  // Standalone addon selections (EBS, FileNAS, TOS, NAT, VPN, LB)
   if (addonsSelection) {
     const addonCosts = calcAllAddons(addonsSelection);
     for (const a of addonCosts) {
@@ -289,61 +396,211 @@ function buildFlowchartData(
     }
   }
 
+  const othersCol = (hasECS ? 1 : 0) + (hasVKE ? 1 : 0) + (hasRDS ? 1 : 0);
   for (let i = 0; i < othersItems.length; i++) {
     const item = othersItems[i];
     const nodeId = `others-${i}`;
     nodes.push({
-      id: nodeId,
-      type: "bomNode",
-      position: { x: 800 + (i % 2) * 160, y: 300 + Math.floor(i / 2) * itemSpacing },
-      data: {
-        label: item.label,
-        category: "Others",
-        nodeType: "others",
-        qty: item.qty,
-        price: item.price,
-        specs: item.specs,
-      },
+      id: nodeId, type: "bomNode",
+      position: { x: startX + othersCol * colWidth + (i % 2) * 140, y: 280 + Math.floor(i / 2) * itemSpacing },
+      data: { label: item.label, category: "Others", nodeType: "others", qty: item.qty, price: item.price, specs: item.specs },
     });
-    edges.push({ id: `e-cat-others-${nodeId}`, source: "cat-others", target: nodeId, style: { stroke: CATEGORY_COLORS.others, strokeWidth: 1.5 } });
+    edges.push({ id: `h-cat-others-${nodeId}`, source: "cat-others", target: nodeId, type: "custom", style: { stroke: CATEGORY_COLORS.others, strokeWidth: 1.5 } });
+  }
+
+  // === Architecture edges (logical data flow between categories) ===
+  // These represent real cloud architecture connections
+  const archEdgeStyle = (color: string) => ({
+    stroke: color, strokeWidth: 2, strokeDasharray: "",
+  });
+
+  if (hasECS && hasRDS) {
+    edges.push({
+      id: "arch-ecs-rds", source: "cat-ecs", target: "cat-rds",
+      type: "custom", animated: true,
+      style: archEdgeStyle("#10b981"),
+      markerEnd: { type: MarkerType.ArrowClosed, color: "#10b981" },
+      data: { label: ARCH_EDGE_LABELS["ecs-rds"] },
+    });
+  }
+  if (hasVKE && hasRDS) {
+    edges.push({
+      id: "arch-vke-rds", source: "cat-vke", target: "cat-rds",
+      type: "custom", animated: true,
+      style: archEdgeStyle("#10b981"),
+      markerEnd: { type: MarkerType.ArrowClosed, color: "#10b981" },
+      data: { label: ARCH_EDGE_LABELS["vke-rds"] },
+    });
+  }
+  if (hasECS) {
+    edges.push({
+      id: "arch-ecs-others", source: "cat-ecs", target: "cat-others",
+      type: "custom",
+      style: archEdgeStyle("#0891b2"),
+      markerEnd: { type: MarkerType.ArrowClosed, color: "#0891b2" },
+      data: { label: ARCH_EDGE_LABELS["ecs-others"] },
+    });
+  }
+  if (hasVKE) {
+    edges.push({
+      id: "arch-vke-others", source: "cat-vke", target: "cat-others",
+      type: "custom",
+      style: archEdgeStyle("#0891b2"),
+      markerEnd: { type: MarkerType.ArrowClosed, color: "#0891b2" },
+      data: { label: ARCH_EDGE_LABELS["vke-others"] },
+    });
   }
 
   return { nodes, edges };
 }
 
 // ============================================================
+// localStorage Persistence
+// ============================================================
+
+interface SavedFlowchart {
+  nodes: Node<BOMNodeData>[];
+  edges: Edge[];
+  bomHash: string;
+  timestamp: number;
+}
+
+function computeBomHash(props: Props): string {
+  const ecsCount = props.result.comparisons.length;
+  const vkeCount = props.vciResult?.workloads?.length || 0;
+  const rdsCount = props.rdsResult?.instances?.length || 0;
+  const region = props.result.targetRegion;
+  return `${region}-${ecsCount}-${vkeCount}-${rdsCount}`;
+}
+
+function saveFlowchart(nodes: Node<BOMNodeData>[], edges: Edge[], bomHash: string) {
+  try {
+    const data: SavedFlowchart = { nodes, edges, bomHash, timestamp: Date.now() };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    console.warn("Failed to save flowchart:", e);
+  }
+}
+
+function loadFlowchart(bomHash: string): SavedFlowchart | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw) as SavedFlowchart;
+    if (data.bomHash !== bomHash) return null; // Stale data
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+// ============================================================
 // Main BOMFlowchart Component
 // ============================================================
 
-function FlowchartInner({ result, vciResult, rdsResult, bomSelections, addonsSelection }: Props) {
+function FlowchartInner(props: Props) {
+  const { result, vciResult, rdsResult, bomSelections, addonsSelection } = props;
   const flowRef = useRef<HTMLDivElement>(null);
   const [selectedNode, setSelectedNode] = useState<Node<BOMNodeData> | null>(null);
+  const [selectedEdge, setSelectedEdge] = useState<Edge | null>(null);
+  const [saveStatus, setSaveStatus] = useState<"saved" | "unsaved" | "idle">("idle");
+  const [showEditHelp, setShowEditHelp] = useState(false);
 
-  const { nodes: initialNodes, edges: initialEdges } = useMemo(
+  const bomHash = useMemo(() => computeBomHash(props), [props]);
+  const { nodes: autoNodes, edges: autoEdges } = useMemo(
     () => buildFlowchartData(result, vciResult, rdsResult, bomSelections, addonsSelection),
     [result, vciResult, rdsResult, bomSelections, addonsSelection]
   );
 
-  const [nodes, setNodes, onNodesChange] = useNodesState<BOMNodeData>(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  const onConnect = useCallback((params: Connection) => setEdges((eds) => addEdge(params, eds)), [setEdges]);
+  // Initialize from localStorage or auto-generated
+  const [nodes, setNodes, onNodesChange] = useNodesState<BOMNodeData>(autoNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(autoEdges);
+
+  // Load saved state on mount
+  useEffect(() => {
+    const saved = loadFlowchart(bomHash);
+    if (saved) {
+      setNodes(saved.nodes);
+      setEdges(saved.edges);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Auto-save to localStorage (debounced)
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (saveStatus === "idle") return;
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => {
+      saveFlowchart(nodes, edges, bomHash);
+      setSaveStatus("saved");
+    }, 800);
+    return () => { if (saveTimerRef.current) clearTimeout(saveTimerRef.current); };
+  }, [nodes, edges, bomHash]);
+
+  // Handle connect with validation
+  const onConnect = useCallback((params: Connection) => {
+    if (!isValidConnection(params.source!, params.target!)) {
+      return; // Reject invalid architectural connection
+    }
+    setSaveStatus("unsaved");
+    const sourceType = getNodeTypeFromId(params.source!);
+    const targetType = getNodeTypeFromId(params.target!);
+    const labelKey = `${sourceType}-${targetType}`;
+    const edge: Edge = {
+      id: `user-${Date.now()}`,
+      source: params.source!,
+      target: params.target!,
+      sourceHandle: params.sourceHandle || undefined,
+      targetHandle: params.targetHandle || undefined,
+      type: "custom",
+      animated: true,
+      style: { stroke: "#22d3ee", strokeWidth: 2 },
+      markerEnd: { type: MarkerType.ArrowClosed, color: "#22d3ee" },
+      data: { label: ARCH_EDGE_LABELS[labelKey] || "custom" },
+    };
+    setEdges((eds) => addEdge(edge, eds));
+  }, [setEdges]);
 
   // Handle node click
   const onNodeClick = useCallback((_: React.MouseEvent, node: Node<BOMNodeData>) => {
     setSelectedNode(node);
-    // Highlight path to root
-    setNodes((nds) =>
-      nds.map((n) => ({
-        ...n,
-        selected: n.id === node.id,
-      }))
-    );
-  }, [setNodes]);
+    setSelectedEdge(null);
+    setNodes((nds) => nds.map((n) => ({ ...n, selected: n.id === node.id })));
+    setEdges((eds) => eds.map((e) => ({ ...e, selected: false })));
+  }, [setNodes, setEdges]);
+
+  // Handle edge click (select for deletion)
+  const onEdgeClick = useCallback((_: React.MouseEvent, edge: Edge) => {
+    setSelectedEdge(edge);
+    setSelectedNode(null);
+    setEdges((eds) => eds.map((e) => ({ ...e, selected: e.id === edge.id })));
+    setNodes((nds) => nds.map((n) => ({ ...n, selected: false })));
+  }, [setEdges, setNodes]);
+
+  // Delete edge
+  const deleteEdge = useCallback((edgeId: string) => {
+    setEdges((eds) => eds.filter((e) => e.id !== edgeId));
+    setSelectedEdge(null);
+    setSaveStatus("unsaved");
+  }, [setEdges]);
+
+  // Reset to auto-generated layout
+  const resetLayout = useCallback(() => {
+    setNodes(autoNodes);
+    setEdges(autoEdges);
+    setSelectedNode(null);
+    setSelectedEdge(null);
+    setSaveStatus("unsaved");
+    // Clear saved data
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  }, [autoNodes, autoEdges, setNodes, setEdges]);
 
   // Export functions
   const exportImage = useCallback(async (format: "png" | "jpeg") => {
     if (!flowRef.current) return;
-    const options = { backgroundColor: "#0f172a", quality: 0.95, pixelRatio: 2 };
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg-primary").trim() || "#0a0a0f";
+    const options = { backgroundColor: bg, quality: 0.95, pixelRatio: 2 };
     const dataUrl = format === "png" ? await toPng(flowRef.current, options) : await toJpeg(flowRef.current, options);
     const a = document.createElement("a");
     a.href = dataUrl;
@@ -355,21 +612,48 @@ function FlowchartInner({ result, vciResult, rdsResult, bomSelections, addonsSel
 
   const exportPDF = useCallback(async () => {
     if (!flowRef.current) return;
-    const dataUrl = await toPng(flowRef.current, { backgroundColor: "#0f172a", pixelRatio: 2 });
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg-primary").trim() || "#0a0a0f";
+    const dataUrl = await toPng(flowRef.current, { backgroundColor: bg, pixelRatio: 2 });
     const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [flowRef.current.offsetWidth, flowRef.current.offsetHeight] });
     pdf.addImage(dataUrl, "PNG", 0, 0, flowRef.current.offsetWidth, flowRef.current.offsetHeight);
     pdf.save(`bom-flowchart-${new Date().toISOString().split("T")[0]}.pdf`);
   }, []);
+
+  // Handle pane click (deselect all)
+  const onPaneClick = useCallback(() => {
+    setSelectedNode(null);
+    setSelectedEdge(null);
+    setNodes((nds) => nds.map((n) => ({ ...n, selected: false })));
+    setEdges((eds) => eds.map((e) => ({ ...e, selected: false })));
+  }, [setNodes, setEdges]);
 
   return (
     <div className="space-y-3">
       {/* Toolbar */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-bold text-white">BOM Flowchart</h3>
-          <span className="text-[10px] text-slate-400">{nodes.length} nodes | {edges.length} connections</span>
+          <h3 className="text-sm font-bold text-[var(--text-primary)]">BOM Architecture Flowchart</h3>
+          <span className="text-[10px] text-[var(--text-secondary)]">{nodes.length} nodes | {edges.length} connections</span>
+          {saveStatus === "saved" && (
+            <span className="text-[10px] text-green-400 flex items-center gap-1">
+              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+              Saved
+            </span>
+          )}
+          {saveStatus === "unsaved" && (
+            <span className="text-[10px] text-amber-400 flex items-center gap-1">
+              <svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              Saving...
+            </span>
+          )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button onClick={() => setShowEditHelp(!showEditHelp)} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-600/20 text-cyan-400 border border-cyan-500/30 hover:bg-cyan-600/30 transition-colors">
+            {showEditHelp ? "Hide Help" : "Edit Help"}
+          </button>
+          <button onClick={resetLayout} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-orange-600/20 text-orange-400 border border-orange-500/30 hover:bg-orange-600/30 transition-colors">
+            Reset Layout
+          </button>
           <button onClick={() => exportImage("png")} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 hover:bg-indigo-600/30 transition-colors">
             Export PNG
           </button>
@@ -382,22 +666,42 @@ function FlowchartInner({ result, vciResult, rdsResult, bomSelections, addonsSel
         </div>
       </div>
 
+      {/* Edit Help Panel */}
+      {showEditHelp && (
+        <div className="bg-[var(--bg-card)] border border-cyan-500/30 rounded-lg p-3 text-xs text-[var(--text-secondary)] space-y-1">
+          <p className="font-medium text-[var(--text-primary)]">How to edit the flowchart:</p>
+          <ul className="list-disc list-inside space-y-0.5 ml-2">
+            <li><span className="text-cyan-400">Add connection:</span> Drag from a node&apos;s handle (circle) to another node</li>
+            <li><span className="text-cyan-400">Delete connection:</span> Click an edge to select it, then click the × button</li>
+            <li><span className="text-cyan-400">Move node:</span> Click and drag any node to reposition it</li>
+            <li><span className="text-cyan-400">Select node:</span> Click a node to see details below</li>
+            <li><span className="text-cyan-400">Auto-save:</span> Changes are saved to browser storage automatically</li>
+            <li><span className="text-cyan-400">Reset:</span> Click &quot;Reset Layout&quot; to restore auto-generated diagram</li>
+          </ul>
+          <p className="text-amber-400 mt-1">Connection rules: ECS/VKE → RDS (DB access), ECS/VKE → Others (infra). Invalid connections are rejected.</p>
+        </div>
+      )}
+
       {/* Legend */}
       <div className="flex items-center gap-4 flex-wrap text-[10px]">
         {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
           <div key={key} className="flex items-center gap-1">
             <div className="w-3 h-3 rounded-full" style={{ backgroundColor: CATEGORY_COLORS[key] }} />
-            <span className="text-slate-400">{label}</span>
+            <span className="text-[var(--text-secondary)]">{label}</span>
           </div>
         ))}
         <div className="flex items-center gap-1">
+          <div className="w-4 h-0.5 bg-green-500" />
+          <span className="text-[var(--text-secondary)]">Architecture Flow</span>
+        </div>
+        <div className="flex items-center gap-1">
           <div className="w-4 h-0.5 bg-cyan-400" />
-          <span className="text-slate-400">Selected</span>
+          <span className="text-[var(--text-secondary)]">User Connection</span>
         </div>
       </div>
 
       {/* Flowchart canvas */}
-      <div ref={flowRef} className="bg-slate-900 rounded-xl border border-slate-700 overflow-hidden" style={{ height: "600px", width: "100%" }}>
+      <div ref={flowRef} className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] overflow-hidden" style={{ height: "600px", width: "100%" }}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -405,42 +709,60 @@ function FlowchartInner({ result, vciResult, rdsResult, bomSelections, addonsSel
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
           onNodeClick={onNodeClick}
+          onEdgeClick={onEdgeClick}
+          onPaneClick={onPaneClick}
           nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          connectionMode={ConnectionMode.Loose}
           fitView
           fitViewOptions={{ padding: 0.15 }}
           minZoom={0.2}
           maxZoom={2.5}
+          deleteKeyCode={["Backspace", "Delete"]}
           attributionPosition="bottom-left"
-          defaultEdgeOptions={{ type: "smoothstep" }}
+          defaultEdgeOptions={{ type: "custom" }}
         >
-          <Background color="#334155" gap={20} size={1.5} />
-          <Controls className="!bg-slate-800 !border-slate-700" />
+          <Background color="var(--border-color)" gap={20} size={1.5} />
+          <Controls className="!bg-[var(--bg-card)] !border-[var(--border-color)]" />
           <MiniMap
-            className="!bg-slate-800 !border-slate-700"
+            className="!bg-[var(--bg-card)] !border-[var(--border-color)]"
             nodeColor={(node) => {
               const data = node.data as BOMNodeData;
               return CATEGORY_COLORS[data?.nodeType] || "#64748b";
             }}
-            maskColor="rgba(15, 23, 42, 0.7)"
+            maskColor="rgba(0, 0, 0, 0.2)"
           />
         </ReactFlow>
       </div>
 
       {/* Selected node detail panel */}
       {selectedNode && (
-        <div className="bg-slate-800 border border-slate-700 rounded-lg p-4">
+        <div className="bg-[var(--bg-card)] border border-cyan-500/30 rounded-lg p-4">
           <div className="flex items-center justify-between mb-2">
-            <h4 className="text-sm font-bold text-white">{selectedNode.data.label}</h4>
-            <button onClick={() => { setSelectedNode(null); setNodes((nds) => nds.map((n) => ({ ...n, selected: false }))); }} className="text-slate-400 hover:text-white text-xs">
+            <h4 className="text-sm font-bold text-[var(--text-primary)]">{selectedNode.data.label}</h4>
+            <button onClick={() => { setSelectedNode(null); setNodes((nds) => nds.map((n) => ({ ...n, selected: false }))); }} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs">
               ✕ Close
             </button>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-            <div><span className="text-slate-500">Category:</span> <span className="text-slate-300">{CATEGORY_LABELS[selectedNode.data.nodeType]}</span></div>
-            {selectedNode.data.qty != null && <div><span className="text-slate-500">Quantity:</span> <span className="text-slate-300">{selectedNode.data.qty}</span></div>}
-            {selectedNode.data.price != null && <div><span className="text-slate-500">Price/mo:</span> <span className="text-green-400">${selectedNode.data.price.toFixed(2)}</span></div>}
-            {selectedNode.data.specs && <div><span className="text-slate-500">Specs:</span> <span className="text-slate-300">{selectedNode.data.specs}</span></div>}
+            <div><span className="text-[var(--text-secondary)]">Category:</span> <span className="text-[var(--text-primary)]">{CATEGORY_LABELS[selectedNode.data.nodeType]}</span></div>
+            {selectedNode.data.qty != null && <div><span className="text-[var(--text-secondary)]">Quantity:</span> <span className="text-[var(--text-primary)]">{selectedNode.data.qty}</span></div>}
+            {selectedNode.data.price != null && <div><span className="text-[var(--text-secondary)]">Price/mo:</span> <span className="text-green-400">${selectedNode.data.price.toFixed(2)}</span></div>}
+            {selectedNode.data.specs && <div><span className="text-[var(--text-secondary)]">Specs:</span> <span className="text-[var(--text-primary)]">{selectedNode.data.specs}</span></div>}
           </div>
+        </div>
+      )}
+
+      {/* Selected edge detail panel */}
+      {selectedEdge && (
+        <div className="bg-[var(--bg-card)] border border-cyan-500/30 rounded-lg p-4 flex items-center justify-between">
+          <div className="text-xs space-y-1">
+            <div><span className="text-[var(--text-secondary)]">Connection:</span> <span className="text-[var(--text-primary)] font-mono">{selectedEdge.source}</span> → <span className="text-[var(--text-primary)] font-mono">{selectedEdge.target}</span></div>
+            <div><span className="text-[var(--text-secondary)]">Type:</span> <span className="text-cyan-400">{(selectedEdge.data as any)?.label || "custom"}</span></div>
+          </div>
+          <button onClick={() => deleteEdge(selectedEdge.id)} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-600/20 text-red-400 border border-red-500/30 hover:bg-red-600/30 transition-colors">
+            Delete Connection
+          </button>
         </div>
       )}
     </div>

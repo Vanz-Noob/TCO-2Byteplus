@@ -27,7 +27,7 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
       <div className="space-y-4">
         {/* View Toggle */}
         <div className="flex gap-2">
-          <button onClick={() => setViewMode("comparison")} className="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-white transition-colors">
+          <button onClick={() => setViewMode("comparison")} className="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
             Cost Comparison
           </button>
           <button className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white">
@@ -44,19 +44,19 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
       {/* View Toggle */}
       <div className="flex gap-2">
         <button className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white">Cost Comparison</button>
-        <button onClick={() => setViewMode("bom")} className="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-white transition-colors">Bill of Materials</button>
+        <button onClick={() => setViewMode("bom")} className="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">Bill of Materials</button>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] p-5">
           <p className="text-xs text-[var(--text-secondary)] mb-1">Source Cloud</p>
-          <p className="text-2xl font-bold text-white">{getProviderLabel(result.provider)}</p>
+          <p className="text-2xl font-bold text-[var(--text-primary)]">{getProviderLabel(result.provider)}</p>
           <p className="text-xs text-[var(--text-secondary)] mt-1">{result.comparisons.length} instance(s)</p>
         </div>
         <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] p-5">
           <p className="text-xs text-[var(--text-secondary)] mb-1">Monthly Cost (Source)</p>
-          <p className="text-2xl font-bold text-white">${result.totalSourceMonthly.toFixed(2)}</p>
+          <p className="text-2xl font-bold text-[var(--text-primary)]">${result.totalSourceMonthly.toFixed(2)}</p>
           <p className="text-xs text-[var(--text-secondary)] mt-1">Compute only</p>
         </div>
         <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] p-5">
@@ -99,11 +99,11 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
       {/* Add-ons Cost Breakdown */}
       {result.totalByteplusAddOnsMonthly > 0 && (
         <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] p-5">
-          <h3 className="text-sm font-semibold text-white mb-3">Biaya Tambahan Default (per instance per bulan)</h3>
+          <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-3">Biaya Tambahan Default (per instance per bulan)</h3>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             <div className="bg-[var(--bg-primary)] rounded-lg p-3">
               <p className="text-[10px] text-[var(--text-secondary)] uppercase">System Disk</p>
-              <p className="text-sm font-semibold text-white mt-1">
+              <p className="text-sm font-semibold text-[var(--text-primary)] mt-1">
                 ${result.comparisons[0]?.addOnCosts.systemDiskMonthly.toFixed(2)}
               </p>
               <p className="text-[10px] text-[var(--text-secondary)]">
@@ -112,7 +112,7 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
             </div>
             <div className="bg-[var(--bg-primary)] rounded-lg p-3">
               <p className="text-[10px] text-[var(--text-secondary)] uppercase">Data Disk</p>
-              <p className="text-sm font-semibold text-white mt-1">
+              <p className="text-sm font-semibold text-[var(--text-primary)] mt-1">
                 ${result.comparisons[0]?.addOnCosts.dataDiskMonthly.toFixed(2)}
               </p>
               <p className="text-[10px] text-[var(--text-secondary)]">
@@ -121,7 +121,7 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
             </div>
             <div className="bg-[var(--bg-primary)] rounded-lg p-3">
               <p className="text-[10px] text-[var(--text-secondary)] uppercase">Default OS</p>
-              <p className="text-sm font-semibold text-white mt-1">
+              <p className="text-sm font-semibold text-[var(--text-primary)] mt-1">
                 ${result.comparisons[0]?.addOnCosts.osMonthly.toFixed(2)}
               </p>
               <p className="text-[10px] text-[var(--text-secondary)]">
@@ -130,7 +130,7 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
             </div>
             <div className="bg-[var(--bg-primary)] rounded-lg p-3">
               <p className="text-[10px] text-[var(--text-secondary)] uppercase">Elastic IP</p>
-              <p className="text-sm font-semibold text-white mt-1">
+              <p className="text-sm font-semibold text-[var(--text-primary)] mt-1">
                 ${result.comparisons[0]?.addOnCosts.eipMonthly.toFixed(2)}
               </p>
               <p className="text-[10px] text-[var(--text-secondary)]">
@@ -139,7 +139,7 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
             </div>
             <div className="bg-[var(--bg-primary)] rounded-lg p-3">
               <p className="text-[10px] text-[var(--text-secondary)] uppercase">Snapshot</p>
-              <p className="text-sm font-semibold text-white mt-1">
+              <p className="text-sm font-semibold text-[var(--text-primary)] mt-1">
                 ${result.comparisons[0]?.addOnCosts.snapshotMonthly.toFixed(2)}
               </p>
               <p className="text-[10px] text-[var(--text-secondary)]">
@@ -157,21 +157,21 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
         const transferCost = result.tosConfig.outboundGB * 0.08;
         return (
         <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] p-5">
-          <h3 className="text-sm font-semibold text-white mb-3">Object Storage (TOS) - Torch Object Storage</h3>
+          <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-3">Object Storage (TOS) - Torch Object Storage</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-[var(--bg-primary)] rounded-lg p-3">
               <p className="text-[10px] text-[var(--text-secondary)] uppercase">Storage Class</p>
-              <p className="text-sm font-semibold text-white mt-1">{tosInfo?.label}</p>
+              <p className="text-sm font-semibold text-[var(--text-primary)] mt-1">{tosInfo?.label}</p>
               <p className="text-[10px] text-[var(--text-secondary)]">{result.tosConfig.capacityGiB} GiB @ ${tosInfo?.pricePerGiBPerMonth}/GiB/mo</p>
             </div>
             <div className="bg-[var(--bg-primary)] rounded-lg p-3">
               <p className="text-[10px] text-[var(--text-secondary)] uppercase">Storage Fee</p>
-              <p className="text-sm font-semibold text-white mt-1">${storageCost.toFixed(2)}</p>
+              <p className="text-sm font-semibold text-[var(--text-primary)] mt-1">${storageCost.toFixed(2)}</p>
               <p className="text-[10px] text-[var(--text-secondary)]">per month</p>
             </div>
             <div className="bg-[var(--bg-primary)] rounded-lg p-3">
               <p className="text-[10px] text-[var(--text-secondary)] uppercase">Egress Transfer</p>
-              <p className="text-sm font-semibold text-white mt-1">${transferCost.toFixed(2)}</p>
+              <p className="text-sm font-semibold text-[var(--text-primary)] mt-1">${transferCost.toFixed(2)}</p>
               <p className="text-[10px] text-[var(--text-secondary)]">{result.tosConfig.outboundGB} GB @ $0.08/GB</p>
             </div>
             <div className="bg-[var(--bg-primary)] rounded-lg p-3">
@@ -187,7 +187,7 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
       {/* Comparison Table */}
       <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] overflow-hidden">
         <div className="px-6 py-4 border-b border-[var(--border-color)]">
-          <h3 className="text-lg font-semibold text-white">Detail Perbandingan Instance</h3>
+          <h3 className="text-lg font-semibold text-[var(--text-primary)]">Detail Perbandingan Instance</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -214,7 +214,7 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
                 const bpTotal = comp.matchedByteplus.pricePerMonth + comp.addOnCosts.totalAddOnsMonthly;
                 return (
                   <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-4 py-3 font-mono text-white text-xs">{comp.sourceInstance.instanceType}</td>
+                    <td className="px-4 py-3 font-mono text-[var(--text-primary)] text-xs">{comp.sourceInstance.instanceType}</td>
                     <td className="px-4 py-3 text-[var(--text-secondary)] text-xs">{comp.sourceInstance.vcpu}C / {comp.sourceInstance.memoryGB}G</td>
                     <td className="px-4 py-3 text-xs">
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${(comp.instanceAddOn.osType || "Linux") === "Linux" ? "bg-green-500/10 text-green-400 border border-green-500/20" : "bg-blue-500/10 text-blue-400 border border-blue-500/20"}`}>
@@ -244,7 +244,7 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
                           })()
                         : "-"}
                     </td>
-                    <td className="px-4 py-3 text-right text-white text-xs">${comp.sourceInstance.pricePerMonth.toFixed(2)}</td>
+                    <td className="px-4 py-3 text-right text-[var(--text-primary)] text-xs">${comp.sourceInstance.pricePerMonth.toFixed(2)}</td>
                     <td className="px-4 py-3 text-right text-indigo-400 text-xs">${comp.matchedByteplus.pricePerMonth.toFixed(2)}</td>
                     <td className="px-4 py-3 text-right text-[var(--text-secondary)] text-xs">${comp.addOnCosts.totalAddOnsMonthly.toFixed(2)}</td>
                     <td className="px-4 py-3 text-right text-indigo-300 text-xs font-medium">${bpTotal.toFixed(2)}</td>
@@ -257,8 +257,8 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-[var(--border-color)] bg-white/[0.02]">
-                <td colSpan={8} className="px-4 py-3 font-semibold text-white text-sm">Total</td>
-                <td className="px-4 py-3 text-right font-semibold text-white text-sm">${result.totalSourceMonthly.toFixed(2)}</td>
+                <td colSpan={8} className="px-4 py-3 font-semibold text-[var(--text-primary)] text-sm">Total</td>
+                <td className="px-4 py-3 text-right font-semibold text-[var(--text-primary)] text-sm">${result.totalSourceMonthly.toFixed(2)}</td>
                 <td className="px-4 py-3 text-right font-semibold text-indigo-400 text-sm">${result.totalByteplusComputeMonthly.toFixed(2)}</td>
                 <td className="px-4 py-3 text-right font-semibold text-[var(--text-secondary)] text-sm">${result.totalByteplusAddOnsMonthly.toFixed(2)}</td>
                 <td className="px-4 py-3 text-right font-semibold text-indigo-300 text-sm">${result.totalByteplusMonthly.toFixed(2)}</td>
@@ -278,7 +278,7 @@ export default function TCOResultView({ result, initialViewMode, vciResult, rdsR
             <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
           </div>
           <div>
-            <h4 className="text-lg font-semibold text-white mb-2">Rekomendasi Migrasi</h4>
+            <h4 className="text-lg font-semibold text-[var(--text-primary)] mb-2">Rekomendasi Migrasi</h4>
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               {isSavings
                 ? `Migrasi ${result.comparisons.length} instance ${getProviderLabel(result.provider)} ke Byteplus Cloud (${result.targetRegion}) dapat menghemat $${result.totalYearlySavings.toFixed(2)}/tahun. Total biaya Byteplus: $${result.totalByteplusMonthly.toFixed(2)}/bulan (Compute: $${result.totalByteplusComputeMonthly.toFixed(2)}, Add-ons: $${result.totalByteplusAddOnsMonthly.toFixed(2)}). Dengan paket 1-year: $${result.totalByteplusYearly1.toFixed(2)}/tahun, paket 3-year: $${result.totalByteplusYearly3.toFixed(2)}/tahun (compute only).`
